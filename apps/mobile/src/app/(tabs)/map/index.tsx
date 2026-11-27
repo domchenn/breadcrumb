@@ -15,6 +15,7 @@ import type { FeedTrail } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { StateView } from '@/components/StateView'
 import { TrailRow, trailFacts } from '@/components/TrailRow'
+import { TrailThumb } from '@/components/TrailThumb'
 import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import { categoryLabel, formatCost } from '@/lib/trailFormat'
@@ -238,6 +239,7 @@ function TrailSlide({ trail, width, on, onPress }: { trail: FeedTrail; width: nu
       onPress={onPress}
       style={({ pressed }) => [styles.card, { width }, on && styles.cardOn, pressed && styles.pressed]}
     >
+      <TrailThumb id={trail.id} category={trail.category} places={trail.places} size={72} />
       <View style={styles.cardBody}>
         {eyebrow ? <AppText style={styles.eyebrow}>{eyebrow}</AppText> : null}
         <AppText style={styles.title} numberOfLines={2}>

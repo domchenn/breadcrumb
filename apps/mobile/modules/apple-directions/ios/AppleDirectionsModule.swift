@@ -1,9 +1,25 @@
-// Breadcrumb's local Expo module: a walking route between two points from Apple MapKit
-// (MKDirections), as its line (coordinates), seconds and meters. Used by the app's trail
-// maps (src/lib/walkingRoutes.ts). Only stop coordinates are sent to Apple, never the
-// user's location. Resolves null when Apple has no route.
+// Breadcrumb's local Expo module, on Apple MapKit:
+// - walkingRoute: a walking route between two points (MKDirections), as its line,
+//   seconds and meters, or null when Apple has no route. Used by src/lib/walkingRoutes.ts.
+// - snapshot: a small real map image (MKMapSnapshotter) of a trail's stops with a dot
+//   on each (the first in the start colour), saved once in the caches folder. Used by
+//   the trail thumbnails (src/components/TrailThumb.tsx).
+// Only stop coordinates are sent to Apple, never the user's location.
 import ExpoModulesCore
 import MapKit
+import UIKit
+
+/// What to draw: `key` names the cached file (the caller makes it unique per trail and
+/// stops); colours are hex strings from the app's design tokens.
+struct SnapshotRequest: Record {
+  @Field var key: String = ""
+  @Field var latitudes: [Double] = []
+  @Field var longitudes: [Double] = []
+  @Field var width: Double = 0
+  @Field var height: Double = 0
+  @Field var dotHex: String = ""
+  @Field var startHex: String = ""
+}
 
 public class AppleDirectionsModule: Module {
   public func definition() -> ModuleDefinition {
@@ -31,5 +47,99 @@ public class AppleDirectionsModule: Module {
         ])
       }
     }
+
+    AsyncFunction("snapshot") { (request: SnapshotRequest, promise: Promise) in
+      let key = request.key
+      let width = request.width
+      let height = request.height
+      let dotHex = request.dotHex
+      let startHex = request.startHex
+      let coordinates = zip(request.latitudes, request.longitudes).map { CLLocationCoordinate2D(latitude: $0, longitude: $1) }
+      guard !coordinates.isEmpty, width > 0, height > 0 else {
+        promise.resolve(nil)
+        return
+      }
+
+      let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("trail-thumbs", isDirectory: true)
+      let safeKey = key.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? key
+      let file = folder.appendingPathComponent("\(safeKey).png")
+      if FileManager.default.fileExists(atPath: file.path) {
+        promise.resolve(file.absoluteString)
+        return
+      }
+
+      // The stops' bounding box, at least ~600 m across, with room around the dots.
+      var rect = MKMapRect.null
+      for coordinate in coordinates {
+        let point = MKMapPoint(coordinate)
+        rect = rect.union(MKMapRect(x: point.x, y: point.y, width: 0, height: 0))
+      }
+      let perMeter = MKMapPointsPerMeterAtLatitude(coordinates[0].latitude)
+      let minSide = 600 * perMeter
+      let side = max(rect.size.width, rect.size.height, minSide) * 1.45
+      let center = MKMapPoint(x: rect.midX, y: rect.midY)
+      let aspect = width / height
+      let mapRect = MKMapRect(
+        x: center.x - side * max(aspect, 1) / 2,
+        y: center.y - side / max(aspect, 1) / 2,
+        width: side * max(aspect, 1),
+        height: side / max(aspect, 1)
+      )
+
+      let options = MKMapSnapshotter.Options()
+      options.mapRect = mapRect
+      options.size = CGSize(width: width, height: height)
+      options.pointOfInterestFilter = .excludingAll
+      options.showsBuildings = false
+      options.traitCollection = UITraitCollection(userInterfaceStyle: .light)
+
+      MKMapSnapshotter(options: options).start { snapshot, _ in
+        guard let snapshot else {
+          promise.resolve(nil)
+          return
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = snapshot.image.scale
+        let image = UIGraphicsImageRenderer(size: options.size, format: format).image { _ in
+          snapshot.image.draw(at: .zero)
+          let dot = Self.color(hex: dotHex)
+          let start = Self.color(hex: startHex)
+          // Later stops first, so the start dot sits on top.
+          for (index, coordinate) in coordinates.enumerated().reversed() {
+            let point = snapshot.point(for: coordinate)
+            let radius: CGFloat = index == 0 ? 5.5 : 4.5
+            let circle = UIBezierPath(ovalIn: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2))
+            UIColor.white.setStroke()
+            circle.lineWidth = 2
+            (index == 0 ? start : dot).setFill()
+            circle.fill()
+            circle.stroke()
+          }
+        }
+        do {
+          try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+          guard let data = image.pngData() else {
+            promise.resolve(nil)
+            return
+          }
+          try data.write(to: file, options: .atomic)
+          promise.resolve(file.absoluteString)
+        } catch {
+          promise.resolve(nil)
+        }
+      }
+    }
+  }
+
+  /// "#RRGGBB" → UIColor; black if the string isn't a 6-digit hex colour.
+  static func color(hex: String) -> UIColor {
+    let digits = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+    guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return .black }
+    return UIColor(
+      red: CGFloat((value >> 16) & 0xFF) / 255,
+      green: CGFloat((value >> 8) & 0xFF) / 255,
+      blue: CGFloat(value & 0xFF) / 255,
+      alpha: 1
+    )
   }
 }

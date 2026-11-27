@@ -1,5 +1,6 @@
 /**
- * JavaScript side of the local apple-directions module (ios/AppleDirectionsModule.swift).
+ * JavaScript side of the local apple-directions module (ios/AppleDirectionsModule.swift):
+ * walking routes and small map snapshots from Apple MapKit.
  * null on platforms without it (Android, web, or a build made before the module existed),
  * so callers simply draw no route.
  */
@@ -13,6 +14,17 @@ export type WalkingRoute = {
 
 type AppleDirectionsNative = {
   walkingRoute(fromLatitude: number, fromLongitude: number, toLatitude: number, toLongitude: number): Promise<WalkingRoute | null>
+  /** A cached PNG (file URL) of a real map around the points, with a dot on each; null on failure. */
+  snapshot(request: {
+    /** Names the cached file: unique per trail and its stops. */
+    key: string
+    latitudes: number[]
+    longitudes: number[]
+    width: number
+    height: number
+    dotHex: string
+    startHex: string
+  }): Promise<string | null>
 }
 
 export const AppleDirections = requireOptionalNativeModule<AppleDirectionsNative>('AppleDirections')

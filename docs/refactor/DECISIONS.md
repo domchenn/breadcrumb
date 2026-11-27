@@ -151,5 +151,6 @@ Status: proposed in the PR; the owner asked for the map.
   - **T, bus and bike legs** get no line. Apple's public API has no transit or cycling route shapes, so they keep "Take the T here" and Directions.
   - **Privacy:** only stop coordinates are sent to Apple, never the user's location.
   - **Later:** Google Routes through the API if we need transit lines or Android.
+- **Trail thumbnails (2026-11-27):** the mockups' list thumbnails are drawn zigzag routes. The app instead shows a real Apple Maps snapshot of the trail's area with a dot per stop (MKMapSnapshotter in the same module, cached on the phone). They carry no lines until the feed includes travel modes, so walking routes can be drawn honestly.
 - **Your location:** the blue dot shows on the Map tab and the active trail after iOS's "while using" permission prompt. It's read on the phone only and never stored or sent, which matches the existing privacy rule (live location is not stored).
 

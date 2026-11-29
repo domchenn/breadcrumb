@@ -8,9 +8,12 @@ Vite/React browser → Supabase JS / RPC → PostgreSQL with RLS; Supabase Auth 
 M00 inventory and verification limits: [BASELINE.md](BASELINE.md). No API service, mobile client, workspace or Next.js app exists yet. Existing Storage media is public; target private uploads require new design/tests.
 
 ## Target
+
+**2026-11-28:** mobile only. The `WEB` box below is now a small landing site (App Store links, legal, support, auth-link, moderation and share-link pages) on Vercel, not a Next.js app with the full product. See DECISIONS.md ("Mobile only").
+
 ```mermaid
 flowchart TD
-  WEB[Next.js web / Vercel] --> API
+  WEB[Landing site / Vercel] --> API
   MOBILE[Expo iOS and Android] --> API
   WEB --> AUTH[Supabase Auth]
   MOBILE --> AUTH
@@ -49,7 +52,7 @@ Use isolated credentials/data, approved migration order and immutable backend im
 
 ## Repository target
 ```
-apps/web/       # Vite initially, Next.js when ready
+apps/web/       # Vite; shrinking to the landing site (M22–M23)
 apps/api/       # NestJS, Dockerfile
 apps/mobile/    # Expo
 packages/       # database, types, validation, api-client, config, utils as needed

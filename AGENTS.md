@@ -1,6 +1,6 @@
 # Breadcrumb — contributor and coding agent instructions
 
-Breadcrumb is a transit-first social exploration app. It is transitioning from a hackathon web prototype to a mobile-first startup. Read these instructions before changing code.
+Breadcrumb is a transit-first social exploration app. It is transitioning from a hackathon web prototype to a mobile-first startup. **Since 2026-11-28 it is mobile only:** new features go into the iOS app (`apps/mobile`) and the API; the website (`apps/web`) is becoming a landing page that links to the App Store, plus legal, support, auth-link, moderation and share-link pages (see DECISIONS.md, "Mobile only"). Read these instructions before changing code.
 
 ## Required context
 - [Migration plan](docs/refactor/REFACTOR.md), [migration checklist](docs/refactor/MIGRATION_CHECKLIST.md), [architecture](docs/refactor/ARCHITECTURE.md), [stack](docs/refactor/TECH_STACK.md), [decisions](docs/refactor/DECISIONS.md).
@@ -27,7 +27,7 @@ Breadcrumb is a transit-first social exploration app. It is transitioning from a
 - Never commit secrets, .env or service-role keys. Browser/mobile public env variables contain only publishable or appropriately restricted keys. Separate local/staging/production credentials and data. No precise location or sensitive personal data in analytics or AI prompts without an explicit approved purpose.
 
 ## Migration guardrails
-- Preserve production while introducing staging, npm workspaces, then incremental API and client changes. Keep existing Vite app working until replacement is verified; avoid big-bang rewrites. New features can ship during migration if compatible.
+- Preserve production while introducing staging, npm workspaces, then incremental API and client changes. Keep the existing website working for current users until the app is on the App Store and the landing page replaces it (checklist M22–M23); avoid big-bang rewrites. New features can ship during migration if compatible.
 - Use npm, one root lockfile after workspace conversion, Node LTS compatible with dependencies, Docker for reproducible API/local services. Supabase CLI already manages local database containers; avoid duplicate PostgreSQL containers.
 - New service deployments, billing changes, secrets, DNS, branch protection and production releases require human configuration/approval as appropriate. Do not claim live verification without access.
 - Redis, BullMQ, R2, workers, semantic search and advanced AI are deferred unless a concrete need is agreed. AI model selection is provisional; benchmark cost, latency and output quality. No Gemini obligation.

@@ -2,7 +2,7 @@
 
 - **Version:** 3.0 — BostonHacks MVP (revised)
 - **Track:** Bos(tons) of Eats and Streets
-- **Platform:** Mobile-first web app
+- **Platform:** iOS app (Expo). *Originally a mobile-first web app; since 2026-11-28 the product is mobile only and the website is a landing page that links to the App Store (see [DECISIONS.md](refactor/DECISIONS.md)). The stack and architecture sections below describe the hackathon web version.*
 - **Product category:** Social discovery, transit-first exploration, and shareable sidequests
 - **Tagline:** You've lived here. Have you explored it?
 

@@ -1,6 +1,6 @@
 # Breadcrumb mobile app (Expo)
 
-The iOS and Android app, built with Expo (SDK 58) and Expo Router. It talks only to the Breadcrumb API, through the same typed client as the website (`@breadcrumb/contracts`).
+Breadcrumb itself: the iOS app (Android later), built with Expo (SDK 58) and Expo Router. It talks only to the Breadcrumb API, through the same typed client as the website (`@breadcrumb/contracts`).
 
 ## Run it on your iPhone
 

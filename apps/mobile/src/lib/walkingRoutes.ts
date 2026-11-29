@@ -3,7 +3,7 @@
  * for each stop reached on foot, the line from the previous stop and its time. Bus, T
  * and bike legs, and stops without coordinates, get nothing: we never draw straight
  * lines or invent times (PRD §5.5). Routes are cached while the app runs and fetched one
- * at a time (Apple limits how fast apps may ask). Only stop coordinates go to Apple.
+ * at a time, spaced out across the app (Apple limits how fast apps may ask). Only stop coordinates go to Apple.
  */
 import { useEffect, useState } from 'react'
 import type { TrailStop } from '@breadcrumb/contracts'
@@ -11,13 +11,32 @@ import { AppleDirections, type WalkingRoute } from '../../modules/apple-directio
 
 export type { WalkingRoute }
 
+export type Point = { latitude: number; longitude: number }
+
 const cache = new Map<string, Promise<WalkingRoute | null>>()
 
-function routeBetween(from: TrailStop, to: TrailStop): Promise<WalkingRoute | null> {
+/** Apple allows about 50 route requests a minute per app; leave room under that. */
+const SPACING_MS = 1300
+let queue: Promise<unknown> = Promise.resolve()
+
+/** Runs route requests one after another, spaced out, across the whole app. */
+function queued<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task)
+  queue = run.then(
+    () => new Promise((resolve) => setTimeout(resolve, SPACING_MS)),
+    () => new Promise((resolve) => setTimeout(resolve, SPACING_MS)),
+  )
+  return run
+}
+
+/** Apple's walking route between two points (cached), or null. */
+export function routeBetween(from: Point, to: Point): Promise<WalkingRoute | null> {
+  if (!AppleDirections) return Promise.resolve(null)
+  const native = AppleDirections
   const key = `${from.latitude},${from.longitude}>${to.latitude},${to.longitude}`
   let route = cache.get(key)
   if (!route) {
-    route = AppleDirections!.walkingRoute(from.latitude!, from.longitude!, to.latitude!, to.longitude!).catch(() => {
+    route = queued(() => native.walkingRoute(from.latitude, from.longitude, to.latitude, to.longitude)).catch(() => {
       cache.delete(key) // a failure (e.g. offline) is retried next time
       return null
     })
@@ -43,7 +62,10 @@ export function useWalkingRoutes(stops: TrailStop[]): Record<string, WalkingRout
           to.travelModeToStop === 'walk' &&
           from.latitude !== null && from.longitude !== null && to.latitude !== null && to.longitude !== null
         if (!walkable) continue
-        const route = await routeBetween(from, to)
+        const route = await routeBetween(
+          { latitude: from.latitude!, longitude: from.longitude! },
+          { latitude: to.latitude!, longitude: to.longitude! },
+        )
         if (cancelled) return
         if (route && route.coordinates.length > 1) {
           found[to.id] = route

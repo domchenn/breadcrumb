@@ -1,42 +1,26 @@
 /**
- * One trail in a list, as in the mobile mockups: a square tile with the trail's
- * category icon (the route thumbnail comes with the map), an optional coloured line
+ * One trail in a list, as in the mobile mockups: a square map thumbnail of its stops
+ * (TrailThumb; the category icon when there are no locations), an optional coloured line
  * above the title ("In progress"), the title, then neighborhood · cost · time · rating,
  * and an optional action on the right ("Resume"). Rows are split by hairlines.
  */
 import { Pressable, StyleSheet, View } from 'react-native'
-import {
-  Landmark,
-  MapPin,
-  Palette,
-  PiggyBank,
-  ShoppingBag,
-  Trees,
-  Utensils,
-  type LucideIcon,
-} from 'lucide-react-native'
 import type { Category } from '@breadcrumb/contracts'
 import { formatCost, formatMinutes } from '@/lib/trailFormat'
-import { colors, fonts, radius, text } from '@/theme/tokens'
+import { colors, fonts, text } from '@/theme/tokens'
 import { AppText } from './AppText'
+import { TrailThumb, type ThumbPlace } from './TrailThumb'
 
 export type RowTrail = {
+  id: string
   title: string
   category: Category | null
   neighborhood: string | null
   estimatedCost: number | null
   estimatedMinutes: number | null
   rating: { average: number | null; count: number }
-}
-
-const CATEGORY_ICONS: Record<Category, LucideIcon> = {
-  food_drink: Utensils,
-  outdoors: Trees,
-  arts_culture: Palette,
-  shopping: ShoppingBag,
-  attractions: Landmark,
-  affordable: PiggyBank,
-  other: MapPin,
+  /** Stops' locations, for the map thumbnail (Explore's feed has them). */
+  places?: ThumbPlace[]
 }
 
 /** "Back Bay · ~$8 · 4 hr · ★ 4.5". */
@@ -64,12 +48,9 @@ export function TrailRow({
   /** Orange text on the right, e.g. "Resume". */
   action?: string
 }) {
-  const Icon = CATEGORY_ICONS[trail.category ?? 'other']
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <View style={styles.tile}>
-        <Icon size={26} strokeWidth={1.75} color={colors.crumbStrong} />
-      </View>
+      <TrailThumb id={trail.id} category={trail.category} places={trail.places} />
       <View style={styles.body}>
         {eyebrow ? <AppText style={[styles.eyebrow, { color: eyebrowColor }]}>{eyebrow}</AppText> : null}
         <AppText style={styles.title} numberOfLines={2}>
@@ -94,14 +75,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.lineStrong,
   },
   pressed: { opacity: 0.6 },
-  tile: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.small,
-    backgroundColor: colors.sand,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   body: { flex: 1, gap: 2 },
   eyebrow: { fontFamily: fonts.semibold, fontSize: text.sm },
   title: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, lineHeight: 22 },

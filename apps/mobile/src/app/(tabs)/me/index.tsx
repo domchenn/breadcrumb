@@ -1,8 +1,8 @@
 /**
- * You (Mobile-Profile mockup): avatar initial, your name, @username and follow counts,
- * a stats row (trails done · made · ratings on your trails) and Trails you made
- * (Published / Draft). The gear opens Settings. Signed out, it offers Log in. The
- * mockup's "Your Boston" neighborhood map needs location history we don't keep, so it's left out.
+ * You: avatar initial, your name, @username, follower / following counts (tap for the
+ * lists), a stats row (trails done · made · ratings on your trails), Find people, and
+ * Trails you made (drafts open the editor). The gear opens Settings. Signed out, it
+ * offers Log in. No "Your Boston" map: it would need location history we don't keep.
  */
 import { useCallback, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
@@ -10,6 +10,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { Settings } from 'lucide-react-native'
 import type { FollowCounts, ProfileStats, ProfileTrail } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
+import { Button } from '@/components/Button'
 import { StateView } from '@/components/StateView'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
@@ -59,8 +60,6 @@ export default function YouScreen() {
 
   const current = data?.userId === userId ? data.value : null
   const name = profile?.displayName || profile?.username || 'You'
-  const follows = current ? `${current.follows.followers} followers · ${current.follows.following} following` : null
-  const subline = [profile?.username ? `@${profile.username}` : null, follows].filter(Boolean).join(' · ')
 
   return (
     <ScrollView
@@ -92,7 +91,17 @@ export default function YouScreen() {
           <AppText style={styles.name} numberOfLines={1}>
             {name}
           </AppText>
-          {subline ? <AppText style={styles.sub}>{subline}</AppText> : null}
+          {profile?.username ? <AppText style={styles.sub}>@{profile.username}</AppText> : null}
+          {current ? (
+            <View style={styles.followRow}>
+              <AppText style={styles.sub} onPress={() => router.push(`/person/${session.user.id}/followers`)}>
+                <AppText style={styles.strong}>{current.follows.followers}</AppText> followers
+              </AppText>
+              <AppText style={styles.sub} onPress={() => router.push(`/person/${session.user.id}/following`)}>
+                <AppText style={styles.strong}>{current.follows.following}</AppText> following
+              </AppText>
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -101,6 +110,8 @@ export default function YouScreen() {
         <Stat value={current?.stats.madeCount ?? null} label="made" />
         <Stat value={current ? (current.stats.questgiverRating?.count ?? 0) : null} label="ratings" />
       </View>
+
+      <Button label="Find people to follow" variant="secondary" onPress={() => router.push('/find-people')} />
 
       <AppText style={styles.section}>Trails you made</AppText>
       {current && current.made.length === 0 ? (
@@ -139,6 +150,8 @@ function Stat({ value, label }: { value: number | null; label: string }) {
 }
 
 const styles = StyleSheet.create({
+  followRow: { flexDirection: 'row', gap: 14 },
+  strong: { fontFamily: fonts.bold, color: colors.ink },
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
   gearRow: { alignItems: 'flex-end' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 8 },

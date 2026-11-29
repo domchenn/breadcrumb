@@ -19,7 +19,7 @@ import { PhotoStrip } from '@/components/PhotoStrip'
 import { StateView } from '@/components/StateView'
 import { mappableStops, TrailMap } from '@/components/TrailMap'
 import { useTrailActions } from '@/features/trail/useTrailActions'
-import { showContentActions } from '@/features/reports/contentActions'
+import { personName, showContentActions } from '@/features/reports/contentActions'
 import { useTrailPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
@@ -153,6 +153,11 @@ function TrailPage({ trail, onChanged }: { trail: TrailDetail; onChanged: () => 
           {eyebrow ? <AppText style={styles.eyebrow}>{eyebrow}</AppText> : null}
           <AppText style={styles.title}>{trail.title}</AppText>
           <AppText style={styles.facts}>{facts.join(' · ')}</AppText>
+          {trail.creator && !own ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push(`/person/${trail.creator!.id}`)}>
+              <AppText style={styles.by}>by {personName(trail.creator)}</AppText>
+            </Pressable>
+          ) : null}
           {trail.rating.average !== null ? (
             <AppText style={styles.facts}>
               ★ {trail.rating.average.toFixed(1)} · {trail.rating.count} {trail.rating.count === 1 ? 'rating' : 'ratings'}
@@ -286,6 +291,7 @@ function StopRow({ stop, number, last, route }: { stop: TrailStop; number: numbe
 /** "@maya · ★★★★☆ · Nov 2" then their note. Yours says "You". */
 /** Long-press someone else's review to report it or block them. */
 function ReviewRow({ review, mine, onReport }: { review: TrailReview; mine: boolean; onReport: () => void }) {
+  const router = useRouter()
   const who = mine ? 'You' : review.reviewer?.username ? `@${review.reviewer.username}` : review.reviewer?.display_name || 'Someone'
   const date = new Date(review.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   const stars = Math.round(review.overall)
@@ -296,7 +302,12 @@ function ReviewRow({ review, mine, onReport }: { review: TrailReview; mine: bool
       accessibilityHint={mine ? undefined : 'Long-press to report or block'}
     >
       <View style={styles.reviewHead}>
-        <AppText style={styles.reviewWho}>{who}</AppText>
+        <AppText
+          style={styles.reviewWho}
+          onPress={!mine && review.reviewer ? () => router.push(`/person/${review.reviewer!.id}`) : undefined}
+        >
+          {who}
+        </AppText>
         <View style={styles.reviewStars} accessibilityLabel={`${stars} of 5 stars`}>
           {[1, 2, 3, 4, 5].map((n) => (
             <Star key={n} size={13} strokeWidth={2} color={colors.crumbStrong} fill={n <= stars ? colors.crumbStrong : 'none'} />
@@ -327,6 +338,7 @@ const styles = StyleSheet.create({
   head: { gap: 6 },
   eyebrow: { fontFamily: fonts.semibold, fontSize: text.base, color: colors.crumbStrong },
   title: { fontFamily: fonts.extrabold, fontSize: text.xxl, lineHeight: 33, color: colors.ink, letterSpacing: -0.8 },
+  by: { fontFamily: fonts.semibold, fontSize: text.base, color: colors.crumbStrong },
   facts: { fontFamily: fonts.regular, fontSize: text.md, color: colors.muted },
   description: { fontFamily: fonts.regular, fontSize: text.md, lineHeight: 24, color: colors.ink, marginTop: 16 },
   section: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong, marginTop: 22, paddingTop: 22 },

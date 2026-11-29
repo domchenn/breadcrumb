@@ -1,8 +1,8 @@
 /**
  * Explore → Friends: what the people you follow made or finished, newest first
  * (GET /v1/me/friends-activity), e.g. "@maya finished Harvard Square Bookstores · 2 d".
- * Tapping one opens the trail. Signed out it asks you to log in; following nobody,
- * it says so (finding people comes with the profile work, M21).
+ * Tapping one opens the trail; tapping their initial opens their profile. Signed out it
+ * asks you to log in; following nobody, it offers Find people.
  */
 import { useCallback, useState, type ReactElement } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
@@ -87,7 +87,12 @@ export function FriendsFeed({ header }: { header: ReactElement }) {
       )
     }
     return state.following === 0 ? (
-      <StateView kind="message" title="Follow your friends" body="When you follow people, the trails they make and finish show up here." />
+      <StateView
+        kind="message"
+        title="Follow your friends"
+        body="When you follow people, the trails they make and finish show up here."
+        action={{ label: 'Find people', onPress: () => router.push('/find-people') }}
+      />
     ) : (
       <StateView kind="message" title="Nothing new yet" body="When your friends make or finish a trail, it shows up here." />
     )
@@ -99,9 +104,15 @@ export function FriendsFeed({ header }: { header: ReactElement }) {
       onPress={() => router.push(`/trail/${item.trailId}`)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.avatar}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${handle(item.person)}’s profile`}
+        hitSlop={6}
+        onPress={() => router.push(`/person/${item.person.id}`)}
+        style={styles.avatar}
+      >
         <AppText style={styles.initial}>{handle(item.person).replace('@', '').charAt(0).toUpperCase()}</AppText>
-      </View>
+      </Pressable>
       <AppText style={styles.text}>
         <AppText style={styles.who}>{handle(item.person)}</AppText> {item.kind} {titles.get(item.trailId)}
         <AppText variant="meta"> · {timeAgo(item.at)}</AppText>

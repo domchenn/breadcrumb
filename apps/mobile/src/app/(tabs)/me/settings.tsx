@@ -2,11 +2,11 @@
  * Settings, opened from the gear on You: who you're logged in as, Edit profile (the
  * onboarding screen), Log out, the privacy policy and terms (on the website), and
  * Delete account (DELETE /v1/me, after two confirmations): removes the account and
- * everything linked to it, as the website does. Blocked people lists who you blocked.
- * Close friends and privacy come with M21c.
+ * everything linked to it, as the website does. Privacy: the private-account switch
+ * (PUT /v1/me/privacy), Close friends and Blocked people.
  */
-import { useState } from 'react'
-import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Alert, Linking, ScrollView, StyleSheet, Switch, View } from 'react-native'
 import { Stack, useRouter } from 'expo-router'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -19,6 +19,33 @@ export default function SettingsScreen() {
   const { session, signOut } = useSession()
   const router = useRouter()
   const [deleting, setDeleting] = useState(false)
+  const userId = session?.user.id ?? null
+  // Whether your account is private (null while loading).
+  const [isPrivate, setIsPrivate] = useState<{ userId: string; value: boolean } | null>(null)
+  const privateNow = userId && isPrivate?.userId === userId ? isPrivate.value : null
+
+  useEffect(() => {
+    if (!api || !userId) return
+    let cancelled = false
+    api.getProfile(userId).then(
+      (profile) => !cancelled && profile && setIsPrivate({ userId, value: profile.is_private }),
+      () => undefined,
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
+  async function changePrivate(value: boolean) {
+    if (!api || !userId) return
+    setIsPrivate({ userId, value })
+    try {
+      await api.setPrivateAccount(value)
+    } catch {
+      setIsPrivate({ userId, value: !value })
+      Alert.alert('That didn’t go through', 'Check your connection and try again.')
+    }
+  }
 
   async function deleteAccount() {
     if (!api) return
@@ -85,8 +112,28 @@ export default function SettingsScreen() {
 
       {session ? (
         <View style={styles.actions}>
-          <AppText style={styles.label}>Account</AppText>
+          <AppText style={styles.label}>Privacy</AppText>
+          <View style={styles.switchRow}>
+            <View style={styles.flex}>
+              <AppText style={styles.value}>Private account</AppText>
+              <AppText style={styles.hint}>Only friends (people you follow who follow you back) see your trails.</AppText>
+            </View>
+            <Switch
+              value={privateNow ?? false}
+              disabled={privateNow === null}
+              onValueChange={(v) => void changePrivate(v)}
+              trackColor={{ true: colors.crumbStrong, false: colors.lineStrong }}
+              accessibilityLabel="Private account"
+            />
+          </View>
+          <Button label="Close friends" variant="ghost" onPress={() => router.push('/me/close-friends')} />
           <Button label="Blocked people" variant="ghost" onPress={() => router.push('/me/blocked')} />
+        </View>
+      ) : null}
+
+      {session ? (
+        <View style={styles.actions}>
+          <AppText style={styles.label}>Account</AppText>
           <Button label="Delete account" variant="secondary" busy={deleting} onPress={confirmDelete} />
           <AppText style={styles.hint}>Deletes your account and everything linked to it. This can’t be undone.</AppText>
         </View>
@@ -102,4 +149,6 @@ const styles = StyleSheet.create({
   value: { fontFamily: fonts.regular, fontSize: text.md, color: colors.ink },
   actions: { gap: 10 },
   hint: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1 },
 })

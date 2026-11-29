@@ -10,7 +10,7 @@ These are proposed decisions from the planning conversation, not evidence of cof
 | D04 | TypeScript modular monolith, NestJS/Fastify | Proposed | Shared types and conventions; standalone Fastify or Python viable |
 | D05 | Keep Supabase PostgreSQL/Auth/Storage and SQL migrations | Proposed | Existing RLS, RPCs, tests and data; no forced provider migration |
 | D06 | Use user-scoped Supabase access first; Drizzle selectively | Proposed | Prevent privilege escalation and preserve authorization |
-| D07 | Expo mobile; Next.js web incrementally | Proposed | Native exploration features and public SEO; Vite remains until cutover |
+| D07 | Expo mobile; Next.js web incrementally | Superseded 2026-11-28 | Mobile only; the website becomes a landing page (see "Mobile only" below) |
 | D08 | Docker backend/local services, Vercel/Railway | Proposed | Reproducibility and low operational overhead |
 | D09 | AI provider-independent; no Gemini requirement | Proposed | Compare models on real tasks; no verified cost/quality winner yet |
 | D10 | Defer Redis/BullMQ/R2 and advanced infrastructure | Proposed | Small team and demand-driven scaling |
@@ -178,3 +178,19 @@ Status: follows the 2026-11-27 Apple Maps decision; features-first.
 - **Same as the website:** you can add a place by name with no pin, and the draft rules, save format and publish checklist are the website's (`features/make/draft.ts` in both apps).
 - **Editing from the app** keeps one crumb per stop (the form's shape). If a trail has more (extra crumbs, crumbs between stops, stop notes), the app warns before saving instead of dropping them silently.
 
+## 2026-11-28 — Mobile only; the website becomes a landing page
+
+Status: owner decision ("we're just going to be focusing on the mobile app going forward so the landing page will just lead you to the app store").
+
+- **What:** Breadcrumb is an iOS app (Expo). New features go into the app and the API only. The website stops getting features.
+- **The website keeps:**
+  - the landing page, with Download on the App Store buttons in place of sign-up and log-in (M22);
+  - `/privacy` and `/terms`, which the app's Settings and the App Store listing link to;
+  - a support page, because App Store Connect needs a support URL;
+  - the page that email confirmation and password-reset links open;
+  - `/admin/reports` for moderators, until moderation has another home;
+  - `/trails/:id` share links, as a preview with a link preview image and Open in the app / Get Breadcrumb.
+- **Timing:** the website's app screens keep working until the app is on the App Store, because production users rely on them. Then they are retired with redirects (M23).
+- **Dropped:** the Next.js migration (old M22–M23) and "web parity" as a goal. The app's remaining features (M21d) are built because the app needs them, not to match the website.
+- **Unchanged:** the API, contracts, database and its rules. The web's API adapters stay until M23 removes those screens.
+- **Superseded:** D07 (Next.js web), REFACTOR.md step 6's Next.js plan, and the "Web" row in TECH_STACK.md.

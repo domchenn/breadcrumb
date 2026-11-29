@@ -2,6 +2,8 @@
 
 How to run, change and deploy the app. For what Breadcrumb is, see the [README](../README.md); for the rules every contributor and AI agent follows, see [AGENTS.md](../AGENTS.md).
 
+**Mobile only since 2026-11-28:** new features go into the iOS app ([apps/mobile/README.md](../apps/mobile/README.md)) and the API. The website sections below still apply while `apps/web` keeps running, but it gets no new features and is becoming a landing page (see [DECISIONS.md](refactor/DECISIONS.md), "Mobile only").
+
 ## Tech stack
 
 | Area | Tools |

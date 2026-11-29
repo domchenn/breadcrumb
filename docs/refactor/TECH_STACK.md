@@ -5,8 +5,8 @@ Status: proposed choices, not proof of installation. Keep npm. Adopt only when n
 | Layer | Choice | Priority |
 |---|---|---|
 | Language/runtime | TypeScript, Node.js LTS compatible with dependencies | Keep |
-| Web | React + Vite now; Next.js target | Incremental |
-| Mobile | React Native + Expo, Expo Location, EAS | Product priority |
+| Web | React + Vite; shrinking to a landing site (no Next.js) | Maintenance only |
+| Mobile | React Native + Expo, Expo Location, EAS | The product |
 | API | NestJS + Fastify, REST/OpenAPI, modular monolith | Foundation |
 | Data | Supabase PostgreSQL, PostGIS, Drizzle where justified | Keep/add |
 | Auth/storage/realtime | Supabase Auth, Storage, Realtime as needed | Keep |
@@ -28,6 +28,6 @@ Status: proposed choices, not proof of installation. Keep npm. Adopt only when n
 | AI | Vercel AI SDK + OpenRouter candidates; model TBD | Benchmark first |
 | Deferred | R2, Redis, BullMQ, workers, pgvector, Stripe, dedicated search | Demand-driven |
 
-Use existing Vite until a Next.js migration solves a real need; native beta can precede web cutover. No Kubernetes or microservices initially.
+Mobile only (2026-11-28): the website stays on Vite as a landing site; no Next.js migration. No Kubernetes or microservices initially.
 
 Actual installed/locked versions, runtime requirements and missing target tooling are recorded in [BASELINE.md](BASELINE.md). Existing telemetry is Vercel Analytics; target PostHog/Sentry are not installed. Turborepo is optional (M05), not a prerequisite for the workspace move.

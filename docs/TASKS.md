@@ -1,6 +1,6 @@
 # Breadcrumb — Tasks
 
-Historical hackathon task log. For current migration work, use [the migration checklist](refactor/MIGRATION_CHECKLIST.md) and [AGENTS.md](../AGENTS.md). Named owners and parallel rounds below describe past coordination; one developer can execute current tasks in dependency order. **Agents: read this file, `AGENTS.md` and `docs/STYLE_GUIDE.md` before starting a task.**
+Historical hackathon task log, from when Breadcrumb was a web app (it is mobile only since 2026-11-28). For current migration work, use [the migration checklist](refactor/MIGRATION_CHECKLIST.md) and [AGENTS.md](../AGENTS.md). Named owners and parallel rounds below describe past coordination; one developer can execute current tasks in dependency order. **Agents: read this file, `AGENTS.md` and `docs/STYLE_GUIDE.md` before starting a task.**
 
 Sources: [PRD.md](PRD.md) · design: [`mockups/`](mockups/) (Main = web, Mobile-* = phone) and [STYLE_GUIDE.md](STYLE_GUIDE.md) · database: [`supabase/README.md`](../supabase/README.md)
 

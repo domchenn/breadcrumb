@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { Landmark, MapPin, Palette, PiggyBank, ShoppingBag, Trees, Utensils, type LucideIcon } from 'lucide-react-native'
 import type { Category, TravelMode } from '@breadcrumb/contracts'
-import { routeBetween, type WalkingRoute } from '@/lib/walkingRoutes'
+import { routeBetween, routedMode, type TravelRoute } from '@/lib/travelRoutes'
 import { colors, radius } from '@/theme/tokens'
 import { AppleDirections } from '../../modules/apple-directions'
 
@@ -51,11 +51,13 @@ export function TrailThumb({
   const points = (places ?? []).flatMap((p) =>
     p.latitude !== null && p.longitude !== null ? [{ latitude: p.latitude, longitude: p.longitude }] : [],
   )
-  // Legs walked from the previous stop, both ends with coordinates: these get Apple's route.
+  // Legs walked, biked or driven from the previous stop, both ends with coordinates:
+  // these get Apple's route (it has none for bus, T or ferry).
   const legs = (places ?? []).flatMap((to, i) => {
     const from = places?.[i - 1]
-    return i > 0 && to.travelModeToStop === 'walk' && from && from.latitude !== null && from.longitude !== null && to.latitude !== null && to.longitude !== null
-      ? [{ from: { latitude: from.latitude, longitude: from.longitude }, to: { latitude: to.latitude, longitude: to.longitude } }]
+    const mode = routedMode(to.travelModeToStop)
+    return i > 0 && mode && from && from.latitude !== null && from.longitude !== null && to.latitude !== null && to.longitude !== null
+      ? [{ from: { latitude: from.latitude, longitude: from.longitude }, to: { latitude: to.latitude, longitude: to.longitude }, mode }]
       : []
   })
   const base = points.length > 0 ? `${snapshotKey(id, points, size)}-${legs.length}` : null
@@ -79,7 +81,7 @@ export function TrailThumb({
       made.set(base, uri)
       if (!cancelled) setShown({ base, uri })
     }
-    // Saved with how many of the walking legs got a route, so a thumbnail missing some
+    // Saved with how many of the routed legs got one, so a thumbnail missing some
     // (e.g. made offline) is made again next time rather than kept.
     const routedKey = (drawn: number) => `${base}-r${drawn}`
     ;(async () => {
@@ -90,9 +92,9 @@ export function TrailThumb({
       // Stops first, so there's a map straight away…
       show(await native.snapshot({ ...draw, key: `${base}-dots` }))
       if (legs.length === 0 || cancelled) return
-      // …then the real walking lines once Apple answers.
-      const routes = await Promise.all(legs.map((leg) => routeBetween(leg.from, leg.to)))
-      const lines = routes.filter((r): r is WalkingRoute => r !== null && r.coordinates.length > 1)
+      // …then the real route lines once Apple answers.
+      const routes = await Promise.all(legs.map((leg) => routeBetween(leg.from, leg.to, leg.mode)))
+      const lines = routes.filter((r): r is TravelRoute => r !== null && r.coordinates.length > 1)
       if (cancelled || lines.length === 0) return
       show(
         await native.snapshot({
@@ -107,7 +109,7 @@ export function TrailThumb({
     return () => {
       cancelled = true
     }
-    // `base` covers the stops, their walking legs and the size.
+    // `base` covers the stops, their routed legs and the size.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base])
 

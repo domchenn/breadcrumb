@@ -23,8 +23,8 @@ import { personName, showContentActions } from '@/features/reports/contentAction
 import { useTrailPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
-import { useWalkingRoutes, walkMinutes, type WalkingRoute } from '@/lib/walkingRoutes'
-import { categoryLabel, formatCost, formatMinutes, stopCount, TRAVEL_LABELS } from '@/lib/trailFormat'
+import { legLabel, useStopRoutes, type TravelRoute } from '@/lib/travelRoutes'
+import { categoryLabel, formatCost, formatMinutes, stopCount } from '@/lib/trailFormat'
 import { colors, fonts, text } from '@/theme/tokens'
 
 type State =
@@ -110,7 +110,7 @@ function TrailPage({ trail, onChanged }: { trail: TrailDetail; onChanged: () => 
   const signedInThen = (action: () => void) => (userId ? action() : router.push('/sign-in'))
   const actions = useTrailActions(trail.id)
   const hasMap = mappableStops(trail.stops).length > 0
-  const routes = useWalkingRoutes(trail.stops)
+  const routes = useStopRoutes(trail.stops)
   // The API takes photos only from people who saved, started or finished the trail.
   const canAddPhoto = actions.status === 'saved' || actions.status === 'in_progress' || actions.status === 'completed'
   const saved = actions.status === 'saved'
@@ -269,10 +269,10 @@ function TrailPage({ trail, onChanged }: { trail: TrailDetail; onChanged: () => 
   )
 }
 
-function StopRow({ stop, number, last, route }: { stop: TrailStop; number: number; last: boolean; route?: WalkingRoute }) {
+function StopRow({ stop, number, last, route }: { stop: TrailStop; number: number; last: boolean; route?: TravelRoute }) {
   const what = stop.plannedActivity || stop.description
   // Apple's walking time when there's a real route, else just how you get here.
-  const how = number > 1 ? (route ? walkMinutes(route) : stop.travelModeToStop ? TRAVEL_LABELS[stop.travelModeToStop] : null) : null
+  const how = number > 1 ? legLabel(stop.travelModeToStop, route) : null
   const subline = [what, how].filter(Boolean).join(' · ')
   return (
     <View style={[styles.stop, !last && styles.stopLine]}>

@@ -108,7 +108,7 @@ function dottedLine(maps: typeof google.maps, map: google.maps.Map, path: google
 async function routesApiSegments(maps: typeof google.maps, from: LatLng, to: LatLng, mode: TravelMode | null) {
   try {
     const { Route } = (await maps.importLibrary('routes')) as google.maps.RoutesLibrary
-    const travelMode = ({ walking: 'WALKING', transit: 'TRANSIT', bicycling: 'BICYCLING' } as const)[googleTravelMode(mode)]
+    const travelMode = ({ walking: 'WALKING', transit: 'TRANSIT', bicycling: 'BICYCLING', driving: 'DRIVING' } as const)[googleTravelMode(mode)]
     const { routes } = await Route.computeRoutes({ origin: from, destination: to, travelMode, fields: ['legs'] })
     const steps = routes?.[0]?.legs?.flatMap((leg) => leg.steps) ?? []
     const segments: Segment[] = steps
@@ -133,7 +133,7 @@ async function routeForLeg(maps: typeof google.maps, from: LatLng, to: LatLng, m
     legCache.set(key, fromRoutes)
     return fromRoutes
   }
-  const travelMode = { walking: maps.TravelMode.WALKING, transit: maps.TravelMode.TRANSIT, bicycling: maps.TravelMode.BICYCLING }[
+  const travelMode = { walking: maps.TravelMode.WALKING, transit: maps.TravelMode.TRANSIT, bicycling: maps.TravelMode.BICYCLING, driving: maps.TravelMode.DRIVING }[
     googleTravelMode(mode)
   ]
   try {

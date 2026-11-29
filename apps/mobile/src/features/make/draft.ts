@@ -27,6 +27,8 @@ export const TRAVEL_OPTIONS: { value: TravelMode; label: string }[] = [
   { value: 'train', label: 'T' },
   { value: 'bus', label: 'Bus' },
   { value: 'bike', label: 'Bike' },
+  { value: 'ferry', label: 'Ferry' },
+  { value: 'drive', label: 'Drive' },
 ]
 
 export const VISIBILITY_OPTIONS: { value: TrailVisibility; label: string; hint: string }[] = [

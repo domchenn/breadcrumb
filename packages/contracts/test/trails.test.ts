@@ -29,8 +29,13 @@ describe('response schemas', () => {
 
   it('rejects a detail with an unknown visibility or travel mode', () => {
     expect(TrailDetail.safeParse({ ...trailDetail, visibility: 'secret' }).success).toBe(false)
-    const badStop = { ...trailDetail.stops[0], travelModeToStop: 'ferry' }
+    const badStop = { ...trailDetail.stops[0], travelModeToStop: 'teleport' }
     expect(TrailDetail.safeParse({ ...trailDetail, stops: [badStop] }).success).toBe(false)
+  })
+
+  it.each(['ferry', 'drive'])('accepts a stop reached by %s', (mode) => {
+    const stop = { ...trailDetail.stops[0], travelModeToStop: mode }
+    expect(TrailDetail.safeParse({ ...trailDetail, stops: [stop] }).success).toBe(true)
   })
 })
 
@@ -82,7 +87,7 @@ describe('SaveTrailBody', () => {
   it.each([
     ['an unknown key', { ...base, owner: 'me' }],
     ['a bad status', { ...base, status: 'archived' }],
-    ['a bad travel mode', { ...base, stops: [{ place_name: 'A', travel_mode_to_stop: 'ferry' }] }],
+    ['a bad travel mode', { ...base, stops: [{ place_name: 'A', travel_mode_to_stop: 'teleport' }] }],
     ['an out-of-range latitude', { ...base, stops: [{ place_name: 'A', latitude: 120 }] }],
     ['a non-uuid community', { ...base, community_id: 'bu' }],
     ['a too-long title', { ...base, title: 'x'.repeat(121) }],

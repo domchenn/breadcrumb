@@ -1,8 +1,8 @@
 /**
  * Map of one trail (Apple Maps through react-native-maps): numbered stop pins like
  * the mockups (ink squares; the current stop orange; stops still ahead outlined) zoomed
- * to fit, and the real walking routes between them from Apple (`routes`, from
- * useWalkingRoutes; dashed for legs still ahead). Legs without a real route get no
+ * to fit, and the real walking, cycling and driving routes between them from Apple (`routes`, from
+ * useStopRoutes; dashed for legs still ahead). Legs without a real route get no
  * line: never straight lines (PRD §5.5). `showsUser` shows your blue dot, read on the
  * phone only and never stored. Renders nothing without coordinates.
  */
@@ -10,7 +10,7 @@ import { useMemo, useRef } from 'react'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import MapView, { Marker, Polyline, type LatLng } from 'react-native-maps'
 import type { TrailStop } from '@breadcrumb/contracts'
-import type { WalkingRoute } from '@/lib/walkingRoutes'
+import type { TravelRoute } from '@/lib/travelRoutes'
 import { colors, fonts, text } from '@/theme/tokens'
 import { AppText } from './AppText'
 
@@ -36,8 +36,8 @@ export function TrailMap({
   edgePadding = EDGE,
 }: {
   stops: TrailStop[]
-  /** Real walking routes, keyed by the stop they arrive at. */
-  routes?: Record<string, WalkingRoute>
+  /** Real walking, cycling and driving routes, keyed by the stop they arrive at. */
+  routes?: Record<string, TravelRoute>
   /** 0-based stop in focus (active trail): earlier stops are done, later ones outlined. */
   current?: number
   showsUser?: boolean

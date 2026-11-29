@@ -7,7 +7,7 @@
  * failed); callers then fall back to the stored travel mode and never invent steps.
  */
 
-import { Bike, Bus, Footprints, TrainFront } from 'lucide-react'
+import { Bike, Bus, Car, Footprints, Ship, TrainFront } from 'lucide-react'
 import type { TrailStop } from '@/lib/api/trails'
 import { googleTravelMode, loadGoogleMaps } from '@/lib/maps'
 import type { TravelMode } from '@/types/db-values'
@@ -44,6 +44,8 @@ export const FALLBACK: Record<TravelMode, { verb: string; icon: typeof Footprint
   train: { verb: 'Take the T to', icon: TrainFront },
   bus: { verb: 'Take the bus to', icon: Bus },
   bike: { verb: 'Bike to', icon: Bike },
+  ferry: { verb: 'Take the ferry to', icon: Ship },
+  drive: { verb: 'Drive to', icon: Car },
 }
 
 function vehicleOf(type: string | undefined): 'subway' | 'bus' | 'train' {
@@ -116,11 +118,11 @@ function fromRoutesApi(route: google.maps.routes.Route): Route | null {
 type LatLng = { lat: number; lng: number }
 
 /** Routes API first (the current Google service); the legacy Directions service if that fails. */
-async function requestRoute(origin: LatLng, destination: LatLng, mode: 'walking' | 'transit' | 'bicycling') {
+async function requestRoute(origin: LatLng, destination: LatLng, mode: ReturnType<typeof googleTravelMode>) {
   const maps = await loadGoogleMaps()
   try {
     const { Route: RoutesRoute } = (await maps.importLibrary('routes')) as google.maps.RoutesLibrary
-    const travelMode = ({ walking: 'WALKING', transit: 'TRANSIT', bicycling: 'BICYCLING' } as const)[mode]
+    const travelMode = ({ walking: 'WALKING', transit: 'TRANSIT', bicycling: 'BICYCLING', driving: 'DRIVING' } as const)[mode]
     const { routes } = await RoutesRoute.computeRoutes({
       origin,
       destination,
@@ -136,6 +138,7 @@ async function requestRoute(origin: LatLng, destination: LatLng, mode: 'walking'
     walking: maps.TravelMode.WALKING,
     transit: maps.TravelMode.TRANSIT,
     bicycling: maps.TravelMode.BICYCLING,
+    driving: maps.TravelMode.DRIVING,
   }[mode]
   const result = await new maps.DirectionsService().route({ origin, destination, travelMode })
   const leg = result.routes[0]?.legs[0]

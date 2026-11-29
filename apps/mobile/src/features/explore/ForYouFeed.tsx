@@ -1,13 +1,14 @@
 /**
  * Explore → For you (Mobile-Explore mockup): the greeting as a big question with a
  * line under it, a Resume banner ("Stop 3 of 7 · …") that reopens the trail you're in
- * the middle of, the Open late / Under $10 chips (the API's lateNight and maxCost
- * filters) and the trails as rows, with pull-to-refresh. `header` scrolls with the list.
+ * the middle of, a search box, the website's filters (category, neighborhood, cost,
+ * length as iOS action sheets; Open late as a toggle; see ./filters) and the trails as
+ * rows, with pull-to-refresh. `header` scrolls with the list.
  */
 import { useCallback, useEffect, useState, type ReactElement } from 'react'
-import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
+import { ActionSheetIOS, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
-import type { FeedTrail, SavedTrail, TrailListFilters } from '@breadcrumb/contracts'
+import type { FeedTrail, SavedTrail } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { Chip } from '@/components/Chip'
 import { StateView } from '@/components/StateView'
@@ -17,18 +18,20 @@ import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { colors, fonts, radius, text } from '@/theme/tokens'
+import {
+  activeFilterCount,
+  CATEGORY_CHOICES,
+  COST_OPTIONS,
+  LENGTH_OPTIONS,
+  matchesSearch,
+  NO_FILTERS,
+  toApiFilters,
+  type Filters,
+} from './filters'
 import { exploreGreeting } from './greeting'
 
-type Filters = { late: boolean; cheap: boolean }
 type State = { status: 'loading' } | { status: 'ready'; trails: FeedTrail[] } | { status: 'error' }
 type Resume = { trail: SavedTrail; stop: number | null }
-
-/** The "Under $10" chip. */
-const CHEAP_MAX = 10
-
-function toApiFilters({ late, cheap }: Filters): TrailListFilters {
-  return { lateNight: late || undefined, maxCost: cheap ? CHEAP_MAX : undefined }
-}
 
 async function fetchTrails(filters: Filters): Promise<State> {
   if (!api) return { status: 'error' }
@@ -69,10 +72,37 @@ function useResume(userId: string | null): Resume | null {
   return userId && resume?.userId === userId ? resume.value : null
 }
 
+/** An iOS action sheet: "Any …" first, then the options, then Cancel. */
+function pick<T>(title: string, anyLabel: string, options: { value: T; label: string }[], onPick: (value: T | null) => void) {
+  const labels = [anyLabel, ...options.map((o) => o.label), 'Cancel']
+  ActionSheetIOS.showActionSheetWithOptions({ title, options: labels, cancelButtonIndex: labels.length - 1 }, (i) => {
+    if (i === labels.length - 1) return
+    onPick(i === 0 ? null : options[i - 1].value)
+  })
+}
+
+/** Neighborhoods with a published trail, for the filter (loaded once). */
+function useNeighborhoods(): string[] {
+  const [list, setList] = useState<string[]>([])
+  useEffect(() => {
+    let cancelled = false
+    api
+      ?.getNeighborhoods()
+      .then((names) => !cancelled && setList(names))
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return list
+}
+
 export function ForYouFeed({ header }: { header: ReactElement }) {
   const router = useRouter()
   const { session, profile } = useSession()
-  const [filters, setFilters] = useState<Filters>({ late: false, cheap: false })
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS)
+  const [query, setQuery] = useState('')
+  const neighborhoods = useNeighborhoods()
   const [state, setState] = useState<State>({ status: 'loading' })
   const [refreshing, setRefreshing] = useState(false)
   const resume = useResume(session?.user.id ?? null)
@@ -93,11 +123,16 @@ export function ForYouFeed({ header }: { header: ReactElement }) {
     setRefreshing(false)
   }
 
-  const toggle = (key: keyof Filters) => {
+  const change = (patch: Partial<Filters>) => {
     tapLight()
     setState({ status: 'loading' })
-    setFilters((f) => ({ ...f, [key]: !f[key] }))
+    setFilters((f) => ({ ...f, ...patch }))
   }
+  const filtered = activeFilterCount(filters) > 0
+  const searching = query.trim() !== ''
+  const trails = state.status === 'ready' ? state.trails.filter((t) => matchesSearch(t, query)) : []
+  const categoryText = CATEGORY_CHOICES.find((c) => c.value === filters.category)?.label
+  const lengthText = LENGTH_OPTIONS.find((o) => o.value === filters.maxMinutes)?.label
 
   const stopText =
     resume && resume.stop !== null && resume.trail.stopCount > 0
@@ -124,18 +159,53 @@ export function ForYouFeed({ header }: { header: ReactElement }) {
           <AppText style={styles.resumeStrong}>Resume →</AppText>
         </Pressable>
       ) : null}
-      <View style={styles.chips}>
-        <Chip label="Open late" on={filters.late} onPress={() => toggle('late')} />
-        <Chip label={`Under $${CHEAP_MAX}`} on={filters.cheap} onPress={() => toggle('cheap')} />
-      </View>
-      <AppText style={styles.section}>{filters.late || filters.cheap ? 'Matching trails' : 'Trails'}</AppText>
+      <TextInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search trails, places, neighborhoods"
+        placeholderTextColor={colors.muted}
+        accessibilityLabel="Search trails"
+        returnKeyType="search"
+        clearButtonMode="while-editing"
+        autoCorrect={false}
+        style={styles.search}
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
+        <Chip
+          label={categoryText ?? 'Category'}
+          on={filters.category !== null}
+          onPress={() => pick('Category', 'Any category', CATEGORY_CHOICES, (category) => change({ category }))}
+        />
+        <Chip
+          label={filters.neighborhood ?? 'Neighborhood'}
+          on={filters.neighborhood !== null}
+          onPress={() =>
+            pick('Neighborhood', 'Anywhere', neighborhoods.map((n) => ({ value: n, label: n })), (neighborhood) => change({ neighborhood }))
+          }
+        />
+        <Chip
+          label={filters.cost === null ? 'Cost' : COST_OPTIONS[filters.cost].label}
+          on={filters.cost !== null}
+          onPress={() => pick('Cost', 'Any cost', COST_OPTIONS.map((o, i) => ({ value: i, label: o.label })), (cost) => change({ cost }))}
+        />
+        <Chip
+          label={lengthText ?? 'Length'}
+          on={filters.maxMinutes !== null}
+          onPress={() => pick('Length', 'Any length', LENGTH_OPTIONS, (maxMinutes) => change({ maxMinutes }))}
+        />
+        <Chip label="Open late" on={filters.late} onPress={() => change({ late: !filters.late })} />
+        {filtered ? <Chip label="Clear" on={false} onPress={() => change(NO_FILTERS)} /> : null}
+      </ScrollView>
+      <AppText style={styles.section}>{filtered || searching ? 'Matching trails' : 'Trails'}</AppText>
     </View>
   )
 
   return (
     <FlatList
       contentInsetAdjustmentBehavior="automatic"
-      data={state.status === 'ready' ? state.trails : []}
+      data={trails}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
       keyExtractor={(trail) => trail.id}
       renderItem={({ item }) => (
         <TrailRow
@@ -159,8 +229,12 @@ export function ForYouFeed({ header }: { header: ReactElement }) {
             body="Check your connection and try again."
             action={{ label: 'Try again', onPress: () => void refresh() }}
           />
-        ) : filters.late || filters.cheap ? (
-          <StateView kind="message" title="No trails match" body="Try turning a filter off." />
+        ) : filtered || searching ? (
+          <StateView
+            kind="message"
+            title="No trails match"
+            body={searching ? 'Try another search, or turn a filter off.' : 'Try turning a filter off.'}
+          />
         ) : (
           <StateView kind="message" title="No trails yet" body="New trails will show up here." />
         )
@@ -187,7 +261,20 @@ const styles = StyleSheet.create({
   resumePressed: { opacity: 0.75 },
   resumeText: { flex: 1, color: colors.ink, fontSize: text.base },
   resumeStrong: { fontFamily: fonts.bold, color: colors.crumbStrong, fontSize: text.base },
-  chips: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  search: {
+    marginTop: 18,
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.lineStrong,
+    borderRadius: radius.small,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontFamily: fonts.regular,
+    fontSize: text.md,
+    color: colors.ink,
+  },
+  chipRow: { marginTop: 12, marginHorizontal: -16 },
+  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
   section: { fontFamily: fonts.bold, fontSize: text.xl, color: colors.ink, marginTop: 28, marginBottom: 2, letterSpacing: -0.2 },
   loading: { paddingTop: 40 },
 })

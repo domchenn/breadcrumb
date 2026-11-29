@@ -44,10 +44,20 @@ From the repo root, the usual commands include the app:
 
 ## What's in the app so far
 
-- **Tabs**, as in the style guide: **Explore · Map · + · Saved · You**. The **+** (Make a trail) is a raised orange button.
-- **Explore:** the trail list. **Saved:** your saved and started trails (signed in). **You:** your name, Edit profile and Log out.
-- **Map** and **Make a trail** are placeholders for now.
-- **Log in / Create account** with email and password. New accounts pick a username next, as on the website.
+- **Tabs:** **Explore · Map · + · Saved · You** (Apple's tab bar; **+** opens Make a trail).
+- **Explore:**
+  - **For you:** greeting, Resume, search, and filters for category, neighborhood, cost, length and Open late.
+  - **Trending:** the busiest trails in the last 2 weeks.
+  - **Friends:** what people you follow made or finished.
+- **Trail page:** stops on an Apple map with real walking routes, Save, Start, reviews and photos. The active trail has crumbs, photos and Directions; after it, Rate.
+- **Map tab:** price pins, swipeable trail cards and a pull-up list.
+- **Make a trail:** stops come from Apple's place search. Save draft, Publish, Edit, Unpublish and Delete.
+- **People:**
+  - profiles, follow and unfollow, follower and following lists, Find people;
+  - Private account and Close friends;
+  - Report and Block, and Blocked people.
+- **You:** stats, badges (milestones, weekly streak, T lines and neighborhoods explored), your trails, and Settings (Edit profile, privacy, legal links, Log out, Delete account).
+- **Log in / Create account** with email and password. New accounts pick a username next.
 - **The login session is stored encrypted on the phone,** as Supabase's Expo guide recommends: the key is in the iPhone Keychain (expo-secure-store), and the encrypted session is in AsyncStorage. Everything else goes through the API, which gets the signed-in user's access token.
 - **Shared building blocks** in `src/components`: `AppText` (the type scale), `Button`, `TextField`, `StateView` (loading, empty and error states), `TrailRow`, `TopTabs`, `Chip`, `IconButton`, `PhotoStrip`, `TrailMap` and `TabStack` (the stack inside each tab). The tab bar is Apple's own (`expo-router/native-tabs`). Use them instead of styling screens directly, so restyling later stays a small change.
 - **Native code of our own** lives in `modules/` (Expo local modules, linked automatically): `apple-directions` asks Apple Maps for walking routes between stops. Changing it needs a new native build (`rm -rf ios`, then `npx expo run:ios`).

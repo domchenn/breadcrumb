@@ -1,7 +1,7 @@
 /**
  * You: avatar initial, your name, @username, follower / following counts (tap for the
- * lists), a stats row (trails done · made · ratings on your trails), Find people, and
- * Trails you made (drafts open the editor). The gear opens Settings. Signed out, it
+ * lists), a stats row (trails done · made · ratings on your trails), Find people,
+ * Badges (features/badges) and Trails you made (drafts open the editor). The gear opens Settings. Signed out, it
  * offers Log in. No "Your Boston" map: it would need location history we don't keep.
  */
 import { useCallback, useState } from 'react'
@@ -12,6 +12,7 @@ import type { FollowCounts, ProfileStats, ProfileTrail } from '@breadcrumb/contr
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { StateView } from '@/components/StateView'
+import { Badges } from '@/features/badges/Badges'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
 import { formatCost } from '@/lib/trailFormat'
@@ -112,6 +113,9 @@ export default function YouScreen() {
       </View>
 
       <Button label="Find people to follow" variant="secondary" onPress={() => router.push('/find-people')} />
+
+      <AppText style={styles.section}>Badges</AppText>
+      <Badges userId={session.user.id} />
 
       <AppText style={styles.section}>Trails you made</AppText>
       {current && current.made.length === 0 ? (

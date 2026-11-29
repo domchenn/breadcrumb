@@ -25,7 +25,7 @@ export function PhotoStrip({
   onAdd?: (source: PhotoSource) => void
   uploading?: boolean
   onDelete: (photo: TrailPhoto) => void
-  /** Long-pressing someone else's photo reports it. */
+  /** Long-pressing someone else's photo: report it or block them. */
   onReport?: (photo: TrailPhoto) => void
 }) {
   function choose() {
@@ -73,7 +73,7 @@ export function PhotoStrip({
             key={photo.id}
             accessibilityRole="image"
             accessibilityLabel={photo.caption ?? 'Trail photo'}
-            accessibilityHint={mine ? 'Long-press to delete' : onReport ? 'Long-press to report' : undefined}
+            accessibilityHint={mine ? 'Long-press to delete' : onReport ? 'Long-press to report or block' : undefined}
             onLongPress={mine ? () => confirmDelete(photo) : onReport ? () => onReport(photo) : undefined}
           >
             <Image source={{ uri: photo.url }} style={styles.photo} />

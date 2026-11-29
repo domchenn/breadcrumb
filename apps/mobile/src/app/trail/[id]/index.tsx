@@ -19,7 +19,7 @@ import { PhotoStrip } from '@/components/PhotoStrip'
 import { StateView } from '@/components/StateView'
 import { mappableStops, TrailMap } from '@/components/TrailMap'
 import { useTrailActions } from '@/features/trail/useTrailActions'
-import { reportContent } from '@/features/reports/reportContent'
+import { showContentActions } from '@/features/reports/contentActions'
 import { useTrailPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
@@ -62,8 +62,11 @@ export default function TrailScreen() {
     }, [id]),
   )
 
+  /** Loads the trail again now (after blocking someone, their review or photo goes). */
+  const reload = () => void fetchTrail(id).then((value) => setState({ id, value }))
+
   const current = state?.id === id ? state.value : { status: 'loading' as const }
-  if (current.status === 'ready') return <TrailPage trail={current.trail} />
+  if (current.status === 'ready') return <TrailPage trail={current.trail} onChanged={reload} />
   return (
     <TopBar>
       {current.status === 'loading' ? (
@@ -97,7 +100,7 @@ function TopBar({ children, right }: { children: ReactNode; right?: ReactNode })
   )
 }
 
-function TrailPage({ trail }: { trail: TrailDetail }) {
+function TrailPage({ trail, onChanged }: { trail: TrailDetail; onChanged: () => void }) {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const userId = useSession().session?.user.id ?? null
@@ -134,7 +137,12 @@ function TrailPage({ trail }: { trail: TrailDetail }) {
               onPress={() => void actions.toggleSave()}
             />
           ) : null}
-          {!own ? <IconButton icon={MoreHorizontal} label="More" onPress={() => signedInThen(() => reportContent('trail', trail.id))} /> : null}
+          {!own ? <IconButton icon={MoreHorizontal} label="More" onPress={() =>
+                signedInThen(() =>
+                  // Blocking the creator hides this trail, so leave the page.
+                  showContentActions({ target: 'trail', id: trail.id, person: trail.creator, onBlocked: () => router.back() }),
+                )
+              } /> : null}
         </View>
       }
     >
@@ -180,7 +188,19 @@ function TrailPage({ trail }: { trail: TrailDetail }) {
               onAdd={canAddPhoto ? (source) => void photos.add(null, source) : undefined}
               uploading={photos.uploading !== null}
               onDelete={(photo) => void photos.remove(photo)}
-              onReport={(photo) => signedInThen(() => reportContent('photo', photo.id))}
+              onReport={(photo) =>
+                signedInThen(() =>
+                  showContentActions({
+                    target: 'photo',
+                    id: photo.id,
+                    person: photo.uploader,
+                    onBlocked: () => {
+                      onChanged()
+                      photos.reload()
+                    },
+                  }),
+                )
+              }
             />
           </View>
         ) : null}
@@ -197,7 +217,9 @@ function TrailPage({ trail }: { trail: TrailDetail }) {
                 key={review.id}
                 review={review}
                 mine={review.reviewer?.id === userId}
-                onReport={() => signedInThen(() => reportContent('review', review.id))}
+                onReport={() =>
+                  signedInThen(() => showContentActions({ target: 'review', id: review.id, person: review.reviewer, onBlocked: onChanged }))
+                }
               />
             ))
           )}
@@ -261,7 +283,7 @@ function StopRow({ stop, number, last, route }: { stop: TrailStop; number: numbe
 }
 
 /** "@maya · ★★★★☆ · Nov 2" then their note. Yours says "You". */
-/** Long-press someone else's review to report it. */
+/** Long-press someone else's review to report it or block them. */
 function ReviewRow({ review, mine, onReport }: { review: TrailReview; mine: boolean; onReport: () => void }) {
   const who = mine ? 'You' : review.reviewer?.username ? `@${review.reviewer.username}` : review.reviewer?.display_name || 'Someone'
   const date = new Date(review.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -270,7 +292,7 @@ function ReviewRow({ review, mine, onReport }: { review: TrailReview; mine: bool
     <Pressable
       style={styles.review}
       onLongPress={mine ? undefined : onReport}
-      accessibilityHint={mine ? undefined : 'Long-press to report'}
+      accessibilityHint={mine ? undefined : 'Long-press to report or block'}
     >
       <View style={styles.reviewHead}>
         <AppText style={styles.reviewWho}>{who}</AppText>

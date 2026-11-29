@@ -2,7 +2,8 @@
  * Settings, opened from the gear on You: who you're logged in as, Edit profile (the
  * onboarding screen), Log out, the privacy policy and terms (on the website), and
  * Delete account (DELETE /v1/me, after two confirmations): removes the account and
- * everything linked to it, as the website does. Close friends and privacy come with M21c.
+ * everything linked to it, as the website does. Blocked people lists who you blocked.
+ * Close friends and privacy come with M21c.
  */
 import { useState } from 'react'
 import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native'
@@ -85,6 +86,7 @@ export default function SettingsScreen() {
       {session ? (
         <View style={styles.actions}>
           <AppText style={styles.label}>Account</AppText>
+          <Button label="Blocked people" variant="ghost" onPress={() => router.push('/me/blocked')} />
           <Button label="Delete account" variant="secondary" busy={deleting} onPress={confirmDelete} />
           <AppText style={styles.hint}>Deletes your account and everything linked to it. This can’t be undone.</AppText>
         </View>

@@ -40,6 +40,14 @@ export type FollowState = z.infer<typeof FollowState>
 export const CloseFriendState = z.object({ closeFriend: z.boolean() })
 export type CloseFriendState = z.infer<typeof CloseFriendState>
 
+/** PUT / DELETE /v1/me/blocks/:userId response. */
+export const BlockState = z.object({ blocked: z.boolean() })
+export type BlockState = z.infer<typeof BlockState>
+
+/** GET /v1/me/blocks: the people you blocked, newest first (their profiles are otherwise hidden from you). */
+export const BlockedPeople = z.object({ people: z.array(TrailCreator.extend({ blockedAt: z.string() })) })
+export type BlockedPeople = z.infer<typeof BlockedPeople>
+
 /** PUT /v1/me/privacy body and response. */
 export const Privacy = z.object({ isPrivate: z.boolean() }).strict()
 export type Privacy = z.infer<typeof Privacy>

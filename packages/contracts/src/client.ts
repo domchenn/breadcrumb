@@ -23,6 +23,8 @@ import { AdminStatus, OlderPhotosMoved, OpenReportList, ReportResolved, ReportSe
 import { FinishedTrailList } from './badges.js'
 import {
   AlsoSavedList,
+  BlockedPeople,
+  BlockState,
   CloseFriendState,
   FollowCounts,
   FollowState,
@@ -336,6 +338,16 @@ export function createApiClient(options: ApiClientOptions) {
       if (query.stopId) search.set('stopId', query.stopId)
       const path = `/v1/trails/${encodeURIComponent(trailId)}/photos${search.size > 0 ? `?${search}` : ''}`
       return (await send('POST', path, PhotoAdded, false, undefined, { body: image, contentType: image.type || 'image/jpeg' }))!.photo
+    },
+
+    /** Block (true) or unblock someone: a block hides each of you from the other, both ways. Requires sign-in. */
+    async setBlocked(userId: string, blocked: boolean) {
+      return (await send(blocked ? 'PUT' : 'DELETE', `/v1/me/blocks/${encodeURIComponent(userId)}`, BlockState))!.blocked
+    },
+
+    /** The people you blocked, newest first. Requires sign-in. */
+    async getBlockedPeople() {
+      return (await send('GET', '/v1/me/blocks', BlockedPeople))!.people
     },
 
     /** Delete one of your own photos. Requires sign-in. */

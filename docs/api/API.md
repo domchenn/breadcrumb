@@ -456,13 +456,18 @@ Friends are people who follow each other. Follows are public. Only you can read 
 | `PUT /v1/me/close-friends/:userId` | required | Add close friend (repeating it is fine) | `{ "closeFriend": true }` |
 | `DELETE /v1/me/close-friends/:userId` | required | Remove close friend | `{ "closeFriend": false }` |
 | `PUT /v1/me/privacy` | required | Make your account private or public | `{ "isPrivate": true }` |
+| `GET /v1/me/blocks` | required | People you blocked (newest first) | `{ "people": [Person + { "blockedAt": "…" }] }` |
+| `PUT /v1/me/blocks/:userId` | required | Block (repeating it is fine) | `{ "blocked": true }` |
+| `DELETE /v1/me/blocks/:userId` | required | Unblock | `{ "blocked": false }` |
 
 **Body (`PUT /v1/me/privacy`):** `{ "isPrivate": true }`. The field is a required boolean.
 
+**Blocking** works both ways and is enforced by the database: neither person sees the other's profile, trails, reviews or photos, follows and close-friend entries between them are removed, and neither can follow the other. The blocked person isn't told and can't see the block.
+
 **Errors:**
-- `422`: following yourself.
-- `403`: adding a close friend who isn't a friend (a mutual follow).
-- `404`: the person is no longer on Breadcrumb (follow and close-friend writes), or your profile row is missing (privacy).
+- `422`: following or blocking yourself.
+- `403`: adding a close friend who isn't a friend (a mutual follow), or following across a block.
+- `404`: the person is no longer on Breadcrumb (follow, close-friend and block writes), or your profile row is missing (privacy).
 
 #### `GET /v1/trail-cards?ids=` — Trail cards by id
 **Auth:** optional. `ids` is required: a comma-separated list of 1–100 trail UUIDs. Trails hidden from you are left out of the response.

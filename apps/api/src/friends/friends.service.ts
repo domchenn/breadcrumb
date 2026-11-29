@@ -72,6 +72,8 @@ export class FriendsService {
     if (!error || error.code === '23505') return on
     if (error.code === '23514') throw new UnprocessableEntityException('You can’t follow yourself.')
     if (error.code === '23503') throw new NotFoundException('This person isn’t on Breadcrumb anymore.')
+    // RLS refuses a follow across a block (either way).
+    if (error.code === '42501') throw new ForbiddenException('You can’t follow this person.')
     fail(error)
   }
 

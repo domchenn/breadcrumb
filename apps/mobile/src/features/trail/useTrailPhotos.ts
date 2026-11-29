@@ -57,6 +57,11 @@ export function useTrailPhotos(trailId: string, userId: string | null) {
     }, [trailId]),
   )
 
+  /** Loads the photos again now (e.g. after blocking someone). */
+  const reload = useCallback(() => {
+    api?.getTrailPhotos(trailId).then(setPhotos, () => undefined)
+  }, [trailId])
+
   const add = useCallback(
     async (stop: TrailStop | null, source: PhotoSource) => {
       if (!api) return
@@ -106,5 +111,5 @@ export function useTrailPhotos(trailId: string, userId: string | null) {
   /** Whether a photo is one of yours (you can delete it). */
   const isMine = useCallback((photo: TrailPhoto) => userId !== null && photo.uploader?.id === userId, [userId])
 
-  return { photos, uploading, error, add, remove, isMine }
+  return { photos, uploading, error, add, remove, isMine, reload }
 }

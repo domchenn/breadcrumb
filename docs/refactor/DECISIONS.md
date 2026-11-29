@@ -154,3 +154,17 @@ Status: proposed in the PR; the owner asked for the map.
 - **Trail thumbnails (2026-11-27):** the mockups' list thumbnails are drawn zigzag routes. The app instead shows a real Apple Maps snapshot of the trail's area with a dot per stop (MKMapSnapshotter in the same module, cached on the phone). Since the feed now says how you get to each stop (#164), walked legs get Apple's real walking line; T, bus and bike legs stay dots only.
 - **Your location:** the blue dot shows on the Map tab and the active trail after iOS's "while using" permission prompt. It's read on the phone only and never stored or sent, which matches the existing privacy rule (live location is not stored).
 
+## 2026-11-28 — Blocking people
+
+Status: owner go-ahead ("next" after the proposal); standard practice.
+
+- **Why:** App Store guideline 1.2 requires apps with user content to let people block abusive users, alongside reporting (done) and in-app account deletion (done).
+- **How it works:** one row per (blocker, blocked) in `public.blocks`, private to the blocker; the blocked person is never told. A block works **both ways**:
+  - neither person sees the other's profile, trails (with stops and crumbs), reviews or photos (including reviews and photos on other people's trails);
+  - "who's going" lists leave them out;
+  - neither can follow the other.
+- **Blocking removes** follows and close-friend entries both ways.
+- **Enforced in the database:** the read rules (`private.is_blocked_between`, used by `can_see_trail_audience` and the ratings, photos, profiles and follows policies) enforce it. The website, app and API behave the same.
+- **Unchanged:** moderators still see every trail; curated trails are unaffected.
+- **Settings → Blocked people** uses `public.my_blocked_people()`, since blocked people's profiles are otherwise hidden.
+

@@ -1,4 +1,6 @@
 // Breadcrumb's local Expo module, on Apple MapKit:
+// - searchPlaces: places matching typed text near Boston (MKLocalSearch), for Make a
+//   trail's stop search. Only the typed text and the search area go to Apple.
 // - walkingRoute: a walking route between two points (MKDirections), as its line,
 //   seconds and meters, or null when Apple has no route. Used by src/lib/walkingRoutes.ts.
 // - snapshot: a small real map image (MKMapSnapshotter) of a trail's stops with a dot
@@ -30,6 +32,47 @@ struct SnapshotRequest: Record {
 public class AppleDirectionsModule: Module {
   public func definition() -> ModuleDefinition {
     Name("AppleDirections")
+
+    // Places matching what you typed, near a point (Boston), for Make a trail: name,
+    // address, coordinates and neighborhood. Empty when nothing matches or Apple fails.
+    AsyncFunction("searchPlaces") { (query: String, nearLatitude: Double, nearLongitude: Double, promise: Promise) in
+      let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !trimmed.isEmpty else {
+        promise.resolve([])
+        return
+      }
+      let request = MKLocalSearch.Request()
+      request.naturalLanguageQuery = trimmed
+      request.region = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: nearLatitude, longitude: nearLongitude),
+        latitudinalMeters: 30000,
+        longitudinalMeters: 30000
+      )
+      request.resultTypes = [.pointOfInterest, .address]
+      MKLocalSearch(request: request).start { response, _ in
+        let places: [[String: Any]] = (response?.mapItems ?? []).prefix(15).compactMap { item in
+          let placemark = item.placemark
+          let coordinate = placemark.coordinate
+          guard CLLocationCoordinate2DIsValid(coordinate) else { return nil }
+          let street = [placemark.subThoroughfare, placemark.thoroughfare].compactMap { $0 }.joined(separator: " ")
+          let address = [street.isEmpty ? nil : street, placemark.locality].compactMap { $0 }.joined(separator: ", ")
+          let area: Any
+          if let name = placemark.subLocality ?? placemark.locality {
+            area = name
+          } else {
+            area = NSNull()
+          }
+          return [
+            "name": item.name ?? street,
+            "address": address,
+            "latitude": coordinate.latitude,
+            "longitude": coordinate.longitude,
+            "neighborhood": area,
+          ]
+        }
+        promise.resolve(places)
+      }
+    }
 
     AsyncFunction("walkingRoute") { (fromLatitude: Double, fromLongitude: Double, toLatitude: Double, toLongitude: Double, promise: Promise) in
       let request = MKDirections.Request()

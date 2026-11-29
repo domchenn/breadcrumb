@@ -10,7 +10,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Bookmark, ChevronLeft, MoreHorizontal, Star } from 'lucide-react-native'
+import { Bookmark, ChevronLeft, MoreHorizontal, Pencil, Star } from 'lucide-react-native'
 import type { TrailCrumb, TrailDetail, TrailReview, TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -137,6 +137,7 @@ function TrailPage({ trail, onChanged }: { trail: TrailDetail; onChanged: () => 
               onPress={() => void actions.toggleSave()}
             />
           ) : null}
+          {own ? <IconButton icon={Pencil} label="Edit trail" onPress={() => router.push(`/make?id=${trail.id}`)} /> : null}
           {!own ? <IconButton icon={MoreHorizontal} label="More" onPress={() =>
                 signedInThen(() =>
                   // Blocking the creator hides this trail, so leave the page.

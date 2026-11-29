@@ -113,14 +113,15 @@ export default function YouScreen() {
           <Pressable
             key={trail.id}
             accessibilityRole="button"
-            onPress={() => router.push(`/trail/${trail.id}`)}
+            // Drafts open in the editor; published trails open their page (with Edit).
+            onPress={() => router.push(draft ? `/make?id=${trail.id}` : `/trail/${trail.id}`)}
             style={({ pressed }) => [styles.made, pressed && styles.pressed]}
           >
             <View style={styles.madeBody}>
               <AppText style={styles.madeTitle}>{trail.title}</AppText>
               {facts ? <AppText style={styles.sub}>{facts}</AppText> : null}
             </View>
-            <AppText style={[styles.madeStatus, draft && styles.draft]}>{draft ? 'Draft' : 'Published'}</AppText>
+            <AppText style={[styles.madeStatus, draft && styles.draft]}>{draft ? 'Finish draft' : 'Published'}</AppText>
           </Pressable>
         )
       })}

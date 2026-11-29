@@ -1,7 +1,7 @@
 /**
  * A row of trail photos that scrolls sideways, optionally starting with an Add photo
  * tile (Take photo / Choose from library). Long-pressing one of your own photos asks
- * to delete it. Used on the trail page and on each stop of the active trail.
+ * to delete it; someone else's, to report it. Used on the trail page and on each stop of the active trail.
  */
 import { ActionSheetIOS, ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StyleSheet } from 'react-native'
 import { Camera } from 'lucide-react-native'
@@ -17,6 +17,7 @@ export function PhotoStrip({
   onAdd,
   uploading = false,
   onDelete,
+  onReport,
 }: {
   photos: TrailPhoto[]
   isMine: (photo: TrailPhoto) => boolean
@@ -24,6 +25,8 @@ export function PhotoStrip({
   onAdd?: (source: PhotoSource) => void
   uploading?: boolean
   onDelete: (photo: TrailPhoto) => void
+  /** Long-pressing someone else's photo reports it. */
+  onReport?: (photo: TrailPhoto) => void
 }) {
   function choose() {
     if (!onAdd) return
@@ -70,8 +73,8 @@ export function PhotoStrip({
             key={photo.id}
             accessibilityRole="image"
             accessibilityLabel={photo.caption ?? 'Trail photo'}
-            accessibilityHint={mine ? 'Long-press to delete' : undefined}
-            onLongPress={mine ? () => confirmDelete(photo) : undefined}
+            accessibilityHint={mine ? 'Long-press to delete' : onReport ? 'Long-press to report' : undefined}
+            onLongPress={mine ? () => confirmDelete(photo) : onReport ? () => onReport(photo) : undefined}
           >
             <Image source={{ uri: photo.url }} style={styles.photo} />
           </Pressable>

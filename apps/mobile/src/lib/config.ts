@@ -7,6 +7,7 @@
 const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || null
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim() || null
 const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || null
+const websiteUrl = (process.env.EXPO_PUBLIC_WEBSITE_URL?.trim() || 'https://breadcrumb.boston').replace(/\/$/, '')
 
 export const config = {
   /** The Breadcrumb API (the staging API in development); null when not set. */
@@ -14,4 +15,6 @@ export const config = {
   /** Supabase, used only for signing in. */
   supabaseUrl,
   supabasePublishableKey,
+  /** The website, for the privacy policy and terms (production unless set). */
+  websiteUrl,
 } as const

@@ -57,7 +57,7 @@ Students need a fun, social way to discover worthwhile outings and turn them int
 **Constraints (apply to the whole product):**
 
 - Boston and Cambridge only.
-- Transportation is limited to the **MBTA train (T), buses, biking, and walking**. The app never suggests driving or rideshare.
+- Transportation: walking, biking, MBTA buses, the T and Commuter Rail, ferries, and (since 2026-11-28, owner decision) driving or rideshare. Trails still lead with car-free ways of getting around. *(Originally: limited to the T, buses, biking and walking, never driving or rideshare.)*
 - Mobile-first: the app is used on a phone while out exploring.
 
 **Use cases:**

@@ -7,10 +7,10 @@
  * Edit your review once finished, and Save. Reloads when shown again.
  */
 import { useCallback, useState, type ReactNode } from 'react'
-import { ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Bookmark, ChevronLeft, Star } from 'lucide-react-native'
+import { Bookmark, ChevronLeft, MoreHorizontal, Star } from 'lucide-react-native'
 import type { TrailCrumb, TrailDetail, TrailReview, TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
@@ -19,6 +19,7 @@ import { PhotoStrip } from '@/components/PhotoStrip'
 import { StateView } from '@/components/StateView'
 import { mappableStops, TrailMap } from '@/components/TrailMap'
 import { useTrailActions } from '@/features/trail/useTrailActions'
+import { reportContent } from '@/features/reports/reportContent'
 import { useTrailPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
@@ -102,6 +103,8 @@ function TrailPage({ trail }: { trail: TrailDetail }) {
   const userId = useSession().session?.user.id ?? null
   const photos = useTrailPhotos(trail.id, userId)
   const own = trail.creator?.id === userId
+  /** Reporting needs an account: signed out, it opens Log in instead. */
+  const signedInThen = (action: () => void) => (userId ? action() : router.push('/sign-in'))
   const actions = useTrailActions(trail.id)
   const hasMap = mappableStops(trail.stops).length > 0
   const routes = useWalkingRoutes(trail.stops)
@@ -121,15 +124,18 @@ function TrailPage({ trail }: { trail: TrailDetail }) {
   return (
     <TopBar
       right={
-        actions.canSave ? (
-          <IconButton
-            icon={Bookmark}
-            label={saved ? 'Saved. Tap to unsave' : 'Save trail'}
-            filled={saved}
-            disabled={busy}
-            onPress={() => void actions.toggleSave()}
-          />
-        ) : null
+        <View style={styles.topRight}>
+          {actions.canSave ? (
+            <IconButton
+              icon={Bookmark}
+              label={saved ? 'Saved. Tap to unsave' : 'Save trail'}
+              filled={saved}
+              disabled={busy}
+              onPress={() => void actions.toggleSave()}
+            />
+          ) : null}
+          {!own ? <IconButton icon={MoreHorizontal} label="More" onPress={() => signedInThen(() => reportContent('trail', trail.id))} /> : null}
+        </View>
       }
     >
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: hasMap ? 0 : insets.top + 68, paddingBottom: 120 + insets.bottom }]}>
@@ -174,6 +180,7 @@ function TrailPage({ trail }: { trail: TrailDetail }) {
               onAdd={canAddPhoto ? (source) => void photos.add(null, source) : undefined}
               uploading={photos.uploading !== null}
               onDelete={(photo) => void photos.remove(photo)}
+              onReport={(photo) => signedInThen(() => reportContent('photo', photo.id))}
             />
           </View>
         ) : null}
@@ -185,7 +192,14 @@ function TrailPage({ trail }: { trail: TrailDetail }) {
           {trail.reviews.length === 0 ? (
             <AppText style={styles.stopSub}>No reviews yet. Finish the trail to leave the first one.</AppText>
           ) : (
-            trail.reviews.map((review) => <ReviewRow key={review.id} review={review} mine={review.reviewer?.id === userId} />)
+            trail.reviews.map((review) => (
+              <ReviewRow
+                key={review.id}
+                review={review}
+                mine={review.reviewer?.id === userId}
+                onReport={() => signedInThen(() => reportContent('review', review.id))}
+              />
+            ))
           )}
         </View>
       </ScrollView>
@@ -247,12 +261,17 @@ function StopRow({ stop, number, last, route }: { stop: TrailStop; number: numbe
 }
 
 /** "@maya · ★★★★☆ · Nov 2" then their note. Yours says "You". */
-function ReviewRow({ review, mine }: { review: TrailReview; mine: boolean }) {
+/** Long-press someone else's review to report it. */
+function ReviewRow({ review, mine, onReport }: { review: TrailReview; mine: boolean; onReport: () => void }) {
   const who = mine ? 'You' : review.reviewer?.username ? `@${review.reviewer.username}` : review.reviewer?.display_name || 'Someone'
   const date = new Date(review.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   const stars = Math.round(review.overall)
   return (
-    <View style={styles.review}>
+    <Pressable
+      style={styles.review}
+      onLongPress={mine ? undefined : onReport}
+      accessibilityHint={mine ? undefined : 'Long-press to report'}
+    >
       <View style={styles.reviewHead}>
         <AppText style={styles.reviewWho}>{who}</AppText>
         <View style={styles.reviewStars} accessibilityLabel={`${stars} of 5 stars`}>
@@ -263,7 +282,7 @@ function ReviewRow({ review, mine }: { review: TrailReview; mine: boolean }) {
         <AppText style={styles.reviewDate}>{date}</AppText>
       </View>
       {review.text ? <AppText style={styles.reviewText}>{review.text}</AppText> : null}
-    </View>
+    </Pressable>
   )
 }
 
@@ -278,6 +297,7 @@ function CrumbLine({ crumb }: { crumb: TrailCrumb }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
+  topRight: { flexDirection: 'row', gap: 10 },
   topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
   content: { paddingHorizontal: 16 },
   map: { marginHorizontal: -16, marginBottom: 20 },

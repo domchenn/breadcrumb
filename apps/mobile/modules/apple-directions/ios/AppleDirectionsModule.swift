@@ -2,8 +2,8 @@
 // - walkingRoute: a walking route between two points (MKDirections), as its line,
 //   seconds and meters, or null when Apple has no route. Used by src/lib/walkingRoutes.ts.
 // - snapshot: a small real map image (MKMapSnapshotter) of a trail's stops with a dot
-//   on each (the first in the start colour), saved once in the caches folder. Used by
-//   the trail thumbnails (src/components/TrailThumb.tsx).
+//   on each (the first in the start colour) over any real route lines it's given, saved
+//   once in the caches folder. Used by the trail thumbnails (src/components/TrailThumb.tsx).
 // Only stop coordinates are sent to Apple, never the user's location.
 import ExpoModulesCore
 import MapKit
@@ -19,6 +19,12 @@ struct SnapshotRequest: Record {
   @Field var height: Double = 0
   @Field var dotHex: String = ""
   @Field var startHex: String = ""
+  /// Real routes to draw under the dots, one array of points per line.
+  @Field var lineLatitudes: [[Double]] = []
+  @Field var lineLongitudes: [[Double]] = []
+  @Field var lineHex: String = ""
+  /// Only return the cached image; don't make one.
+  @Field var cachedOnly: Bool = false
 }
 
 public class AppleDirectionsModule: Module {
@@ -67,10 +73,17 @@ public class AppleDirectionsModule: Module {
         promise.resolve(file.absoluteString)
         return
       }
+      if request.cachedOnly {
+        promise.resolve(nil)
+        return
+      }
+      let lines: [[CLLocationCoordinate2D]] = zip(request.lineLatitudes, request.lineLongitudes).map { lats, lngs in
+        zip(lats, lngs).map { CLLocationCoordinate2D(latitude: $0, longitude: $1) }
+      }
 
       // The stops' bounding box, at least ~600 m across, with room around the dots.
       var rect = MKMapRect.null
-      for coordinate in coordinates {
+      for coordinate in coordinates + lines.flatMap({ $0 }) {
         let point = MKMapPoint(coordinate)
         rect = rect.union(MKMapRect(x: point.x, y: point.y, width: 0, height: 0))
       }
@@ -102,6 +115,19 @@ public class AppleDirectionsModule: Module {
         format.scale = snapshot.image.scale
         let image = UIGraphicsImageRenderer(size: options.size, format: format).image { _ in
           snapshot.image.draw(at: .zero)
+          let lineColor = Self.color(hex: request.lineHex)
+          for line in lines where line.count > 1 {
+            let path = UIBezierPath()
+            path.move(to: snapshot.point(for: line[0]))
+            for coordinate in line.dropFirst() {
+              path.addLine(to: snapshot.point(for: coordinate))
+            }
+            path.lineWidth = 3
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            lineColor.setStroke()
+            path.stroke()
+          }
           let dot = Self.color(hex: dotHex)
           let start = Self.color(hex: startHex)
           // Later stops first, so the start dot sits on top.

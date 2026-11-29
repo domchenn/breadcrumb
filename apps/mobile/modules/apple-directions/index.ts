@@ -24,6 +24,12 @@ type AppleDirectionsNative = {
     height: number
     dotHex: string
     startHex: string
+    /** Real routes drawn under the dots, one array per line. */
+    lineLatitudes?: number[][]
+    lineLongitudes?: number[][]
+    lineHex?: string
+    /** Only return an already-made image (null if there isn't one). */
+    cachedOnly?: boolean
   }): Promise<string | null>
 }
 

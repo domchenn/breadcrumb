@@ -1,17 +1,19 @@
 /**
  * A trail's square thumbnail: a small real Apple Maps image of the area its stops cover,
- * with a dot on each stop (the start orange), made once on the phone and cached
- * (modules/apple-directions snapshot). No route lines: we only draw real routes. Until
- * it's ready, or with no stop coordinates (or no native module), the category icon shows.
+ * with a dot on each stop (the start orange) and Apple's real walking route for legs
+ * walked (travelModeToStop), made on the phone and cached (modules/apple-directions).
+ * The dots version shows first and the lines follow. T, bus and bike legs get no line.
+ * Until it's ready, or with no stop coordinates (or no native module), the category icon shows.
  */
 import { useEffect, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { Landmark, MapPin, Palette, PiggyBank, ShoppingBag, Trees, Utensils, type LucideIcon } from 'lucide-react-native'
-import type { Category } from '@breadcrumb/contracts'
+import type { Category, TravelMode } from '@breadcrumb/contracts'
+import { routeBetween, type WalkingRoute } from '@/lib/walkingRoutes'
 import { colors, radius } from '@/theme/tokens'
 import { AppleDirections } from '../../modules/apple-directions'
 
-export type ThumbPlace = { latitude: number | null; longitude: number | null }
+export type ThumbPlace = { latitude: number | null; longitude: number | null; travelModeToStop?: TravelMode | null }
 
 const CATEGORY_ICONS: Record<Category, LucideIcon> = {
   food_drink: Utensils,
@@ -23,7 +25,7 @@ const CATEGORY_ICONS: Record<Category, LucideIcon> = {
   other: MapPin,
 }
 
-/** Snapshots already made this session (file URLs), so lists don't flash the icon. */
+/** The latest snapshot per trail this session (file URLs), so lists don't flash the icon. */
 const made = new Map<string, string>()
 
 /** A short stable name for a trail's stops, so a moved stop gets a new snapshot. */
@@ -49,35 +51,65 @@ export function TrailThumb({
   const points = (places ?? []).flatMap((p) =>
     p.latitude !== null && p.longitude !== null ? [{ latitude: p.latitude, longitude: p.longitude }] : [],
   )
-  const key = points.length > 0 ? snapshotKey(id, points, size) : null
-  const [uri, setUri] = useState<{ key: string; value: string } | null>(null)
-  const ready = key ? (made.get(key) ?? (uri?.key === key ? uri.value : null)) : null
+  // Legs walked from the previous stop, both ends with coordinates: these get Apple's route.
+  const legs = (places ?? []).flatMap((to, i) => {
+    const from = places?.[i - 1]
+    return i > 0 && to.travelModeToStop === 'walk' && from && from.latitude !== null && from.longitude !== null && to.latitude !== null && to.longitude !== null
+      ? [{ from: { latitude: from.latitude, longitude: from.longitude }, to: { latitude: to.latitude, longitude: to.longitude } }]
+      : []
+  })
+  const base = points.length > 0 ? `${snapshotKey(id, points, size)}-${legs.length}` : null
+  const [shown, setShown] = useState<{ base: string; uri: string } | null>(null)
+  const ready = base ? (shown?.base === base ? shown.uri : (made.get(base) ?? null)) : null
 
   useEffect(() => {
-    if (!AppleDirections || !key || made.has(key)) return
+    if (!AppleDirections || !base) return
+    const native = AppleDirections
     let cancelled = false
-    AppleDirections.snapshot({
-      key,
+    const draw = {
       latitudes: points.map((p) => p.latitude),
       longitudes: points.map((p) => p.longitude),
       width: size,
       height: size,
       dotHex: colors.ink,
       startHex: colors.crumbStrong,
-    }).then(
-      (value) => {
-        if (!value) return
-        made.set(key, value)
-        if (!cancelled) setUri({ key, value })
-      },
-      () => undefined,
-    )
+    }
+    const show = (uri: string | null) => {
+      if (!uri) return
+      made.set(base, uri)
+      if (!cancelled) setShown({ base, uri })
+    }
+    // Saved with how many of the walking legs got a route, so a thumbnail missing some
+    // (e.g. made offline) is made again next time rather than kept.
+    const routedKey = (drawn: number) => `${base}-r${drawn}`
+    ;(async () => {
+      if (legs.length > 0) {
+        const complete = await native.snapshot({ ...draw, key: routedKey(legs.length), cachedOnly: true })
+        if (complete) return show(complete)
+      }
+      // Stops first, so there's a map straight away…
+      show(await native.snapshot({ ...draw, key: `${base}-dots` }))
+      if (legs.length === 0 || cancelled) return
+      // …then the real walking lines once Apple answers.
+      const routes = await Promise.all(legs.map((leg) => routeBetween(leg.from, leg.to)))
+      const lines = routes.filter((r): r is WalkingRoute => r !== null && r.coordinates.length > 1)
+      if (cancelled || lines.length === 0) return
+      show(
+        await native.snapshot({
+          ...draw,
+          key: routedKey(lines.length),
+          lineLatitudes: lines.map((r) => r.coordinates.map((c) => c.latitude)),
+          lineLongitudes: lines.map((r) => r.coordinates.map((c) => c.longitude)),
+          lineHex: colors.crumb,
+        }),
+      )
+    })().catch(() => undefined)
     return () => {
       cancelled = true
     }
-    // `key` covers the points and size.
+    // `base` covers the stops, their walking legs and the size.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [base])
 
   const Icon = CATEGORY_ICONS[category ?? 'other']
   return (

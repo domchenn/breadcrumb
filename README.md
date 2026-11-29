@@ -4,7 +4,7 @@
 
 Breadcrumb is a social app for exploring Boston without a car. Students make and share **trails**, multi-stop outings strung together from real places, and anyone can follow one by T, bus, bike or on foot.
 
-Live at **[breadcrumb.boston](https://breadcrumb.boston)** · Built at BostonHacks 2026 for the *Bos(tons) of Eats and Streets* track.
+Breadcrumb is an iOS app (coming to the App Store); [breadcrumb.boston](https://breadcrumb.boston) is becoming its landing page. · Built at BostonHacks 2026 for the *Bos(tons) of Eats and Streets* track.
 
 ## The problem
 

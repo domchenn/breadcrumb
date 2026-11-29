@@ -10,11 +10,13 @@ Build the Breadcrumb marketing landing page from the design in this folder.
 
 ## Fill these in
 
-- **Stack:** [e.g. Next.js + Tailwind / React + Vite / plain HTML]
-- **Where it goes in the repo:** [e.g. `app/page.tsx` or `src/pages/Landing.tsx`]
-- **Sign up link:** [e.g. `/signup`] (currently `#signup`)
-- **Log in link:** [e.g. `/login`] (currently `#login`)
-- **"Start a trail" and "Start trail" links:** [e.g. `/explore`] (currently `#start`)
+Breadcrumb is mobile only (2026-11-28), so the landing page's job is to get people to download the app.
+
+- **Stack:** the existing website, `apps/web` (React + Vite + Tailwind).
+- **Where it goes in the repo:** a landing page at `/` in `apps/web/src/pages/`.
+- **Sign up and Log in (currently `#signup`, `#login`):** replace both with one **Download on the App Store** button (Apple's official badge) linking to the App Store listing. Until the listing exists, use a placeholder setting, not a made-up URL.
+- **"Start a trail" and "Start trail" (currently `#start`):** also go to the App Store listing.
+- **Footer:** links to `/privacy`, `/terms` and the support page.
 
 ## Build notes
 
@@ -36,5 +38,5 @@ Build the Breadcrumb marketing landing page from the design in this folder.
 ## Done when
 
 - The page matches `index.html` at 1440px, 1024px and 390px wide.
-- All buttons go to the real routes above.
+- Every download button goes to the App Store listing, and the footer links work.
 - Lighthouse accessibility score is 95 or higher; every interactive element shows the style guide's blue focus ring.

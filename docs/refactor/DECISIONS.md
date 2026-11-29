@@ -168,3 +168,13 @@ Status: owner go-ahead ("next" after the proposal); standard practice.
 - **Unchanged:** moderators still see every trail; curated trails are unaffected.
 - **Settings → Blocked people** uses `public.my_blocked_people()`, since blocked people's profiles are otherwise hidden.
 
+## 2026-11-28 — Finding places in the app: Apple's place search
+
+Status: follows the 2026-11-27 Apple Maps decision; features-first.
+
+- **What:** the app's Make a trail finds stops with Apple's place search (MKLocalSearch, `searchPlaces` in `apps/mobile/modules/apple-directions`), centred on Boston. It gives names, addresses, coordinates and the area (used as the neighborhood).
+- **Why not Google:** the website's Google Places key is browser-only; Apple's search is free and needs no key.
+- **Privacy:** only the typed text and the search area go to Apple.
+- **Same as the website:** you can add a place by name with no pin, and the draft rules, save format and publish checklist are the website's (`features/make/draft.ts` in both apps).
+- **Editing from the app** keeps one crumb per stop (the form's shape). If a trail has more (extra crumbs, crumbs between stops, stop notes), the app warns before saving instead of dropping them silently.
+

@@ -17,7 +17,7 @@ The answers are scattered. Google Maps finds places but doesn't say what's worth
 A **trail** is a ready-made outing: a handful of stops in order, with what it costs, how long it takes, how to get between stops, and a few small things to do along the way (we call them **crumbs**). For example: "Sunday Café Hop" through Beacon Hill and Back Bay, the North End "Cannoli Duel", or "Broke in Boston" for under $10.
 
 - **Discover.** Browse trails picked for you, what's trending lately, what's closest to you right now, or what your friends have been doing. Filter by category, neighborhood, cost, length, late night or near a T stop, or see every trail on one map.
-- **Get there.** Each trail shows the real route between stops, which line to ride and where to get off, with live train and bus times. No driving, no guesswork.
+- **Get there.** Each trail shows the real route between stops, which line to ride and where to get off, with live train and bus times. Walk, bike, bus, T, ferry or drive.
 - **Go.** Start a trail and it becomes a checklist: tick off crumbs at each stop, add photos, and see yourself on the map as you move.
 - **Share it.** Make your own trail from any place in the city, keep it public or just for friends, and send the link. Others can save it for later, try it, rate it, or remix it into their own version.
 - **Do it together.** Follow friends, see the trails you've both saved, and earn badges as you explore more of Boston.

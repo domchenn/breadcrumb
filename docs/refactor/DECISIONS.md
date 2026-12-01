@@ -194,3 +194,12 @@ Status: owner decision ("we're just going to be focusing on the mobile app going
 - **Dropped:** the Next.js migration (old M22–M23) and "web parity" as a goal. The app's remaining features (M21d) are built because the app needs them, not to match the website.
 - **Unchanged:** the API, contracts, database and its rules. The web's API adapters stay until M23 removes those screens.
 - **Superseded:** D07 (Next.js web), REFACTOR.md step 6's Next.js plan, and the "Web" row in TECH_STACK.md.
+
+## 2026-11-28 — Drive / rideshare and ferry as travel modes
+
+Status: owner decision ("it should have all transportation methods"; chose "Add drive + ferry" over ferry only or no change).
+
+- **What:** a stop can be reached by `drive` (car or rideshare) or `ferry`, as well as `walk`, `bike`, `bus` and `train` (the T or Commuter Rail). Migration `20261129023605_add_drive_and_ferry_travel_modes` widens the check on `sidequest_stops.travel_mode_to_stop`. save_trail() passes the value through unchanged.
+- **Reverses** the PRD rule "the app never suggests driving or rideshare". The PRD and README now list every mode. The car-free modes stay first in the editor, so the "explore without a car" idea still leads.
+- **Maps:** Apple's real routes are drawn for walking, cycling and driving legs (MKDirections supports all three). Bus, T and ferry legs get no line, because Apple gives no transit route shapes, and we never draw straight lines as routes.
+- **Rollout order:** database first, then the API and clients with the new contract values. Until the new API is live, nothing can save the new values, so older clients never see them.

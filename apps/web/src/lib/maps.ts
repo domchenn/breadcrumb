@@ -3,7 +3,7 @@
  * - loadGoogleMaps(): loads the Maps JavaScript API once (needs VITE_GOOGLE_MAPS_API_KEY).
  * - MAP_STYLE: the style guide's warm, quiet map style (docs/styles/map-style.json).
  * - getDirectionsLink(): "Open in Google Maps" deep links for walking / transit / biking.
- * - googleTravelMode(): our travel modes → Google's (never driving).
+ * - googleTravelMode(): our travel modes → Google's (driving only for drive legs).
  */
 
 import mapStyleJson from '../../../../docs/styles/map-style.json'
@@ -44,9 +44,10 @@ export function loadGoogleMaps(): Promise<typeof google.maps> {
   return loading
 }
 
-/** Google's name for how to travel a leg. Bus and T both use transit. */
-export function googleTravelMode(mode: TravelMode | null): 'walking' | 'transit' | 'bicycling' {
-  if (mode === 'bus' || mode === 'train') return 'transit'
+/** Google's name for how to travel a leg. Bus, T and ferry use transit; drive legs drive. */
+export function googleTravelMode(mode: TravelMode | null): 'walking' | 'transit' | 'bicycling' | 'driving' {
+  if (mode === 'bus' || mode === 'train' || mode === 'ferry') return 'transit'
+  if (mode === 'drive') return 'driving'
   if (mode === 'bike') return 'bicycling'
   return 'walking'
 }

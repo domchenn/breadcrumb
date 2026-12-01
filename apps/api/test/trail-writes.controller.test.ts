@@ -52,7 +52,7 @@ describe('POST /v1/trails', () => {
     ['an unknown key', { ...body, creator_id: USER_ID }],
     ['a bad status', { ...body, status: 'archived' }],
     ['no stops list', { title: 'x', status: 'draft' }],
-    ['a bad travel mode', { ...body, stops: [{ place_name: 'A', travel_mode_to_stop: 'ferry' }] }],
+    ['a bad travel mode', { ...body, stops: [{ place_name: 'A', travel_mode_to_stop: 'teleport' }] }],
   ])('rejects %s with 400 before calling the database', async (_label, payload) => {
     const save = vi.spyOn(service, 'save')
     const res = await send('POST', payload)

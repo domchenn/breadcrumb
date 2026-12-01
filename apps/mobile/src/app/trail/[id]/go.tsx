@@ -22,8 +22,7 @@ import { RateTrail } from '@/features/trail/RateTrail'
 import { useActiveTrail } from '@/features/trail/useActiveTrail'
 import { useTrailPhotos } from '@/features/trail/useTrailPhotos'
 import { useSession } from '@/lib/session'
-import { TRAVEL_LABELS } from '@/lib/trailFormat'
-import { useWalkingRoutes, walkMinutes } from '@/lib/walkingRoutes'
+import { legLabel, useStopRoutes } from '@/lib/travelRoutes'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { colors, floatShadow, fonts, radius, text } from '@/theme/tokens'
 
@@ -158,7 +157,8 @@ function ActiveTrail({ trailId, userId }: { trailId: string; userId: string }) {
 
 /** Apple Maps directions to a stop, using the trail's way of getting there. */
 function directionsUrl(stop: TrailStop): string | null {
-  const flags: Record<TravelMode, string | null> = { walk: 'w', bus: 'r', train: 'r', bike: null }
+  // Apple Maps links: w walking, r transit, d driving. Biking has no link flag, so Apple asks.
+  const flags: Record<TravelMode, string | null> = { walk: 'w', bus: 'r', train: 'r', ferry: 'r', drive: 'd', bike: null }
   const destination =
     stop.latitude !== null && stop.longitude !== null ? `${stop.latitude},${stop.longitude}` : stop.address || null
   if (!destination) return null
@@ -194,9 +194,9 @@ function StopView({
   const stop = trail.stops[index]!
   const last = index === trail.stops.length - 1
   const doneHere = stop.crumbs.filter((c) => ticked.has(c.id)).length
-  const routes = useWalkingRoutes(trail.stops)
+  const routes = useStopRoutes(trail.stops)
   const route = routes[stop.id]
-  const how = index > 0 ? (route ? walkMinutes(route) : stop.travelModeToStop ? TRAVEL_LABELS[stop.travelModeToStop] : null) : null
+  const how = index > 0 ? legLabel(stop.travelModeToStop, route) : null
   const what = stop.plannedActivity || stop.description
   const directions = directionsUrl(stop)
   const hasMap = mappableStops(trail.stops).length > 0

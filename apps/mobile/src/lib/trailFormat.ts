@@ -39,6 +39,8 @@ export const TRAVEL_LABELS: Record<TravelMode, string> = {
   bike: 'Bike here',
   bus: 'Bus here',
   train: 'Take the T here',
+  ferry: 'Take the ferry here',
+  drive: 'Drive here',
 }
 
 /** "3 stops" / "1 stop". */

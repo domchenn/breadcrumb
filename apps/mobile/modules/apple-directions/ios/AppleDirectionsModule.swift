@@ -1,8 +1,9 @@
 // Breadcrumb's local Expo module, on Apple MapKit:
 // - searchPlaces: places matching typed text near Boston (MKLocalSearch), for Make a
 //   trail's stop search. Only the typed text and the search area go to Apple.
-// - walkingRoute: a walking route between two points (MKDirections), as its line,
-//   seconds and meters, or null when Apple has no route. Used by src/lib/walkingRoutes.ts.
+// - route: a walking, cycling or driving route between two points (MKDirections), as
+//   its line, seconds and meters, or null when Apple has no route. Apple has no transit
+//   route lines, so bus, T and ferry legs never ask. Used by src/lib/travelRoutes.ts.
 // - snapshot: a small real map image (MKMapSnapshotter) of a trail's stops with a dot
 //   on each (the first in the start colour) over any real route lines it's given, saved
 //   once in the caches folder. Used by the trail thumbnails (src/components/TrailThumb.tsx).
@@ -10,6 +11,15 @@
 import ExpoModulesCore
 import MapKit
 import UIKit
+
+/// A route to ask Apple for. `mode` is "walk", "bike" or "drive".
+struct RouteRequest: Record {
+  @Field var fromLatitude: Double = 0
+  @Field var fromLongitude: Double = 0
+  @Field var toLatitude: Double = 0
+  @Field var toLongitude: Double = 0
+  @Field var mode: String = "walk"
+}
 
 /// What to draw: `key` names the cached file (the caller makes it unique per trail and
 /// stops); colours are hex strings from the app's design tokens.
@@ -74,11 +84,20 @@ public class AppleDirectionsModule: Module {
       }
     }
 
-    AsyncFunction("walkingRoute") { (fromLatitude: Double, fromLongitude: Double, toLatitude: Double, toLongitude: Double, promise: Promise) in
+    AsyncFunction("route") { (leg: RouteRequest, promise: Promise) in
+      let transport: MKDirectionsTransportType
+      switch leg.mode {
+      case "bike": transport = .cycling
+      case "drive": transport = .automobile
+      case "walk": transport = .walking
+      default:
+        promise.resolve(nil)
+        return
+      }
       let request = MKDirections.Request()
-      request.source = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: fromLatitude, longitude: fromLongitude)))
-      request.destination = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: toLatitude, longitude: toLongitude)))
-      request.transportType = .walking
+      request.source = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: leg.fromLatitude, longitude: leg.fromLongitude)))
+      request.destination = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: leg.toLatitude, longitude: leg.toLongitude)))
+      request.transportType = transport
       request.requestsAlternateRoutes = false
 
       MKDirections(request: request).calculate { response, _ in

@@ -530,7 +530,7 @@ Friends are people who follow each other. Follows are public. Only you can read 
 | `SidequestStatus` (trail) | `draft`, `published`, `archived` |
 | `UserSidequestStatus` (progress) | `saved`, `signed_up`, `in_progress`, `completed`, `aborted` |
 | `TransitLine` | `rl`, `gl`, `bl`, `ol`, `sl`, `cr` |
-| `TravelMode` | `walk`, `bike`, `bus`, `train` |
+| `TravelMode` | `walk`, `bike`, `bus`, `train` (T or Commuter Rail), `ferry`, `drive` (car or rideshare; `ferry` and `drive` since 2026-11-28) |
 | `ChecklistItemType` (crumb) | `see`, `do` |
 
 ### Person
@@ -571,7 +571,7 @@ The summary fields plus:
 }
 ```
 - `rating.average` is the average of the four scores (1–5), or `null` if the trail is unrated.
-- `places` lists every stop in order. `openLate` is `false` for places typed in by hand. `travelModeToStop` is how you get there from the previous stop (`walk`, `bike`, `bus`, `train`, or `null` for the first stop or when unknown); the app uses it to draw real walking routes on map thumbnails. Older API versions leave it out.
+- `places` lists every stop in order. `openLate` is `false` for places typed in by hand. `travelModeToStop` is how you get there from the previous stop (a `TravelMode`, or `null` for the first stop or when unknown); the app uses it to draw Apple's real walking, cycling and driving routes on map thumbnails. Older API versions leave it out.
 
 ### TrailDetail
 The summary fields plus:

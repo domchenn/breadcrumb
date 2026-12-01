@@ -1,12 +1,15 @@
 /**
  * JavaScript side of the local apple-directions module (ios/AppleDirectionsModule.swift):
- * place search, walking routes and small map snapshots from Apple MapKit.
+ * place search, walking / cycling / driving routes and small map snapshots from Apple MapKit.
  * null on platforms without it (Android, web, or a build made before the module existed),
  * so callers simply draw no route.
  */
 import { requireOptionalNativeModule } from 'expo'
 
-export type WalkingRoute = {
+/** The ways Apple can route (it has no transit route lines). */
+export type RoutedMode = 'walk' | 'bike' | 'drive'
+
+export type TravelRoute = {
   seconds: number
   meters: number
   coordinates: { latitude: number; longitude: number }[]
@@ -24,7 +27,7 @@ export type FoundPlace = {
 type AppleDirectionsNative = {
   /** Up to 15 places matching `query` near the given point. */
   searchPlaces(query: string, nearLatitude: number, nearLongitude: number): Promise<FoundPlace[]>
-  walkingRoute(fromLatitude: number, fromLongitude: number, toLatitude: number, toLongitude: number): Promise<WalkingRoute | null>
+  route(leg: { fromLatitude: number; fromLongitude: number; toLatitude: number; toLongitude: number; mode: RoutedMode }): Promise<TravelRoute | null>
   /** A cached PNG (file URL) of a real map around the points, with a dot on each; null on failure. */
   snapshot(request: {
     /** Names the cached file: unique per trail and its stops. */

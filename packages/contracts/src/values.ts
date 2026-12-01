@@ -22,7 +22,8 @@ export const TransitLine = z.enum(['rl', 'gl', 'bl', 'ol', 'sl', 'cr'])
 export type TransitLine = z.infer<typeof TransitLine>
 
 /** sidequest_stops.travel_mode_to_stop */
-export const TravelMode = z.enum(['walk', 'bike', 'bus', 'train'])
+/** How you get to a stop: 'train' is the T or Commuter Rail; 'drive' is a car or rideshare (since 2026-11-28). */
+export const TravelMode = z.enum(['walk', 'bike', 'bus', 'train', 'ferry', 'drive'])
 export type TravelMode = z.infer<typeof TravelMode>
 
 /** checklist_items.item_type */

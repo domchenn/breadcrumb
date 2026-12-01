@@ -5,7 +5,7 @@
  */
 
 import { useId, type CSSProperties } from 'react'
-import { Bike, Bus, CalendarDays, Clock, Footprints, TrainFront, Wallet } from 'lucide-react'
+import { Bike, Bus, CalendarDays, Car, Clock, Footprints, Ship, TrainFront, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import logoMark from '../../../../../docs/assets/svg/logo-mark.svg'
 import { LINE_INFO, formatMinutes } from '@/components/trailFormat'
@@ -21,16 +21,20 @@ function gettingAround(trail: TrailDetail) {
   const train = count('train')
   const bus = count('bus')
   const bike = count('bike')
-  if (walk + train + bus + bike === 0) return null
-  if (walk > 0 && train + bus + bike === 0) return { text: 'All walking between stops', icon: Footprints }
+  const ferry = count('ferry')
+  const drive = count('drive')
+  if (walk + train + bus + bike + ferry + drive === 0) return null
+  if (walk > 0 && train + bus + bike + ferry + drive === 0) return { text: 'All walking between stops', icon: Footprints }
   const parts = [
     walk > 0 ? 'walking' : null,
     bike > 0 ? 'biking' : null,
     train > 0 ? plural(train, 'T ride') : null,
     bus > 0 ? plural(bus, 'bus ride') : null,
+    ferry > 0 ? plural(ferry, 'ferry ride') : null,
+    drive > 0 ? plural(drive, 'drive') : null,
   ].filter((p): p is string => p !== null)
   const text = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]
-  const icon = train > 0 ? TrainFront : bus > 0 ? Bus : bike > 0 ? Bike : Footprints
+  const icon = train > 0 ? TrainFront : bus > 0 ? Bus : ferry > 0 ? Ship : bike > 0 ? Bike : drive > 0 ? Car : Footprints
   return { text: text.charAt(0).toUpperCase() + text.slice(1), icon }
 }
 

@@ -1,16 +1,31 @@
 /**
- * One person in a list (followers, find people, close friends): an initial in a tinted
- * circle, their name and @username, and an optional control on the right (a Follow
+ * One person in a list (followers, find people, close friends): their photo, or an
+ * initial in a tinted circle when they have none (Avatar), their name and @username, and an optional control on the right (a Follow
  * button or a switch). Tapping the row calls onPress (usually: open their profile).
  */
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Image, Pressable, StyleSheet, View } from 'react-native'
 import type { TrailCreator } from '@breadcrumb/contracts'
 import { colors, fonts, text } from '@/theme/tokens'
 import { AppText } from './AppText'
 
-export function Avatar({ person, size = 40 }: { person: Pick<TrailCreator, 'username' | 'display_name'>; size?: number }) {
+export function Avatar({
+  person,
+  size = 40,
+}: {
+  person: Pick<TrailCreator, 'username' | 'display_name'> & { avatar_url?: string | null }
+  size?: number
+}) {
   const letter = (person.display_name || person.username || '?').charAt(0).toUpperCase()
+  if (person.avatar_url) {
+    return (
+      <Image
+        source={{ uri: person.avatar_url }}
+        accessibilityIgnoresInvertColors
+        style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}
+      />
+    )
+  }
   return (
     <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2 }]}>
       <AppText style={[styles.initial, { fontSize: Math.round(size * 0.42) }]}>{letter}</AppText>

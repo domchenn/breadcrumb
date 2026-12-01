@@ -203,3 +203,15 @@ Status: owner decision ("it should have all transportation methods"; chose "Add 
 - **Reverses** the PRD rule "the app never suggests driving or rideshare". The PRD and README now list every mode. The car-free modes stay first in the editor, so the "explore without a car" idea still leads.
 - **Maps:** Apple's real routes are drawn for walking, cycling and driving legs (MKDirections supports all three). Bus, T and ferry legs get no line, because Apple gives no transit route shapes, and we never draw straight lines as routes.
 - **Rollout order:** database first, then the API and clients with the new contract values. Until the new API is live, nothing can save the new values, so older clients never see them.
+
+## 2026-12-01 — The app follows the designer's mockups
+
+Status: owner request ("Implement this design"), with one change.
+
+- **Source:** the "Mobile View" page of the design canvas, the four "Prototype Functional" boards: Explore, Map, My Trails (which replaces Saved) and You. Built one tab per PR, with the app's own components and theme tokens, starting with Explore.
+- **Owner's change:** Explore uses one off-white background (`paper`) from the top. There is no white header bar and no divider between the logo row and the rest.
+- **Honesty rules still apply:**
+  - Things the API doesn't record are left out rather than invented: "Dom, Maya and 14 others did this", and the friends feed's saved / rated / started / followed-you rows.
+  - The design's drawn route sketch on cards with no photos becomes the real Apple map of the stops.
+  - The design's categories (Cafés, Parks, Nightlife) become the app's real categories.
+- **Supersedes** the 2026-11-28 "features before UI polish" stance for the tabs being redesigned.

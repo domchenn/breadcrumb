@@ -45,10 +45,10 @@ From the repo root, the usual commands include the app:
 ## What's in the app so far
 
 - **Tabs:** **Explore · Map · + · Saved · You** (Apple's tab bar; **+** opens Make a trail).
-- **Explore:**
-  - **For you:** greeting, Resume, search, and filters for category, neighborhood, cost, length and Open late.
-  - **Trending:** the busiest trails in the last 2 weeks.
-  - **Friends:** what people you follow made or finished.
+- **Explore** (the redesign):
+  - **Discover:** a trail card per trail, with its photos (or the real map and "No photos yet"), the creator, the stats and its stops opening to show the crumbs, plus a bookmark.
+  - Search (the magnifier) and a Filters sheet: sort by Newest or Trending; category, neighborhood, cost, length and Late night.
+  - **Friends:** Find friends, Active friends and Recent from friends.
 - **Trail page:** stops on an Apple map with real walking routes, Save, Start, reviews and photos. The active trail has crumbs, photos and Directions; after it, Rate.
 - **Map tab:** price pins, swipeable trail cards and a pull-up list.
 - **Make a trail:** stops come from Apple's place search. Save draft, Publish, Edit, Unpublish and Delete.

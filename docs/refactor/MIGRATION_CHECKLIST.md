@@ -40,9 +40,15 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
   - Not in the app yet, all needing the phone's location or the MBTA station list: Nearby (trails sorted by distance from you, location read on the phone only) and Near a T station.
   - Communities are left out because the website hides them too (`SHOW_COMMUNITIES = false`).
   - Travel modes (owner decision 2026-11-28, all ways of getting around):
-    - the database part is in review ([PR #173](https://github.com/domchenn/breadcrumb/pull/173)): `ferry` and `drive` travel modes with 5 pgTAP checks;
-    - the rest is in review (PR from feat/drive-ferry-modes): the contracts accept them; the app's Make offers Ferry and Drive; Directions opens Apple Maps in driving or transit mode; Apple's real routes and times are drawn for bike and drive legs as well as walking (MKDirections cycling and automobile; still no line for bus, T or ferry). It needs a new native build. The website shows and keeps the new modes but gets no new features.
-  - Next: M21d-2, Nearby (Near a T station is optional now that trails aren't transit only).
+    - the database part is merged ([PR #173](https://github.com/domchenn/breadcrumb/pull/173)): `ferry` and `drive` travel modes with 5 pgTAP checks;
+    - the rest is merged ([PR #174](https://github.com/domchenn/breadcrumb/pull/174)): the contracts accept them; the app's Make offers Ferry and Drive; Directions opens Apple Maps in driving or transit mode; Apple's real routes and times are drawn for bike and drive legs as well as walking (MKDirections cycling and automobile; still no line for bus, T or ferry). It needs a new native build. The website shows and keeps the new modes but gets no new features.
+  - Redesign, Explore: in review (PR from feat/explore-redesign). It follows the designer's "Explore · Prototype Functional" board, with one off-white background from the top (owner's change: no white header bar).
+    - Discover shows trail cards: photos (or the real map and "No photos yet"), the creator, title, category · neighborhood, a bookmark, cost | time | rating, and stops that open to show the crumbs.
+    - Search sits behind the magnifier. The Filters sheet has Sort (Newest / Trending), Category, Neighborhood, Cost (Free, Under $10 / $20 / $40), Length and Late night.
+    - Friends shows Find friends, Active friends and Recent from friends.
+    - Trending moved into Sort. The greeting and Resume banner are gone; the in-progress trail will show on My Trails.
+    - Left out until the API has the data: "N others did this", the friends feed's saved / rated / started / followed-you rows, Closest and Near the T (they need Nearby).
+  - Next: the other redesigned tabs (Map, My Trails replacing Saved, You), then Nearby.
 - [ ] M22 — Website becomes the landing page: `/` is the landing page from docs/mockups/breadcrumb-landing with Download on the App Store buttons (no sign-up or log-in). Keep `/privacy`, `/terms`, a support/contact page (App Store Connect needs a support URL), the page that email confirmation and password-reset links open, `/admin/reports` until moderation moves elsewhere, and `/trails/:id` share links as a preview (title, stops, link preview image) with Open in the app / Get Breadcrumb. Depends on the App Store listing URL (M27). Was "Next.js scaffold": dropped, the website no longer needs it.
 - [ ] M23 — Retire the website's app screens (Explore, trail pages beyond the share preview, active trail, Make, Saved, profiles, log in) once the app is on the App Store, with redirects to the landing page; remove the web code and dependencies they leave unused. Depends M22, M27. Until then the website keeps working unchanged for existing users. Was "Next.js SEO and web parity": dropped.
 

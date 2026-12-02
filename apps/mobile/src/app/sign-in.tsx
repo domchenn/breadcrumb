@@ -1,22 +1,23 @@
 /**
- * Log in / Create account (opens over the tabs, or over the welcome; ?mode=sign-up starts
- * on Create account): email and password, one screen with a switch between the two, the same messages as the website. After creating an account
- * that needs email confirmation, it says so; otherwise it closes, and a new account
- * without a username goes on to onboarding (see the root layout).
+ * Log in / Create account (opens over the welcome; ?mode=sign-up starts on Create
+ * account): Continue with Google, or email and password with a switch between the two,
+ * the same messages as the website. After creating an account that needs email confirmation, it says so; otherwise the root layout opens the app
+ * (and onboarding for a new account without a username).
  */
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
+import { GoogleButton } from '@/components/GoogleButton'
 import { TextField } from '@/components/TextField'
 import { useSession } from '@/lib/session'
 
 type Mode = 'sign-in' | 'sign-up'
 
 export default function SignInScreen() {
-  const { signIn, signUp } = useSession()
-  const router = useRouter()
+  const { signIn, signUp, signInWithGoogle } = useSession()
+  const [googleBusy, setGoogleBusy] = useState(false)
   // ?mode=sign-up opens on Create account (the welcome's "Save my trails").
   const params = useLocalSearchParams<{ mode?: string }>()
   const [mode, setMode] = useState<Mode>(params.mode === 'sign-up' ? 'sign-up' : 'sign-in')
@@ -37,7 +38,7 @@ export default function SignInScreen() {
     setBusy(false)
     if (!result.ok) return setError(result.message)
     if (result.needsConfirmation) return setCheckEmail(true)
-    if (router.canGoBack()) router.back()
+    // Signed in: the root layout swaps to the app by itself (welcome and Log in close).
   }
 
   if (checkEmail) {
@@ -64,6 +65,19 @@ export default function SignInScreen() {
         <AppText variant="title">{mode === 'sign-in' ? 'Welcome back' : 'Join Breadcrumb'}</AppText>
         <AppText variant="secondary">
           {mode === 'sign-in' ? 'Log in to save trails, run them and see your friends.' : 'Make an account to save and run trails around Boston.'}
+        </AppText>
+        <GoogleButton
+          busy={googleBusy}
+          onPress={async () => {
+            setGoogleBusy(true)
+            setError(null)
+            const result = await signInWithGoogle()
+            setGoogleBusy(false)
+            if (!result.ok && !('cancelled' in result)) setError(result.message)
+          }}
+        />
+        <AppText variant="meta" style={styles.or}>
+          or with email
         </AppText>
         <TextField
           label="Email"
@@ -104,4 +118,5 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { padding: 20, gap: 16 },
+  or: { textAlign: 'center' },
 })

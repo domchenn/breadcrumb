@@ -1,16 +1,16 @@
 /**
- * Welcome (prototype Onboarding board), shown once on a phone that isn't signed in (the
- * root layout opens it). Intro → What are you into? (3+ vibes) → Who do you usually go
+ * Welcome (prototype Onboarding board): the home screen whenever you're signed out (the
+ * root layout shows only this and Log in until you have an account). Intro → What are you into? (3+ vibes) → Who do you usually go
  * with? → What do you usually spend? → Where do you hang out? (your location, read once
  * on the phone to find the nearest neighborhood with trails, never stored or sent; or
  * pick neighborhoods) → Building your trails → your picks from the real feed. "Save my
- * trails" opens the account sheet (email, via /sign-in); once you're in, the three picks
- * are saved and new accounts go on to set up a profile (/onboarding). "Not now" just
- * closes it. Answers stay on the phone (features/welcome/taste.ts).
+ * trails" opens the account sheet (Google, or email via /sign-in); once you're in, the
+ * root layout saves the three picks and sends new accounts to set up a profile
+ * (/onboarding). Answers stay on the phone (features/welcome/taste.ts).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn, SlideInRight } from 'react-native-reanimated'
 import {
@@ -44,9 +44,9 @@ import {
   NO_TASTE,
   VIBES,
   WITH,
-  markWelcomeSeen,
   rankTrails,
   saveTaste,
+  setPendingSaves,
   summaryTitle,
   tasteTags,
   vibeLabel,
@@ -94,7 +94,6 @@ const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter(
 export default function WelcomeScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { session, profile } = useSession()
   const [step, setStep] = useState(0)
   const [taste, setTaste] = useState<Taste>(NO_TASTE)
   const [trails, setTrails] = useState<FeedTrail[]>([])
@@ -102,8 +101,10 @@ export default function WelcomeScreen() {
   const [near, setNear] = useState<string | null | 'denied' | 'busy'>(null)
   const [pct, setPct] = useState(0)
   const [sheet, setSheet] = useState<'sign-up' | 'sign-in' | null>(null)
+  const [googleBusy, setGoogleBusy] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
+  const { signInWithGoogle } = useSession()
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const wantsSave = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -120,25 +121,6 @@ export default function WelcomeScreen() {
   }, [])
 
   const picks = useMemo(() => rankTrails(trails, taste).slice(0, 3), [trails, taste])
-
-  // Back here signed in (the sign-in screen has closed): keep the picks if that's why
-  // you signed up, then a new account sets up its profile. Once.
-  const handled = useRef(false)
-  useFocusEffect(
-    useCallback(() => {
-      if (!session || !profile || handled.current) return
-      handled.current = true
-      void (async () => {
-        if (wantsSave.current && api) {
-          const client = api
-          await Promise.all(picks.map((p) => client.saveTrail(p.trail.id).catch(() => undefined)))
-        }
-        await markWelcomeSeen()
-        if (!profile.username) router.replace('/onboarding')
-        else router.back()
-      })()
-    }, [session, profile, picks, router]),
-  )
 
   const update = (patch: Partial<Taste>) => setTaste((t) => ({ ...t, ...patch }))
 
@@ -172,11 +154,6 @@ export default function WelcomeScreen() {
       update({
         hoods: [best.hood, ...taste.hoods.filter((h) => h !== best!.hood)],
       })
-  }
-
-  function finish() {
-    void markWelcomeSeen()
-    router.back()
   }
 
   const page = [welcomeStyles.page, { paddingTop: insets.top + 64 }]
@@ -316,9 +293,9 @@ export default function WelcomeScreen() {
           title={summaryTitle(taste)}
           tags={tasteTags(taste)}
           picks={picks}
-          onOpen={(id) => router.push(`/trail/${id}`)}
+          // Trails open once you have an account.
+          onOpen={() => setSheet('sign-up')}
           onSave={() => setSheet('sign-up')}
-          onLater={finish}
         />
       ) : null}
 
@@ -326,9 +303,23 @@ export default function WelcomeScreen() {
         <AccountSheet
           signIn={sheet === 'sign-in'}
           picks={picks}
-          onClose={() => setSheet(null)}
+          googleBusy={googleBusy}
+          error={authError}
+          onClose={() => {
+            setSheet(null)
+            setAuthError(null)
+          }}
+          onGoogle={async () => {
+            // Signing up from the picks saves them once you're in (the root layout does it).
+            setPendingSaves(sheet === 'sign-up' ? picks.map((p) => p.trail.id) : [])
+            setGoogleBusy(true)
+            setAuthError(null)
+            const result = await signInWithGoogle()
+            setGoogleBusy(false)
+            if (!result.ok && !('cancelled' in result)) setAuthError(result.message)
+          }}
           onEmail={() => {
-            wantsSave.current = sheet === 'sign-up'
+            setPendingSaves(sheet === 'sign-up' ? picks.map((p) => p.trail.id) : [])
             setSheet(null)
             router.push(`/sign-in?mode=${sheet}`)
           }}

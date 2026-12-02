@@ -1,9 +1,11 @@
 /**
- * Root layout: loads Inter (the splash screen stays up until it's ready), provides the
- * signed-in session to every screen, and stacks the tabs with the screens that open
- * over them: a trail's page (which also runs a started trail), Log in, the welcome, Set up
- * your profile (onboarding), Find your friends and Make a trail. A phone that isn't signed
- * in sees the welcome once; new accounts without a username are sent to onboarding.
+ * Root layout: loads Inter, provides the signed-in session to every screen, and keeps
+ * the splash screen up until both are ready. You need an account (owner, 2026-12-02):
+ * signed out, the only screens are the welcome and Log in; signed in, the tabs and the
+ * screens over them (a trail's page, Rate, Set up your profile, Find your friends, Make
+ * a trail, people). Stack.Protected switches between the two, so logging out or deleting
+ * your account lands on the welcome. New accounts without a username go to onboarding,
+ * and trails picked in the welcome are saved once you're in.
  */
 import { useEffect, useRef } from 'react'
 import { Stack, useRouter, useSegments } from 'expo-router'
@@ -18,7 +20,8 @@ import {
   Inter_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/inter'
-import { welcomeSeen } from '@/features/welcome/taste'
+import { takePendingSaves } from '@/features/welcome/taste'
+import { api } from '@/lib/api'
 import { SessionProvider, useSession } from '@/lib/session'
 import { stackScreenOptions } from '@/theme/navigation'
 
@@ -30,9 +33,7 @@ function OnboardingGate() {
   const segments = useSegments()
   const router = useRouter()
   const needsUsername = Boolean(session && profile && !profile.username)
-  // The welcome sends its own new accounts on (after saving their picks), and Log in
-  // closes first, so neither is interrupted.
-  const skip = segments[0] === 'onboarding' || segments[0] === 'welcome' || segments[0] === 'sign-in' || segments[0] === 'find-friends'
+  const skip = segments[0] === 'onboarding' || segments[0] === 'find-friends'
   // Once per account, so a second copy can never open over the first.
   const sentFor = useRef<string | null>(null)
   const userId = session?.user.id ?? null
@@ -44,28 +45,54 @@ function OnboardingGate() {
   return null
 }
 
-/** Opens the welcome once on a phone that isn't signed in (checked once per launch). */
-function WelcomeGate() {
-  const { session, loading } = useSession()
-  const router = useRouter()
-  const checked = useRef(false)
+/** Saves the trails picked in the welcome ("Save my trails") once the account exists. */
+function PendingSaves() {
+  const userId = useSession().session?.user.id ?? null
   useEffect(() => {
-    if (loading || checked.current) return
-    checked.current = true
-    if (session) return
-    void welcomeSeen().then((seen) => {
-      if (!seen) router.push('/welcome')
-    })
-  }, [loading, session, router])
+    if (!userId || !api) return
+    const client = api
+    for (const id of takePendingSaves()) void client.saveTrail(id).catch(() => undefined)
+  }, [userId])
   return null
+}
+
+function RootStack() {
+  const { session, loading } = useSession()
+  const signedIn = session !== null
+
+  useEffect(() => {
+    if (!loading) void SplashScreen.hideAsync()
+  }, [loading])
+
+  // The splash screen stays up until we know whether you're signed in.
+  if (loading) return null
+  return (
+    <>
+      <OnboardingGate />
+      <PendingSaves />
+      <Stack screenOptions={stackScreenOptions}>
+        <Stack.Protected guard={signedIn} redirectTo="/welcome">
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="trail/[id]/index" options={{ headerShown: false }} />
+          <Stack.Screen name="trail/[id]/rate" options={{ presentation: 'modal', title: 'Rate trail' }} />
+          <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="find-friends" options={{ presentation: 'modal', headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="make" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+          <Stack.Screen name="find-people" />
+          <Stack.Screen name="person/[id]/index" />
+          <Stack.Screen name="person/[id]/[kind]" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn} redirectTo="/">
+          <Stack.Screen name="welcome" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Log in' }} />
+        </Stack.Protected>
+      </Stack>
+    </>
+  )
 }
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold })
-
-  useEffect(() => {
-    if (fontsLoaded) void SplashScreen.hideAsync()
-  }, [fontsLoaded])
 
   if (!fontsLoaded) return null
 
@@ -73,18 +100,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SessionProvider>
         <StatusBar style="dark" />
-        <OnboardingGate />
-        <WelcomeGate />
-        <Stack screenOptions={stackScreenOptions}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="trail/[id]/index" options={{ headerShown: false }} />
-          <Stack.Screen name="trail/[id]/rate" options={{ presentation: 'modal', title: 'Rate trail' }} />
-          <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Log in' }} />
-          <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
-          <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
-          <Stack.Screen name="find-friends" options={{ presentation: 'modal', headerShown: false, gestureEnabled: false }} />
-          <Stack.Screen name="make" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-        </Stack>
+        <RootStack />
       </SessionProvider>
     </GestureHandlerRootView>
   )

@@ -6,8 +6,8 @@
  *   tags, the best trail as a big photo card with why it's here, two more, and "Save my
  *   trails" (opens the account sheet) with "Free. Takes 10 seconds." The picks are real
  *   trails from the feed, ranked on the phone (features/welcome/taste.ts).
- * - AccountSheet: the three trails' photos, "Keep your 3 trails" (or "Welcome back"), and
- *   Continue with email. Used by src/app/welcome.tsx.
+ * - AccountSheet: the three trails' photos, "Keep your 3 trails" (or "Welcome back"),
+ *   Continue with Google and Use email instead. Used by src/app/welcome.tsx.
  */
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useEffect, useState } from 'react'
@@ -25,10 +25,10 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle } from 'react-native-svg'
-import { Check, Mail, Star } from 'lucide-react-native'
+import { Check, Star } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
+import { GoogleButton } from '@/components/GoogleButton'
 import { Avatar } from '@/components/PersonRow'
-import { PressableScale } from '@/components/PressableScale'
 import { formatMinutes, stopCount } from '@/lib/trailFormat'
 import { colors, fonts, text } from '@/theme/tokens'
 import { creatorName, PhotoShade, TrailPhoto } from './Intro'
@@ -118,14 +118,12 @@ export function Picks({
   picks,
   onOpen,
   onSave,
-  onLater,
 }: {
   title: string
   tags: string[]
   picks: Pick[]
   onOpen: (id: string) => void
   onSave: () => void
-  onLater: () => void
 }) {
   const insets = useSafeAreaInsets()
   const [hero, ...rest] = picks
@@ -219,17 +217,12 @@ export function Picks({
         <View style={styles.spacer} />
       </ScrollView>
       <BottomButton
-        label={hero ? 'Save my trails' : 'Start exploring'}
-        onPress={hero ? onSave : onLater}
+        label={hero ? 'Save my trails' : 'Create an account'}
+        onPress={onSave}
         below={
-          hero ? (
-            <View style={styles.belowRow}>
-              <AppText style={styles.free}>Free. Takes 10 seconds.</AppText>
-              <Pressable accessibilityRole="button" onPress={onLater} hitSlop={8}>
-                <AppText style={styles.later}>Not now</AppText>
-              </Pressable>
-            </View>
-          ) : null
+          <View style={styles.belowRow}>
+            <AppText style={styles.free}>Free. Takes 10 seconds.</AppText>
+          </View>
         }
       />
     </View>
@@ -242,7 +235,23 @@ function HeroPhoto({ pick }: { pick: Pick }) {
   return <TrailPhoto trail={pick.trail} width={width - 40} height={340} corner={0} />
 }
 
-export function AccountSheet({ signIn, picks, onEmail, onClose }: { signIn: boolean; picks: Pick[]; onEmail: () => void; onClose: () => void }) {
+export function AccountSheet({
+  signIn,
+  picks,
+  googleBusy,
+  error,
+  onGoogle,
+  onEmail,
+  onClose,
+}: {
+  signIn: boolean
+  picks: Pick[]
+  googleBusy: boolean
+  error: string | null
+  onGoogle: () => void
+  onEmail: () => void
+  onClose: () => void
+}) {
   const insets = useSafeAreaInsets()
   const thumbs = picks.slice(0, 3)
   return (
@@ -269,12 +278,13 @@ export function AccountSheet({ signIn, picks, onEmail, onClose }: { signIn: bool
           {signIn ? 'Welcome back' : `Keep your ${thumbs.length === 1 ? 'trail' : `${thumbs.length || 3} trails`}`}
         </AppText>
         <AppText style={styles.sheetSub}>
-          {signIn ? 'Log in to pick up where you left off.' : 'Make an account so your picks and saved trails are here next time you open the app.'}
+          {signIn ? 'Sign in to pick up where you left off.' : 'Make an account so your picks and saved trails are here next time you open the app.'}
         </AppText>
-        <PressableScale accessibilityRole="button" haptic onPress={onEmail} style={styles.emailButton}>
-          <Mail size={19} strokeWidth={2.2} color={colors.white} />
-          <AppText style={styles.emailText}>Continue with email</AppText>
-        </PressableScale>
+        <GoogleButton busy={googleBusy} onPress={onGoogle} />
+        {error ? <AppText style={styles.sheetError}>{error}</AppText> : null}
+        <Pressable accessibilityRole="button" onPress={onEmail} style={styles.emailLink}>
+          <AppText style={styles.emailLinkText}>Use email instead</AppText>
+        </Pressable>
       </Animated.View>
     </View>
   )
@@ -422,7 +432,9 @@ const styles = StyleSheet.create({
   spacer: { height: 170 },
   belowRow: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   free: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
-  later: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.ink2 },
+  sheetError: { fontFamily: fonts.regular, fontSize: text.sm, lineHeight: 19, color: colors.crumbDeep },
+  emailLink: { height: 44, alignItems: 'center', justifyContent: 'center' },
+  emailLinkText: { fontFamily: fonts.semibold, fontSize: text.base, color: colors.ink2 },
   layer: { zIndex: 20 },
   scrim: { backgroundColor: 'rgba(17,15,13,0.42)' },
   sheet: {
@@ -456,14 +468,4 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.ink2,
   },
-  emailButton: {
-    height: 56,
-    borderRadius: 999,
-    backgroundColor: colors.ink,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  emailText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.white },
 })

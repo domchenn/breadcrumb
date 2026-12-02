@@ -7,6 +7,7 @@
   "scripts": {
     "start": "tsc -b ../../packages/contracts && expo start",
     "ios": "tsc -b ../../packages/contracts && expo run:ios",
+    "ios:app": "tsc -b ../../packages/contracts && expo run:ios --configuration Release",
     "ios:device": "tsc -b ../../packages/contracts && expo run:ios --device --configuration Release",
     "typecheck": "tsc -b ../../packages/contracts && tsc --noEmit",
     "lint": "eslint . && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-tokens.mjs",

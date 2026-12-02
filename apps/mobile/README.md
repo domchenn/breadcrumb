@@ -9,9 +9,12 @@ Once: in this folder, `cp .env.example .env` (it points the app at the **staging
 Then, from the repo root or from this folder:
 
 ```sh
-npm run ios          # the iPhone simulator (Debug, live reload)
-npm run ios:device   # your plugged-in iPhone (Release; see "Install it as a real app")
+npm run ios          # simulator, Debug: the Breadcrumb app, reloading as you edit (needs this terminal open)
+npm run ios:app      # simulator, Release: the Breadcrumb app on its own, no dev server or Expo menu
+npm run ios:device   # your plugged-in iPhone, Release (see "Install it as a real app")
 ```
+
+None of these use the Expo Go app: each builds and installs Breadcrumb itself, with its own icon. Debug loads its code from the dev server in your terminal; Release has it built in, so changes show only after running it again.
 
 The first build takes about 5–10 minutes; later ones are quick. After pulling changes to native code (`modules/` or `app.json`), run `rm -rf ios` in this folder first. Expo Go can't run this app, because of its own native module.
 

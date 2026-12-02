@@ -66,10 +66,19 @@ describe('profile fields', () => {
     expect(update).toHaveBeenCalledWith(BODY, me)
   })
 
+  it('saves a bio when one is sent', async () => {
+    const fields = { username: 'sam_k', displayName: 'Sam', bio: 'Will walk anywhere for dumplings.' }
+    const update = vi.spyOn(profile, 'update').mockResolvedValue(fields)
+    const payload = { ...BODY, bio: fields.bio }
+    expect((await call('PUT', '/v1/me/profile', { payload })).json()).toEqual(fields)
+    expect(update).toHaveBeenCalledWith(payload, me)
+  })
+
   it.each([
     ['a username with capitals', { ...BODY, username: 'Sam' }],
     ['a two-letter username', { ...BODY, username: 'ab' }],
     ['a long display name', { ...BODY, displayName: 'x'.repeat(81) }],
+    ['a bio over 500 characters', { ...BODY, bio: 'x'.repeat(501) }],
     ['a university (no longer a profile field)', { ...BODY, university: 'BU' }],
     ['a missing field', { username: 'sam_k' }],
     ['an extra field', { ...BODY, is_admin: true }],

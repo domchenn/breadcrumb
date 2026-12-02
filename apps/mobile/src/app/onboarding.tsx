@@ -2,7 +2,8 @@
  * Your profile: pick a username (required) and a display name, through the API
  * (GET / PUT /v1/me/profile), with the same rules and messages as the website's
  * onboarding (3–30 lowercase letters, numbers or underscores; a taken username is
- * refused). New accounts land here automatically; it doubles as Edit profile.
+ * refused). New accounts land here automatically; it doubles as Edit profile, which also
+ * has a bio (up to 500 characters; shown on your You page).
  */
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
@@ -21,14 +22,22 @@ export default function OnboardingScreen() {
   if (!session || !api) return <StateView kind="message" title="Log in first" body="Log in to set up your profile." />
   if (profileLoading) return <StateView kind="loading" />
   // Keyed by account so the fields start from that account's saved values.
-  return <ProfileForm key={session.user.id} initialUsername={profile?.username ?? ''} initialName={profile?.displayName ?? ''} />
+  return (
+    <ProfileForm
+      key={session.user.id}
+      initialUsername={profile?.username ?? ''}
+      initialName={profile?.displayName ?? ''}
+      initialBio={profile?.bio ?? ''}
+    />
+  )
 }
 
-function ProfileForm({ initialUsername, initialName }: { initialUsername: string; initialName: string }) {
+function ProfileForm({ initialUsername, initialName, initialBio }: { initialUsername: string; initialName: string; initialBio: string }) {
   const { refreshProfile } = useSession()
   const router = useRouter()
   const [username, setUsername] = useState(initialUsername)
   const [displayName, setDisplayName] = useState(initialName)
+  const [bio, setBio] = useState(initialBio)
   const [busy, setBusy] = useState(false)
   const [usernameError, setUsernameError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -38,11 +47,12 @@ function ProfileForm({ initialUsername, initialName }: { initialUsername: string
     const name = username.trim().toLowerCase()
     if (!USERNAME.test(name)) return setUsernameError('Use 3–30 lowercase letters, numbers or underscores.')
     if (displayName.trim().length > 80) return setFormError('Use a display name of 80 characters or fewer.')
+    if (bio.trim().length > 500) return setFormError('Keep your bio to 500 characters or fewer.')
     setBusy(true)
     setUsernameError(null)
     setFormError(null)
     try {
-      await api!.updateMyProfile({ username: name, displayName })
+      await api!.updateMyProfile(editing ? { username: name, displayName, bio } : { username: name, displayName })
       await refreshProfile()
       if (router.canGoBack()) router.back()
     } catch (error) {
@@ -80,8 +90,21 @@ function ProfileForm({ initialUsername, initialName }: { initialUsername: string
           maxLength={80}
           placeholder="Maya Chen"
           hint="Optional."
-          error={formError}
+          error={editing ? null : formError}
         />
+        {editing ? (
+          <TextField
+            label="Bio"
+            value={bio}
+            onChangeText={setBio}
+            multiline
+            maxLength={500}
+            placeholder="A line about you"
+            hint="Optional. Shows on your profile."
+            error={formError}
+            style={styles.bio}
+          />
+        ) : null}
         <Button label={editing ? 'Save changes' : 'Continue'} busy={busy} onPress={() => void save()} />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -91,4 +114,5 @@ function ProfileForm({ initialUsername, initialName }: { initialUsername: string
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { padding: 20, gap: 16 },
+  bio: { minHeight: 88, textAlignVertical: 'top' },
 })

@@ -17,7 +17,7 @@ import {
   ApiUnauthorizedResponse,
   ApiUnsupportedMediaTypeResponse,
 } from '@nestjs/swagger'
-import { AddPhotoQuery, PhotoAdded, PhotoDeleted, PhotoParams, TrailPhotoList, TrailProgressParams } from '@breadcrumb/contracts'
+import { AddPhotoQuery, MyPhotoList, PhotoAdded, PhotoDeleted, PhotoParams, TrailPhotoList, TrailProgressParams } from '@breadcrumb/contracts'
 import { z } from 'zod'
 import type { AuthUser } from '../auth/auth-user.js'
 import { CurrentUser, OptionalAuth } from '../auth/decorators.js'
@@ -44,6 +44,13 @@ export class PhotosController {
   @ApiOkResponse({ schema: openApiSchema(TrailPhotoList) })
   async list(@Param(new ZodValidationPipe(TrailProgressParams)) params: TrailParams, @CurrentUser() user: AuthUser | null): Promise<Photos> {
     return { photos: await this.photos.list(params.trailId, user) }
+  }
+
+  @Get('me/photos')
+  @ApiOkResponse({ schema: openApiSchema(MyPhotoList) })
+  @ApiUnauthorizedResponse({ description: 'Sign in required' })
+  async mine(@CurrentUser() user: AuthUser): Promise<z.infer<typeof MyPhotoList>> {
+    return { photos: await this.photos.mine(user) }
   }
 
   @Post('trails/:trailId/photos')

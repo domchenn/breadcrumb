@@ -57,6 +57,22 @@ describe('reading', () => {
   })
 })
 
+describe('your photos', () => {
+  it('needs sign-in', async () => {
+    const res = await app.inject({ method: 'GET', url: '/v1/me/photos' })
+    expect(res.statusCode).toBe(401)
+  })
+
+  it('lists your photos with their trail and stop', async () => {
+    const mine = { ...PHOTO, trail: { id: TRAIL, title: 'Harbor walk' }, stopName: 'Long Wharf' }
+    const list = vi.spyOn(service, 'mine').mockResolvedValue([mine])
+    const res = await app.inject({ method: 'GET', url: '/v1/me/photos', headers: { authorization: `Bearer ${token}` } })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ photos: [mine] })
+    expect(list).toHaveBeenCalledWith(me)
+  })
+})
+
 describe('uploading', () => {
   it('requires sign-in', async () => {
     expect((await upload(`/v1/trails/${TRAIL}/photos`, IMAGE, 'image/jpeg', false)).statusCode).toBe(401)

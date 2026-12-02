@@ -1,12 +1,12 @@
 /**
- * Log in / Create account (opens over the tabs): email and password, one screen with a
- * switch between the two, the same messages as the website. After creating an account
+ * Log in / Create account (opens over the tabs, or over the welcome; ?mode=sign-up starts
+ * on Create account): email and password, one screen with a switch between the two, the same messages as the website. After creating an account
  * that needs email confirmation, it says so; otherwise it closes, and a new account
  * without a username goes on to onboarding (see the root layout).
  */
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
@@ -17,7 +17,9 @@ type Mode = 'sign-in' | 'sign-up'
 export default function SignInScreen() {
   const { signIn, signUp } = useSession()
   const router = useRouter()
-  const [mode, setMode] = useState<Mode>('sign-in')
+  // ?mode=sign-up opens on Create account (the welcome's "Save my trails").
+  const params = useLocalSearchParams<{ mode?: string }>()
+  const [mode, setMode] = useState<Mode>(params.mode === 'sign-up' ? 'sign-up' : 'sign-in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)

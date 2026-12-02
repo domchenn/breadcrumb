@@ -1,19 +1,21 @@
 /**
- * Your profile: pick a username (required) and a display name, through the API
- * (GET / PUT /v1/me/profile), with the same rules and messages as the website's
- * onboarding (3–30 lowercase letters, numbers or underscores; a taken username is
- * refused). New accounts land here automatically; it doubles as Edit profile, which also
- * has a bio (up to 500 characters; shown on your You page).
+ * Set up your profile (prototype Onboarding board, step 7): your initials, Name, and
+ * @username (required: 3–30 lowercase letters, numbers or underscores; a taken one is
+ * refused), through the API (PUT /v1/me/profile), then on to Find your friends. New
+ * accounts land here from the welcome or the root layout. It doubles as Edit profile
+ * (with a header and a bio, up to 500 characters), which goes back when saved. The
+ * board's photo upload and birthday aren't here yet (no upload or birthday is stored).
  */
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native'
-import { useRouter } from 'expo-router'
+import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { Stack, useRouter } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppText } from '@/components/AppText'
-import { Button } from '@/components/Button'
 import { StateView } from '@/components/StateView'
-import { TextField } from '@/components/TextField'
+import { BottomButton, StepTitle } from '@/features/welcome/parts'
 import { api, statusOf } from '@/lib/api'
 import { useSession } from '@/lib/session'
+import { colors, fonts, text } from '@/theme/tokens'
 
 const USERNAME = /^[a-z0-9_]{3,30}$/
 
@@ -23,12 +25,7 @@ export default function OnboardingScreen() {
   if (profileLoading) return <StateView kind="loading" />
   // Keyed by account so the fields start from that account's saved values.
   return (
-    <ProfileForm
-      key={session.user.id}
-      initialUsername={profile?.username ?? ''}
-      initialName={profile?.displayName ?? ''}
-      initialBio={profile?.bio ?? ''}
-    />
+    <ProfileForm key={session.user.id} initialUsername={profile?.username ?? ''} initialName={profile?.displayName ?? ''} initialBio={profile?.bio ?? ''} />
   )
 }
 
@@ -41,6 +38,7 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
   const [busy, setBusy] = useState(false)
   const [usernameError, setUsernameError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const insets = useSafeAreaInsets()
   const editing = Boolean(initialUsername)
 
   async function save() {
@@ -54,7 +52,9 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
     try {
       await api!.updateMyProfile(editing ? { username: name, displayName, bio } : { username: name, displayName })
       await refreshProfile()
-      if (router.canGoBack()) router.back()
+      // A new account goes on to Find your friends; Edit profile goes back.
+      if (!editing) router.replace('/find-friends')
+      else if (router.canGoBack()) router.back()
     } catch (error) {
       const status = statusOf(error)
       if (status === 409) setUsernameError('That username is taken. Try another one.')
@@ -65,13 +65,33 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
     }
   }
 
+  const initials = (displayName.trim() || username)
+    .split(/\s+/)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('')
+    .slice(0, 2)
+
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
-        <AppText variant="title">{editing ? 'Edit profile' : 'Pick a username'}</AppText>
-        <AppText variant="secondary">It’s how friends find you, and it shows on the trails you make.</AppText>
-        <TextField
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
+      <Stack.Screen options={{ headerShown: editing, title: 'Edit profile' }} />
+      <ScrollView contentContainerStyle={[styles.screen, { paddingTop: editing ? 20 : insets.top + 42 }]} keyboardShouldPersistTaps="handled">
+        {editing ? null : <StepTitle title="Set up your profile" line="This is how friends will find you." />}
+        <View style={styles.avatar} accessibilityElementsHidden>
+          <AppText style={styles.initials}>{initials || '?'}</AppText>
+        </View>
+        <Field
+          label="Name"
+          value={displayName}
+          onChangeText={setDisplayName}
+          autoComplete="name"
+          maxLength={80}
+          placeholder="Maya Chen"
+          hint="Optional."
+          error={editing ? null : formError}
+        />
+        <Field
           label="Username"
+          prefix="@"
           value={username}
           onChangeText={(value) => setUsername(value.toLowerCase())}
           autoCapitalize="none"
@@ -82,18 +102,8 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
           hint="3–30 lowercase letters, numbers or underscores."
           error={usernameError}
         />
-        <TextField
-          label="Display name"
-          value={displayName}
-          onChangeText={setDisplayName}
-          autoComplete="name"
-          maxLength={80}
-          placeholder="Maya Chen"
-          hint="Optional."
-          error={editing ? null : formError}
-        />
         {editing ? (
-          <TextField
+          <Field
             label="Bio"
             value={bio}
             onChangeText={setBio}
@@ -102,17 +112,103 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
             placeholder="A line about you"
             hint="Optional. Shows on your profile."
             error={formError}
-            style={styles.bio}
           />
         ) : null}
-        <Button label={editing ? 'Save changes' : 'Continue'} busy={busy} onPress={() => void save()} />
       </ScrollView>
+      <BottomButton
+        label={busy ? 'Saving…' : editing ? 'Save changes' : 'Continue'}
+        enabled={!busy && username.trim().length > 0}
+        onPress={() => void save()}
+      />
     </KeyboardAvoidingView>
   )
 }
 
+/** The board's field: a small grey label, a 52 pt box, and a hint or error under it. */
+function Field({
+  label,
+  prefix,
+  hint,
+  error,
+  multiline,
+  ...props
+}: TextInputProps & {
+  label: string
+  prefix?: string
+  hint?: string
+  error?: string | null
+}) {
+  return (
+    <View style={styles.field}>
+      <AppText style={styles.label}>{label}</AppText>
+      <View>
+        <TextInput
+          {...props}
+          multiline={multiline}
+          accessibilityLabel={label}
+          placeholderTextColor={colors.muted}
+          style={[styles.input, prefix ? styles.inputPrefixed : null, multiline && styles.multiline, error ? styles.inputError : null]}
+        />
+        {prefix ? <AppText style={styles.prefix}>{prefix}</AppText> : null}
+      </View>
+      {error ? <AppText style={styles.error}>{error}</AppText> : hint ? <AppText style={styles.hint}>{hint}</AppText> : null}
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  screen: { padding: 20, gap: 16 },
-  bio: { minHeight: 88, textAlignVertical: 'top' },
+  flex: { flex: 1, backgroundColor: colors.white },
+  screen: { paddingHorizontal: 20, paddingBottom: 140, gap: 16 },
+  avatar: {
+    alignSelf: 'center',
+    marginTop: 8,
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    backgroundColor: colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  initials: { fontFamily: fonts.extrabold, fontSize: 28, color: colors.muted },
+  field: { gap: 6 },
+  label: {
+    paddingLeft: 2,
+    fontFamily: fonts.semibold,
+    fontSize: text.sm,
+    color: colors.muted,
+  },
+  input: {
+    height: 52,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    borderRadius: 14,
+    fontFamily: fonts.regular,
+    fontSize: text.lg,
+    color: colors.ink,
+  },
+  inputPrefixed: { paddingLeft: 30 },
+  inputError: { borderColor: colors.crumbDeep },
+  multiline: { height: 96, paddingTop: 14, textAlignVertical: 'top' },
+  prefix: {
+    position: 'absolute',
+    left: 14,
+    top: 15,
+    fontFamily: fonts.regular,
+    fontSize: text.lg,
+    color: colors.muted,
+  },
+  hint: {
+    paddingLeft: 2,
+    fontFamily: fonts.regular,
+    fontSize: text.xs,
+    lineHeight: 17,
+    color: colors.muted,
+  },
+  error: {
+    paddingLeft: 2,
+    fontFamily: fonts.regular,
+    fontSize: text.xs,
+    color: colors.crumbDeep,
+  },
 })

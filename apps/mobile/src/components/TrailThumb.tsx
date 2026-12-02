@@ -16,7 +16,7 @@ import { AppleDirections } from '../../modules/apple-directions'
 
 export type ThumbPlace = { latitude: number | null; longitude: number | null; travelModeToStop?: TravelMode | null }
 
-const CATEGORY_ICONS: Record<Category, LucideIcon> = {
+export const CATEGORY_ICONS: Record<Category, LucideIcon> = {
   food_drink: Utensils,
   outdoors: Trees,
   arts_culture: Palette,

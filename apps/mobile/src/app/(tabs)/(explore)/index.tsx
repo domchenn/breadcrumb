@@ -1,6 +1,6 @@
 /**
  * Explore (prototype Explore board), on white. The header has the "breadcrumb" wordmark
- * (it swaps to "Boston" once the feed scrolls) with Search and Filters (Discover only,
+ * (it animates to "Boston" once the feed scrolls, components/HeaderSwap) with Search and Filters (Discover only,
  * with a dot when any filter or Trending is on; it opens FilterSheet), then Discover |
  * Following tabs with a sliding underline; swipe sideways between them. Search opens a
  * box under the header that narrows Discover on the phone. A dark Map pill floats above
@@ -9,10 +9,11 @@
  */
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Animated as RNAnimated, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ListFilter, Map as MapIcon, MapPin, Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
+import { HeaderSwap } from '@/components/HeaderSwap'
 import { PressableScale } from '@/components/PressableScale'
 import { DiscoverFeed } from '@/features/explore/DiscoverFeed'
 import { FilterSheet } from '@/features/explore/FilterSheet'
@@ -23,8 +24,12 @@ import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import { colors, fonts, motion, text } from '@/theme/tokens'
 
-/** Apple's tab bar, above the home indicator (the screen runs underneath it). */
-const TAB_BAR = 49
+/**
+ * Top of iOS's floating tab bar, from the bottom of the screen: the home indicator's
+ * inset plus 56 (the board's bar, 62 tall, 28 up: its top is 90 on a 34 pt inset).
+ * Taken from the window's insets, because a tab's own bottom inset already includes the bar.
+ */
+const TAB_BAR_TOP = (initialWindowMetrics?.insets.bottom ?? 0) + 56
 const UNDERLINE = 44
 
 /** Neighborhoods with a published trail, for the filter sheet (loaded once). */
@@ -56,7 +61,6 @@ export default function ExploreScreen() {
   const neighborhoods = useNeighborhoods()
   const pager = useRef<ComponentRef<typeof ScrollView>>(null)
   const [pagerX] = useState(() => new RNAnimated.Value(0))
-  const tabBar = TAB_BAR + insets.bottom
   const onDiscover = page === 0
   const collapsed = scrolled[page] ?? false
   const filtersOn = activeFilterCount(filters) > 0
@@ -85,18 +89,22 @@ export default function ExploreScreen() {
     <View style={styles.screen}>
       <View style={[styles.bar, { paddingTop: insets.top }]}>
         <View style={styles.titleRow}>
-          {collapsed ? (
-            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.city} pointerEvents="none">
-              <MapPin size={16} strokeWidth={2.25} color={colors.ink} />
-              <AppText style={styles.cityText}>Boston</AppText>
-            </Animated.View>
-          ) : (
-            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.wordmarkWrap}>
+          <HeaderSwap
+            collapsed={collapsed}
+            // The buttons on the right (two on Discover) less the 16 pt on the left.
+            balance={(onDiscover ? 88 : 44) + 6 - 16}
+            big={
               <AppText style={styles.wordmark} accessibilityRole="header">
                 breadcrumb
               </AppText>
-            </Animated.View>
-          )}
+            }
+            small={
+              <View style={styles.city}>
+                <MapPin size={16} strokeWidth={2.25} color={colors.ink} />
+                <AppText style={styles.cityText}>Boston</AppText>
+              </View>
+            }
+          />
           <View style={styles.actions}>
             <Pressable
               accessibilityRole="button"
@@ -175,14 +183,7 @@ export default function ExploreScreen() {
         </View>
       </RNAnimated.ScrollView>
 
-      {!mapOpen ? (
-        <View style={[styles.mapPillWrap, { bottom: tabBar + 14 }]} pointerEvents="box-none">
-          <PressableScale accessibilityRole="button" accessibilityLabel="Show the map" haptic onPress={() => setMapOpen(true)} style={styles.mapPill}>
-            <MapIcon size={17} strokeWidth={2.25} color={colors.white} />
-            <AppText style={styles.mapPillText}>Map</AppText>
-          </PressableScale>
-        </View>
-      ) : null}
+      <MapPill hidden={mapOpen} bottom={TAB_BAR_TOP + 20} onPress={() => setMapOpen(true)} />
 
       <ExploreMap
         open={mapOpen}
@@ -198,7 +199,7 @@ export default function ExploreScreen() {
         query={query}
         onQuery={setQuery}
         onOpenFilters={() => setSheetOpen(true)}
-        bottomInset={tabBar}
+        bottomInset={TAB_BAR_TOP}
       />
 
       <FilterSheet
@@ -215,15 +216,31 @@ export default function ExploreScreen() {
   )
 }
 
+/** The dark Map pill above the tab bar; it fades out while the map is open (the board's 0.25 s). */
+function MapPill({ hidden, bottom, onPress }: { hidden: boolean; bottom: number; onPress: () => void }) {
+  const opacity = useSharedValue(hidden ? 0 : 1)
+  useEffect(() => {
+    opacity.set(withTiming(hidden ? 0 : 1, { duration: 250 }))
+  }, [hidden, opacity])
+  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }))
+  return (
+    <Animated.View style={[styles.mapPillWrap, { bottom }, fade]} pointerEvents={hidden ? 'none' : 'box-none'} accessibilityElementsHidden={hidden}>
+      <PressableScale accessibilityRole="button" accessibilityLabel="Show the map" haptic onPress={onPress} style={styles.mapPill}>
+        <MapIcon size={17} strokeWidth={2.25} color={colors.white} />
+        <AppText style={styles.mapPillText}>Map</AppText>
+      </PressableScale>
+    </Animated.View>
+  )
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   bar: { backgroundColor: colors.white, zIndex: 2 },
   titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6 },
-  wordmarkWrap: { flex: 1 },
   wordmark: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -1.1, color: colors.ink },
-  city: { position: 'absolute', left: 0, right: 0, bottom: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   cityText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, letterSpacing: -0.2 },
-  actions: { marginLeft: 'auto', flexDirection: 'row' },
+  actions: { flexDirection: 'row' },
   headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: {
     position: 'absolute',

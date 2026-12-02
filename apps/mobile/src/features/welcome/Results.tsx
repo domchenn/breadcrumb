@@ -41,8 +41,8 @@ const RING = 52
 const SHEET_INSET = 8
 
 /**
- * Corners that follow the iPhone's own rounded screen corners at SHEET_INSET from them,
- * like iOS's floating sheets. iOS doesn't tell apps the screen's corner radius, so this
+ * Bottom corners that follow the iPhone's own rounded screen corners at SHEET_INSET from
+ * them, like iOS's floating sheets (the top corners stay at the board's 34). iOS doesn't tell apps the screen's corner radius, so this
  * uses Apple's known sizes: about 62 pt on the 402 pt and wider Pro phones, 55 pt before.
  */
 function concentricRadius(screenWidth: number): number {
@@ -276,7 +276,15 @@ export function AccountSheet({
         entering={SlideInDown.duration(350).easing(Easing.bezier(0.2, 0.8, 0.2, 1))}
         accessibilityViewIsModal
         accessibilityLabel={signIn ? 'Log in' : 'Create account'}
-        style={[styles.sheet, { borderRadius: concentricRadius(width), paddingBottom: 22 + Math.max(0, insets.bottom - 20) }]}
+        style={[
+          styles.sheet,
+          // The bottom corners follow the screen's; the top ones keep the board's 34.
+          {
+            borderBottomLeftRadius: concentricRadius(width),
+            borderBottomRightRadius: concentricRadius(width),
+            paddingBottom: 22 + Math.max(0, insets.bottom - 20),
+          },
+        ]}
       >
         {!signIn && thumbs.length > 0 ? (
           <View style={styles.thumbs}>
@@ -457,6 +465,8 @@ const styles = StyleSheet.create({
     bottom: SHEET_INSET,
     paddingTop: 26,
     paddingHorizontal: 22,
+    borderTopLeftRadius: 34,
+    borderTopRightRadius: 34,
     backgroundColor: colors.white,
     gap: 8,
   },

@@ -25,7 +25,7 @@ export function directionsUrl(stop: TrailStop): string | null {
   return `https://maps.apple.com/?daddr=${encodeURIComponent(destination)}${flag ? `&dirflg=${flag}` : ''}`
 }
 
-const LEG_ICONS: Record<TravelMode, LucideIcon> = { walk: Footprints, bike: Bike, drive: Car, bus: Bus, train: TrainFront, ferry: Ship }
+export const LEG_ICONS: Record<TravelMode, LucideIcon> = { walk: Footprints, bike: Bike, drive: Car, bus: Bus, train: TrainFront, ferry: Ship }
 
 /** "9:20" for a check-off time. */
 export const clockTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/, '')

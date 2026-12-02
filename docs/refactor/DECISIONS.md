@@ -261,3 +261,11 @@ Status: owner request ("i want everything to be as like the boards").
 - **Still true:** nothing is invented. Things the API doesn't record ("N others did this", extra activity kinds) are left out until the API has them. Real maps replace drawn route sketches.
 - **Location:** Explore's Closest sort reads your position once, on the phone only, never stored or sent (same rule as the map's blue dot). Near the T uses the public MBTA station list, as the website does.
 
+## 2026-12-02 — Make a trail starts from the map
+
+Status: owner request (implement the prototypes page's "Make" board; boards win, see "The app matches the prototype boards").
+
+- **What:** Make is a full-screen map. You add places by tapping Apple's points of interest near the middle of the map or by searching, then name and publish in one finish sheet. The old long form is gone; its fields (description, crumbs, travel modes, cost) live under "Add details".
+- **Where places come from:** Apple MapKit on the phone (search, and a new points-of-interest request in modules/apple-directions). Only the map's centre or the typed text goes to Apple, never the user's location. Nothing new is stored: a stop's kind ("Café") is used for guesses on the phone and not saved.
+- **Guesses, not rules:** the name, category and time are suggested from the stops and real walking routes and can be changed. The time is the walking plus about 25 minutes a stop when Apple has routed every leg as a walk, else the existing per-stop estimate.
+- **Not adopted:** the board's "Only you" visibility (the database has public, friends and close friends; a draft already is only yours) and place photos (Apple's search returns none). Adding either needs a product decision.

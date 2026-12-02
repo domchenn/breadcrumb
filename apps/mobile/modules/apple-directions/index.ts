@@ -1,6 +1,6 @@
 /**
  * JavaScript side of the local apple-directions module (ios/AppleDirectionsModule.swift):
- * place search, walking / cycling / driving routes and small map snapshots from Apple MapKit.
+ * place search, nearby places, walking / cycling / driving routes and small map snapshots from Apple MapKit.
  * null on platforms without it (Android, web, or a build made before the module existed),
  * so callers simply draw no route.
  */
@@ -22,11 +22,15 @@ export type FoundPlace = {
   longitude: number
   /** The area Apple puts it in (e.g. "Back Bay"), or null. */
   neighborhood: string | null
+  /** Apple's kind of place without its prefix ("Cafe", "Park", "Museum"…), or null. Missing on older builds. */
+  kind?: string | null
 }
 
 type AppleDirectionsNative = {
   /** Up to 15 places matching `query` near the given point. */
   searchPlaces(query: string, nearLatitude: number, nearLongitude: number): Promise<FoundPlace[]>
+  /** Up to 25 cafés, parks, museums and other stop-worthy places within `radius` meters. Missing on older builds. */
+  nearbyPlaces?(latitude: number, longitude: number, radius: number): Promise<FoundPlace[]>
   route(leg: { fromLatitude: number; fromLongitude: number; toLatitude: number; toLongitude: number; mode: RoutedMode }): Promise<TravelRoute | null>
   /** A cached PNG (file URL) of a real map around the points, with a dot on each; null on failure. */
   snapshot(request: {

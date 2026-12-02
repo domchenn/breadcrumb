@@ -1,6 +1,8 @@
 // Breadcrumb's local Expo module, on Apple MapKit:
 // - searchPlaces: places matching typed text near Boston (MKLocalSearch), for Make a
 //   trail's stop search. Only the typed text and the search area go to Apple.
+// - nearbyPlaces: points of interest (cafés, parks, museums…) around a point on the map
+//   (MKLocalPointsOfInterestRequest), for Make a trail's + pins. Only that point goes to Apple.
 // - route: a walking, cycling or driving route between two points (MKDirections), as
 //   its line, seconds and meters, or null when Apple has no route. Apple has no transit
 //   route lines, so bus, T and ferry legs never ask. Used by src/lib/travelRoutes.ts.
@@ -44,7 +46,7 @@ public class AppleDirectionsModule: Module {
     Name("AppleDirections")
 
     // Places matching what you typed, near a point (Boston), for Make a trail: name,
-    // address, coordinates and neighborhood. Empty when nothing matches or Apple fails.
+    // address, coordinates, neighborhood and kind. Empty when nothing matches or Apple fails.
     AsyncFunction("searchPlaces") { (query: String, nearLatitude: Double, nearLongitude: Double, promise: Promise) in
       let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !trimmed.isEmpty else {
@@ -60,27 +62,18 @@ public class AppleDirectionsModule: Module {
       )
       request.resultTypes = [.pointOfInterest, .address]
       MKLocalSearch(request: request).start { response, _ in
-        let places: [[String: Any]] = (response?.mapItems ?? []).prefix(15).compactMap { item in
-          let placemark = item.placemark
-          let coordinate = placemark.coordinate
-          guard CLLocationCoordinate2DIsValid(coordinate) else { return nil }
-          let street = [placemark.subThoroughfare, placemark.thoroughfare].compactMap { $0 }.joined(separator: " ")
-          let address = [street.isEmpty ? nil : street, placemark.locality].compactMap { $0 }.joined(separator: ", ")
-          let area: Any
-          if let name = placemark.subLocality ?? placemark.locality {
-            area = name
-          } else {
-            area = NSNull()
-          }
-          return [
-            "name": item.name ?? street,
-            "address": address,
-            "latitude": coordinate.latitude,
-            "longitude": coordinate.longitude,
-            "neighborhood": area,
-          ]
-        }
-        promise.resolve(places)
+        promise.resolve(Self.encode(response?.mapItems ?? [], limit: 15))
+      }
+    }
+
+    // Points of interest within `radius` meters of a point (capped at Apple's maximum),
+    // the kinds a trail stops at. Empty when Apple fails.
+    AsyncFunction("nearbyPlaces") { (latitude: Double, longitude: Double, radius: Double, promise: Promise) in
+      let center = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+      let request = MKLocalPointsOfInterestRequest(center: center, radius: min(max(radius, 100), MKLocalPointsOfInterestRequest.maxRadius))
+      request.pointOfInterestFilter = MKPointOfInterestFilter(including: Self.stopKinds)
+      MKLocalSearch(request: request).start { response, _ in
+        promise.resolve(Self.encode(response?.mapItems ?? [], limit: 25))
       }
     }
 
@@ -216,6 +209,39 @@ public class AppleDirectionsModule: Module {
           promise.resolve(nil)
         }
       }
+    }
+  }
+
+  /// Places worth stopping at on a trail.
+  static let stopKinds: [MKPointOfInterestCategory] = [
+    .bakery, .brewery, .cafe, .foodMarket, .nightlife, .restaurant, .winery,
+    .beach, .marina, .nationalPark, .park,
+    .library, .movieTheater, .museum, .theater,
+    .store,
+    .amusementPark, .aquarium, .stadium, .zoo,
+  ]
+
+  /// Map items as the JS FoundPlace: name, address, coordinates, the area Apple puts it
+  /// in, and its kind ("Cafe", "Park"…: the category name without Apple's prefix) or null.
+  static func encode(_ items: [MKMapItem], limit: Int) -> [[String: Any]] {
+    return items.prefix(limit).compactMap { item in
+      let placemark = item.placemark
+      let coordinate = placemark.coordinate
+      guard CLLocationCoordinate2DIsValid(coordinate) else { return nil }
+      let street = [placemark.subThoroughfare, placemark.thoroughfare].compactMap { $0 }.joined(separator: " ")
+      let address = [street.isEmpty ? nil : street, placemark.locality].compactMap { $0 }.joined(separator: ", ")
+      let areaName: String? = placemark.subLocality ?? placemark.locality
+      let area: Any = areaName ?? NSNull()
+      let kindName: String? = item.pointOfInterestCategory?.rawValue.replacingOccurrences(of: "MKPOICategory", with: "")
+      let kind: Any = kindName ?? NSNull()
+      return [
+        "name": item.name ?? street,
+        "address": address,
+        "latitude": coordinate.latitude,
+        "longitude": coordinate.longitude,
+        "neighborhood": area,
+        "kind": kind,
+      ]
     }
   }
 

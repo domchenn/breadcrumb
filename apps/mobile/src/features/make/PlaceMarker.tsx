@@ -1,6 +1,7 @@
 /**
- * A place on Make a trail's map (prototype Make board): a small white + to add it, or,
- * once added, a white circle with its stop number in an orange ring. The place's
+ * A stop on Make a trail's map (prototype Make board): a white circle with its stop
+ * number in an orange ring (a small white + when `number` is null; Make no longer shows
+ * those, owner 2026-12-02). The place's
  * name sits under it. Tapping toggles it. The caller keys it by name and number so the
  * native marker redraws when it changes. Used by src/app/make.tsx.
  */

@@ -10,7 +10,19 @@
  *   Continue with email. Used by src/app/welcome.tsx.
  */
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
-import Animated, { FadeIn, FadeInDown, SlideInDown } from 'react-native-reanimated'
+import { useEffect, useState } from 'react'
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeInDown,
+  runOnJS,
+  SlideInDown,
+  useAnimatedProps,
+  useAnimatedReaction,
+  useSharedValue,
+  withTiming,
+  ZoomIn,
+} from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle } from 'react-native-svg'
 import { Check, Mail, Star } from 'lucide-react-native'
@@ -26,13 +38,35 @@ import type { Pick } from './taste'
 const RING = 52
 const AROUND = 2 * Math.PI * RING
 
+const AnimatedCircle = Animated.createAnimatedComponent(Circle)
+
+/**
+ * The ring eases to each new percentage over 0.6 s (the board's transition) on the UI
+ * thread, and the number and lines follow it, so it fills smoothly instead of jumping.
+ */
 export function Building({ pct, lines }: { pct: number; lines: string[] }) {
+  const progress = useSharedValue(0)
+  const [shown, setShown] = useState(0)
+
+  useEffect(() => {
+    progress.set(withTiming(pct, { duration: 600, easing: Easing.out(Easing.cubic) }))
+  }, [pct, progress])
+
+  useAnimatedReaction(
+    () => Math.round(progress.get()),
+    (now, before) => {
+      if (now !== before) runOnJS(setShown)(now)
+    },
+  )
+
+  const ring = useAnimatedProps(() => ({ strokeDashoffset: AROUND * (1 - progress.get() / 100) }))
+
   return (
     <Animated.View entering={FadeIn.duration(300)} style={styles.building}>
-      <View style={styles.ring} accessibilityLabel={`${pct} percent`}>
+      <View style={styles.ring} accessibilityLabel={`${shown} percent`}>
         <Svg width={120} height={120} viewBox="0 0 120 120">
-          <Circle cx={60} cy={60} r={RING} stroke={colors.line} strokeWidth={8} fill="none" />
-          <Circle
+          <Circle cx={60} cy={60} r={RING} stroke={colors.paper} strokeWidth={8} fill="none" />
+          <AnimatedCircle
             cx={60}
             cy={60}
             r={RING}
@@ -41,25 +75,35 @@ export function Building({ pct, lines }: { pct: number; lines: string[] }) {
             fill="none"
             strokeLinecap="round"
             strokeDasharray={`${AROUND} ${AROUND}`}
-            strokeDashoffset={AROUND * (1 - pct / 100)}
+            animatedProps={ring}
             transform="rotate(-90 60 60)"
           />
         </Svg>
-        <AppText style={styles.pct}>{pct}%</AppText>
+        <AppText style={styles.pct}>{shown}%</AppText>
       </View>
       <AppText style={styles.buildTitle} accessibilityRole="header">
         Building your trails
       </AppText>
       <View style={styles.lines}>
         {lines.map((line, i) => {
-          const seen = pct >= [0, 30, 60][i]!
-          const done = pct >= [48, 71, 100][i]!
+          const seen = shown >= [0, 30, 60][i]!
+          const done = shown >= [48, 71, 100][i]!
           return (
             <View key={line} style={styles.lineRow}>
-              <View style={[styles.lineDot, done && styles.lineDotOn]}>
-                <Check size={12} strokeWidth={3} color={colors.white} />
+              <View style={styles.lineDot}>
+                {done ? (
+                  <Animated.View entering={ZoomIn.springify().damping(14)} style={[StyleSheet.absoluteFill, styles.lineDotOn]}>
+                    <Check size={12} strokeWidth={3} color={colors.white} />
+                  </Animated.View>
+                ) : null}
               </View>
-              <AppText style={[styles.lineText, !seen && styles.lineTextOff]}>{line}</AppText>
+              {seen ? (
+                <Animated.Text entering={FadeInDown.duration(400)} style={styles.lineText}>
+                  {line}
+                </Animated.Text>
+              ) : (
+                <AppText style={[styles.lineText, styles.lineTextOff]}>{line}</AppText>
+              )}
             </View>
           )
         })}
@@ -267,15 +311,8 @@ const styles = StyleSheet.create({
   },
   lines: { gap: 10, minWidth: 250 },
   lineRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  lineDot: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lineDotOn: { backgroundColor: colors.crumb },
+  lineDot: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.line, overflow: 'hidden' },
+  lineDotOn: { borderRadius: 10, backgroundColor: colors.crumb, alignItems: 'center', justifyContent: 'center' },
   lineText: {
     fontFamily: fonts.regular,
     fontSize: text.base,

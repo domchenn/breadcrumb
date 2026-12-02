@@ -33,9 +33,14 @@ function OnboardingGate() {
   // The welcome sends its own new accounts on (after saving their picks), and Log in
   // closes first, so neither is interrupted.
   const skip = segments[0] === 'onboarding' || segments[0] === 'welcome' || segments[0] === 'sign-in' || segments[0] === 'find-friends'
+  // Once per account, so a second copy can never open over the first.
+  const sentFor = useRef<string | null>(null)
+  const userId = session?.user.id ?? null
   useEffect(() => {
-    if (needsUsername && !skip) router.push('/onboarding')
-  }, [needsUsername, skip, router])
+    if (!needsUsername || skip || !userId || sentFor.current === userId) return
+    sentFor.current = userId
+    router.push('/onboarding')
+  }, [needsUsername, skip, userId, router])
   return null
 }
 
@@ -76,7 +81,7 @@ export default function RootLayout() {
           <Stack.Screen name="trail/[id]/rate" options={{ presentation: 'modal', title: 'Rate trail' }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Log in' }} />
           <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
-          <Stack.Screen name="onboarding" options={{ presentation: 'modal', title: 'Your profile', gestureEnabled: false }} />
+          <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="find-friends" options={{ presentation: 'modal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="make" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         </Stack>

@@ -23,9 +23,9 @@ const LINE = 40
 const CARD = { width: 210, height: 286 }
 /** Left, right, then the middle card on top. */
 const FAN = [
-  { transform: [{ translateX: -82 }, { translateY: 18 }, { rotate: '-9deg' }] },
-  { transform: [{ translateX: 82 }, { translateY: 18 }, { rotate: '9deg' }] },
-  { transform: [{ translateX: 0 }, { translateY: 0 }, { rotate: '0deg' }] },
+  { transform: [{ translateX: -62 }, { scale: 0.84 }, { rotate: '-7deg' }] },
+  { transform: [{ translateX: 62 }, { scale: 0.84 }, { rotate: '7deg' }] },
+  { transform: [{ translateX: 0 }, { scale: 1 }, { rotate: '0deg' }] },
 ]
 
 /** Dark at the bottom of a photo, clear above the middle, so white text reads. */
@@ -75,25 +75,27 @@ function Card({ trail, index }: { trail: FeedTrail; index: number }) {
         .damping(16)}
       style={styles.cardSlot}
     >
-      <View style={[styles.card, FAN[index]]}>
-        <TrailPhoto trail={trail} width={CARD.width} height={CARD.height} corner={0} />
-        <PhotoShade />
-        <View style={styles.cardText}>
-          <AppText style={styles.cardTitle} numberOfLines={2}>
-            {trail.title}
-          </AppText>
-          {by || rating ? (
-            <View style={styles.cardBy}>
-              {trail.creator ? (
-                <View style={styles.cardAvatar}>
-                  <Avatar person={trail.creator} size={18} />
-                </View>
-              ) : null}
-              <AppText style={styles.cardByText} numberOfLines={1}>
-                {[by, rating].filter(Boolean).join(' · ')}
-              </AppText>
-            </View>
-          ) : null}
+      <View style={[styles.cardShadow, FAN[index]]}>
+        <View style={styles.card}>
+          <TrailPhoto trail={trail} width={CARD.width} height={CARD.height} corner={0} />
+          <PhotoShade />
+          <View style={styles.cardText}>
+            <AppText style={styles.cardTitle} numberOfLines={2}>
+              {trail.title}
+            </AppText>
+            {by || rating ? (
+              <View style={styles.cardBy}>
+                {trail.creator ? (
+                  <View style={styles.cardAvatar}>
+                    <Avatar person={trail.creator} size={18} />
+                  </View>
+                ) : null}
+                <AppText style={styles.cardByText} numberOfLines={1}>
+                  {[by, rating].filter(Boolean).join(' · ')}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
         </View>
       </View>
     </Animated.View>
@@ -177,6 +179,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardSlot: { position: 'absolute', width: CARD.width, height: CARD.height },
+  /** The board's shadow, on a view without clipping so it shows. */
+  cardShadow: {
+    width: CARD.width,
+    height: CARD.height,
+    borderRadius: 24,
+    backgroundColor: colors.sand,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.2,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 22 },
+  },
   card: {
     width: CARD.width,
     height: CARD.height,

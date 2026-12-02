@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "npm run dev -w @breadcrumb/web --",
     "dev:api": "npm run dev -w @breadcrumb/api",
+    "ios": "npm run ios -w @breadcrumb/mobile",
+    "ios:device": "npm run ios:device -w @breadcrumb/mobile",
     "build": "npm run build --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "npm run lint --workspaces",

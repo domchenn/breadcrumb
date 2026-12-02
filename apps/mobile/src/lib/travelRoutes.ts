@@ -52,8 +52,11 @@ export function routeBetween(from: Point, to: Point, mode: RoutedMode): Promise<
   return route
 }
 
+/** What routing needs from a stop: a trail's stops, or Make a trail's draft stops. */
+export type RoutableStop = Pick<TrailStop, 'id' | 'latitude' | 'longitude' | 'travelModeToStop'>
+
 /** Routes keyed by the id of the stop they arrive at. Fills in as Apple answers. */
-export function useStopRoutes(stops: TrailStop[]): Record<string, TravelRoute> {
+export function useStopRoutes(stops: RoutableStop[]): Record<string, TravelRoute> {
   const [routes, setRoutes] = useState<{ key: string; value: Record<string, TravelRoute> }>({ key: '', value: {} })
   const key = stops.map((s) => `${s.id}:${s.latitude},${s.longitude}:${s.travelModeToStop}`).join('|')
 

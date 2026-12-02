@@ -55,7 +55,7 @@ export default function RootLayout() {
           <Stack.Screen name="trail/[id]/rate" options={{ presentation: 'modal', title: 'Rate trail' }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Log in' }} />
           <Stack.Screen name="onboarding" options={{ presentation: 'modal', title: 'Your profile', gestureEnabled: false }} />
-          <Stack.Screen name="make" options={{ presentation: 'modal', title: 'Make a trail' }} />
+          <Stack.Screen name="make" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         </Stack>
       </SessionProvider>
     </GestureHandlerRootView>

@@ -277,3 +277,12 @@ Status: owner request (implement the prototypes page's "Onboarding" board; parit
 - **What:** a phone that isn't signed in sees a welcome and a four-question quiz, then real trails picked for it, before being asked to make an account. "Not now" keeps the app usable without one.
 - **Privacy:** quiz answers stay on the phone (AsyncStorage) and only rank the first picks; nothing new is sent or stored on the server. "Use my location" reads the position once on the phone and matches it to the nearest trail's neighborhood; it is never stored or sent.
 - **Not adopted yet:** Sign in with Apple / Google (needs provider and native setup by a human), a profile photo, and the birthday field (collecting age is a product and privacy decision). Cities other than Boston are left out.
+
+## 2026-12-02 — An account is required; Google sign-in; white pages
+
+Status: owner decision after trying the app in the simulator.
+
+- **Account required:** signed out, the app shows only the welcome (with its quiz and picks) and Log in. Logging out or deleting your account goes back there. The root layout does this with expo-router's `Stack.Protected`. This replaces "works signed out, like the website" and the welcome's "Not now". Shared trail links open the app's welcome until you sign in; the website's share preview is unchanged.
+- **Sign-in methods:** email and password, and Google (Supabase's Google provider in a secure in-app browser; tokens return to `breadcrumb://auth-callback`). No phone-number sign-in. Sign in with Apple waits for the Apple Developer account. App Store review requires it once Google is offered, so it must be added before submission (M27).
+- **Setup:** staging and production already have Supabase's Google provider on (each with its own Google client, set up for the website), so the app reuses them. The only addition is `breadcrumb://auth-callback` under Authentication → URL Configuration → Redirect URLs in each project (owner adding it, 2026-12-02).
+- **White pages:** screen and header backgrounds are white, like the boards. Paper and sand stay for pills, chips and quiet fills.

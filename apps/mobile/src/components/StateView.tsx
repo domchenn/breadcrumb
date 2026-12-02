@@ -36,7 +36,7 @@ export function StateView(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10, backgroundColor: colors.paper },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10, backgroundColor: colors.white },
   centerText: { textAlign: 'center' },
   action: { marginTop: 10, alignSelf: 'stretch' },
 })

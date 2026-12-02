@@ -74,17 +74,21 @@ export type Taste = {
 export const NO_TASTE: Taste = { vibes: [], with: [], budget: null, hoods: [] }
 
 const TASTE_KEY = 'welcome:taste'
-const SEEN_KEY = 'welcome:seen'
 
 export const vibeLabel = (id: VibeId) => VIBES.find((v) => v.id === id)?.label ?? id
 
-/** Whether this phone has been through (or closed) the welcome. */
-export async function welcomeSeen(): Promise<boolean> {
-  return (await AsyncStorage.getItem(SEEN_KEY).catch(() => null)) === '1'
+/** Trails to save once the account exists (the welcome's "Save my trails"); kept while the app runs. */
+let pendingSaves: string[] = []
+
+export function setPendingSaves(ids: string[]): void {
+  pendingSaves = ids
 }
 
-export async function markWelcomeSeen(): Promise<void> {
-  await AsyncStorage.setItem(SEEN_KEY, '1').catch(() => undefined)
+/** The trails waiting to be saved, emptied so they're saved once. */
+export function takePendingSaves(): string[] {
+  const ids = pendingSaves
+  pendingSaves = []
+  return ids
 }
 
 export async function saveTaste(taste: Taste): Promise<void> {

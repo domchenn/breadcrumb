@@ -2,11 +2,14 @@
  * Who is signed in, for the whole app. Reads the stored session at start, follows
  * sign-in / sign-out / token refreshes, and loads the profile fields (username) from
  * the API, so screens can send people without a username to onboarding. Email and
- * password only for now; Google and Sign in with Apple come later. Messages match the
- * website's sign-in page.
+ * password, or Google (Supabase's Google provider in a secure in-app browser; the tokens
+ * come back to breadcrumb://auth-callback). Sign in with Apple comes later. Messages
+ * match the website's sign-in page.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
+import * as Linking from 'expo-linking'
+import * as WebBrowser from 'expo-web-browser'
 import type { Session } from '@supabase/supabase-js'
 import type { MyProfileFields } from '@breadcrumb/contracts'
 import { api } from './api'
@@ -24,6 +27,8 @@ type SessionState = {
   profileLoading: boolean
   signIn: (email: string, password: string) => Promise<AuthResult>
   signUp: (email: string, password: string) => Promise<AuthResult>
+  /** Google sign-in; `cancelled` when you close the browser. */
+  signInWithGoogle: () => Promise<AuthResult | { ok: false; cancelled: true }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
@@ -113,6 +118,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (error) return { ok: false, message: friendly(error) }
         // No session back means the project asks people to confirm their email first.
         return { ok: true, needsConfirmation: !data.session }
+      },
+      async signInWithGoogle() {
+        if (!supabase) return { ok: false, message: NOT_SET_UP }
+        const redirectTo = Linking.createURL('auth-callback')
+        const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } })
+        if (error || !data.url) return { ok: false, message: error ? friendly(error) : NOT_SET_UP }
+        const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo)
+        if (result.type !== 'success') return { ok: false, cancelled: true }
+        // The tokens come back after "#" (Supabase's implicit flow); errors after "?" or "#".
+        const params = new URLSearchParams(result.url.split('#')[1] ?? result.url.split('?')[1] ?? '')
+        const accessToken = params.get('access_token')
+        const refreshToken = params.get('refresh_token')
+        if (!accessToken || !refreshToken) {
+          return { ok: false, message: params.get('error_description') ?? 'Google sign-in didn’t finish. Try again.' }
+        }
+        const { error: sessionError } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+        return sessionError ? { ok: false, message: friendly(sessionError) } : { ok: true }
       },
       async signOut() {
         await supabase?.auth.signOut()

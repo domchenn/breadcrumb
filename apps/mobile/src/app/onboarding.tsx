@@ -26,7 +26,10 @@ export default function OnboardingScreen() {
   // A name the database made from the email ("cchendominic") isn't your name: start empty.
   const emailName = session?.user.email?.split('@')[0]?.toLowerCase() ?? null
   const savedName = profile?.displayName ?? ''
-  const startName = !profile?.username && savedName.toLowerCase() === emailName ? '' : savedName
+  // Google gives your real name; use it when nothing better is saved.
+  const meta = session?.user.user_metadata as { full_name?: string; name?: string } | undefined
+  const fromGoogle = (meta?.full_name ?? meta?.name ?? '').trim()
+  const startName = !profile?.username && (savedName === '' || savedName.toLowerCase() === emailName) ? fromGoogle : savedName
   if (!session || !api) return <StateView kind="message" title="Log in first" body="Log in to set up your profile." />
   if (profileLoading) return <StateView kind="loading" />
   // Keyed by account so the fields start from that account's saved values.

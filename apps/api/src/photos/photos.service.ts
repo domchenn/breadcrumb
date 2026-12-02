@@ -6,8 +6,8 @@
  *   `photos` bucket, the public link for older photos (photo-files);
  * - adding: the image is cleaned first (image-cleaner: a JPEG with no GPS or other
  *   metadata), stored in the private bucket as "<trail id>/<random>.jpg" (no user id;
- *   storage policy: only with the trail saved, started or finished), then recorded in
- *   quest_photos (same rule in RLS; the stop must be on that trail). If recording
+ *   storage policy: the trail's creator, or with it saved, started or finished), then
+ *   recorded in quest_photos (same rule in RLS; the stop must be on that trail). If recording
  *   fails, the stored file is removed again;
  * - deleting: only your own photo (RLS), then its file;
  * - your photos: everything you uploaded, on trails you can still see, with the trail and stop.
@@ -77,16 +77,22 @@ export class PhotosService {
   /** Cleans, stores and records a photo; returns it. */
   async add(trailId: string, image: Buffer, options: { caption?: string; stopId?: string }, user: AuthUser): Promise<TrailPhoto> {
     const db = this.clients.forUser(user)
-    // Refuse before doing any work when the database would refuse the row anyway.
-    const { data: progress, error: progressError } = await db
-      .from('user_sidequests')
-      .select('status')
-      .eq('user_id', user.id)
-      .eq('sidequest_id', trailId)
-      .returns<{ status: string }[]>()
-      .maybeSingle()
+    // Refuse before doing any work when the database would refuse the row anyway: you
+    // made the trail, or you've saved, started or finished it.
+    const [{ data: progress, error: progressError }, { data: trail, error: trailError }] = await Promise.all([
+      db
+        .from('user_sidequests')
+        .select('status')
+        .eq('user_id', user.id)
+        .eq('sidequest_id', trailId)
+        .returns<{ status: string }[]>()
+        .maybeSingle(),
+      db.from('sidequests').select('creator_id').eq('id', trailId).returns<{ creator_id: string | null }[]>().maybeSingle(),
+    ])
     if (progressError) fail(progressError)
-    if (!progress || !CAN_ADD.has(progress.status)) throw new ForbiddenException(NOT_STARTED)
+    if (trailError) fail(trailError)
+    const isCreator = trail?.creator_id === user.id
+    if (!isCreator && (!progress || !CAN_ADD.has(progress.status))) throw new ForbiddenException(NOT_STARTED)
 
     const clean = await cleanImage(image)
     const path = `${trailId}/${randomUUID()}.jpg`

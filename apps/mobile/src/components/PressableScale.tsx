@@ -1,12 +1,12 @@
 /**
- * The app's tappable surface: shrinks slightly with a spring while pressed and springs
- * back on release, so every button and card feels physical. With Reduce Motion on it
+ * The app's tappable surface: shrinks slightly while pressed and eases back on release
+ * (no spring, so it never bounces), so every button and card feels physical. With Reduce Motion on it
  * dims instead of moving. `haptic` adds a light tap on press. Use it instead of raw
  * Pressable for anything visible you can tap.
  */
 import type { ReactNode } from 'react'
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { tapLight } from '@/lib/haptics'
 import { motion } from '@/theme/tokens'
 
@@ -36,11 +36,11 @@ export function PressableScale({ style, children, scaleTo = motion.pressScale, h
       {...rest}
       disabled={disabled}
       onPressIn={(e) => {
-        pressed.set(reduceMotion ? withTiming(1, { duration: motion.fast }) : withSpring(1, motion.spring))
+        pressed.set(withTiming(1, { duration: reduceMotion ? motion.fast : 90, easing: Easing.out(Easing.quad) }))
         onPressIn?.(e)
       }}
       onPressOut={(e) => {
-        pressed.set(reduceMotion ? withTiming(0, { duration: motion.fast }) : withSpring(0, motion.spring))
+        pressed.set(withTiming(0, { duration: reduceMotion ? motion.fast : motion.settle, easing: Easing.out(Easing.cubic) }))
         onPressOut?.(e)
       }}
       onPress={(e) => {

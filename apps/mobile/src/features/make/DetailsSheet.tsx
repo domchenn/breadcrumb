@@ -1,11 +1,12 @@
 /**
  * Make a trail's "Add details" (prototype Make board, from the finish sheet): the
- * optional description, a crumb idea for each stop, how you get to each stop (walk by
+ * optional description, your photos and a crumb idea for each stop, how you get to each stop (walk by
  * default; T, bus, bike, ferry or car), and the cost per person (the stops' known costs
  * added up until you type one). Editing one of your trails also offers Unpublish and
  * Delete here. A page sheet over Make; changes apply as you type. Used by src/app/make.tsx.
  */
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ImagePlus, X } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { TravelMode } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
@@ -24,6 +25,7 @@ export function DetailsSheet({
   onDescription,
   onStop,
   onCost,
+  onAddPhoto,
   onUnpublish,
   onDelete,
 }: {
@@ -36,6 +38,8 @@ export function DetailsSheet({
   onDescription: (description: string) => void
   onStop: (index: number, patch: Partial<StopDraft>) => void
   onCost: (cost: number | null) => void
+  /** Opens the camera / library for a stop's photo (Make owns picking). */
+  onAddPhoto: (index: number) => void
   onUnpublish: () => void
   onDelete: () => void
 }) {
@@ -95,6 +99,27 @@ export function DetailsSheet({
                   ))}
                 </View>
               ) : null}
+              <View style={styles.photos}>
+                {stop.photos.map((uri) => (
+                  <View key={uri}>
+                    <Image source={{ uri }} style={styles.photo} accessibilityIgnoresInvertColors />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove this photo"
+                      hitSlop={6}
+                      onPress={() => onStop(i, { photos: stop.photos.filter((p) => p !== uri) })}
+                      style={styles.photoRemove}
+                    >
+                      <X size={12} strokeWidth={3} color={colors.white} />
+                    </Pressable>
+                  </View>
+                ))}
+                {stop.photos.length < 4 ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Add a photo of ${stop.placeName}`} onPress={() => onAddPhoto(i)} style={styles.photoAdd}>
+                    <ImagePlus size={20} strokeWidth={2} color={colors.ink2} />
+                  </Pressable>
+                ) : null}
+              </View>
               <TextField
                 label="Crumb"
                 value={stop.crumb}
@@ -131,4 +156,27 @@ const styles = StyleSheet.create({
   stopName: { fontFamily: fonts.bold, fontSize: text.md, color: colors.ink },
   modes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   danger: { gap: 8, marginTop: 8 },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  photo: { width: 64, height: 64, borderRadius: 12, backgroundColor: colors.sand },
+  photoRemove: {
+    position: 'absolute',
+    right: -6,
+    top: -6,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoAdd: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.lineStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 })

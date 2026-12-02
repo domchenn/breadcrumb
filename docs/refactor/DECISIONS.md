@@ -292,3 +292,11 @@ Status: owner decision after trying the app in the simulator.
 Status: owner decision after trying it ("an excessive amount of plus").
 
 - Make's map shows only the stops you've added (numbered). Places are added by searching; before you type, the search list suggests Apple's places near the middle of the map. This replaces the board's + pins (see "Make a trail starts from the map").
+
+## 2026-12-02 — No bouncing; Apple Maps-style search; creators add photos to their trails
+
+Status: owner requests after trying Make in the simulator.
+
+- **Motion:** no springs anywhere. Presses, switches, list moves and sheets use short eased timings (`motion.settle`, the board's `cubic-bezier(0.2, 0.8, 0.2, 1)`), so nothing overshoots.
+- **Search:** Make's place search uses Apple's autocomplete (MKLocalSearchCompleter in modules/apple-directions) for many suggestions as you type, then looks up the tapped one. Only the typed text and the map area go to Apple. Older builds fall back to one-shot search.
+- **Creator photos:** a trail's creator can add photos to their own trail at its stops, even a draft they haven't saved or started. New migration `let_creators_add_photos_to_their_trails` widens the two insert policies (storage `photos` bucket and `quest_photos`) by "or you made this trail", with pgTAP coverage; the API's pre-check matches. In Make, each stop has up to 4 photos (shrunk to clean JPEGs on the phone), uploaded right after saving. The migration has to be applied to staging, then production, by the database owner through the usual review.

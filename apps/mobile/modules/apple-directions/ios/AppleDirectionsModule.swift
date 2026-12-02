@@ -1,6 +1,9 @@
 // Breadcrumb's local Expo module, on Apple MapKit:
 // - searchPlaces: places matching typed text near Boston (MKLocalSearch), for Make a
 //   trail's stop search. Only the typed text and the search area go to Apple.
+// - suggestPlaces / resolveSuggestion: Apple Maps-style suggestions while you type
+//   (MKLocalSearchCompleter, many results for half-typed words), then the place you tap
+//   (MKLocalSearch for that suggestion). Only the typed text and the map area go to Apple.
 // - nearbyPlaces: points of interest (cafés, parks, museums…) around a point on the map
 //   (MKLocalPointsOfInterestRequest), for Make a trail's + pins. Only that point goes to Apple.
 // - route: a walking, cycling or driving route between two points (MKDirections), as
@@ -41,9 +44,71 @@ struct SnapshotRequest: Record {
   @Field var cachedOnly: Bool = false
 }
 
+/// Keeps one MKLocalSearchCompleter and answers each query with its latest results.
+/// A newer query answers the older one with no results. Used on the main thread only.
+final class PlaceSuggester: NSObject, MKLocalSearchCompleterDelegate {
+  private let completer = MKLocalSearchCompleter()
+  private var pending: Promise?
+  /// The last results, so a tapped suggestion can be looked up.
+  private(set) var latest: [MKLocalSearchCompletion] = []
+
+  override init() {
+    super.init()
+    completer.delegate = self
+    completer.resultTypes = [.pointOfInterest, .address]
+  }
+
+  func suggest(_ query: String, region: MKCoordinateRegion, promise: Promise) {
+    pending?.resolve([])
+    pending = promise
+    completer.region = region
+    completer.queryFragment = query
+  }
+
+  func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
+    latest = Array(completer.results.prefix(15))
+    pending?.resolve(latest.map { ["title": $0.title, "subtitle": $0.subtitle] })
+    pending = nil
+  }
+
+  func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+    pending?.resolve([])
+    pending = nil
+  }
+}
+
 public class AppleDirectionsModule: Module {
+  private lazy var suggester = PlaceSuggester()
+
   public func definition() -> ModuleDefinition {
     Name("AppleDirections")
+
+    // Suggestions for what you've typed so far, near a point: up to 15 of {title, subtitle}.
+    AsyncFunction("suggestPlaces") { (query: String, nearLatitude: Double, nearLongitude: Double, promise: Promise) in
+      let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !trimmed.isEmpty else {
+        promise.resolve([])
+        return
+      }
+      let region = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: nearLatitude, longitude: nearLongitude),
+        latitudinalMeters: 30000,
+        longitudinalMeters: 30000
+      )
+      self.suggester.suggest(trimmed, region: region, promise: promise)
+    }.runOnQueue(.main)
+
+    // The place behind one of the last suggestions (matched by title and subtitle), as a
+    // FoundPlace, or null if it's no longer there or Apple can't find it.
+    AsyncFunction("resolveSuggestion") { (title: String, subtitle: String, promise: Promise) in
+      guard let completion = self.suggester.latest.first(where: { $0.title == title && $0.subtitle == subtitle }) else {
+        promise.resolve(nil)
+        return
+      }
+      MKLocalSearch(request: MKLocalSearch.Request(completion: completion)).start { response, _ in
+        promise.resolve(Self.encode(response?.mapItems ?? [], limit: 1).first)
+      }
+    }.runOnQueue(.main)
 
     // Places matching what you typed, near a point (Boston), for Make a trail: name,
     // address, coordinates, neighborhood and kind. Empty when nothing matches or Apple fails.

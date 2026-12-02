@@ -127,6 +127,15 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     - Left out (no data or decision yet): "Dom, Maya and 14 others did this", the place sheet's "People keep posting" favourites, photos attached to reviews, the custom camera screen (the system camera and library are used), and "counts at 2 stops / saved as partly done" (needs a product and database decision). The design's single "How was it?" star stays the four questions the database needs.
     - Not in the design but kept: I'm here (so a stop can be checked off without a photo), the trail's description, crumbs and On the way, Save, Edit, report and block.
     - Checks: mobile lint (with token drift), typecheck and `expo export` iOS build pass. Not yet tried on a phone or simulator.
+  - Redesign, My Trails (prototypes page board): in review (PR from feat/my-trails-board). On white, like Explore.
+    - Header: "My Trails" and a Search button (searches all your trails by title, category, neighborhood or first / last stop); it shrinks to a centred title once you scroll.
+    - CONTINUE: trails in progress, with "Next: <stop> · stop 2 of 5" (the next stop is this phone's, its name from the trail), a progress bar and Resume.
+    - Sticky Saved · Done · Made tabs with counts and a sliding underline; swipe sideways between them.
+      - Saved: ALL SAVED rows with ★ rating (count) · neighborhood, "by @username · N stops", and a filled bookmark to unsave.
+      - Done: the day you finished and "You rated ★★★★★".
+      - Made: Draft (orange; opens the editor, "Continue") or Public / Friends / Close Friends with an icon, then neighborhood · category.
+    - Not like the board (no data yet): collections ("Date ideas", "New collection"), creators' display names on saved rows (the list has usernames only), how long a finished trail took, a draft's stop count and "edited 2 days ago", and "23 did this" on made trails.
+    - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. Not yet tried on a phone or simulator.
   - Then: Nearby (Closest, Near the T), M24 and Sign in with Apple.
 - [ ] M22 — Website becomes the landing page: `/` is the landing page from docs/mockups/breadcrumb-landing with Download on the App Store buttons (no sign-up or log-in). Keep `/privacy`, `/terms`, a support/contact page (App Store Connect needs a support URL), the page that email confirmation and password-reset links open, `/admin/reports` until moderation moves elsewhere, and `/trails/:id` share links as a preview (title, stops, link preview image) with Open in the app / Get Breadcrumb. Depends on the App Store listing URL (M27). Was "Next.js scaffold": dropped, the website no longer needs it.
 - [ ] M23 — Retire the website's app screens (Explore, trail pages beyond the share preview, active trail, Make, Saved, profiles, log in) once the app is on the App Store, with redirects to the landing page; remove the web code and dependencies they leave unused. Depends M22, M27. Until then the website keeps working unchanged for existing users. Was "Next.js SEO and web parity": dropped.

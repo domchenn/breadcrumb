@@ -1,51 +1,67 @@
 /**
- * My Trails (redesign, My Trails · Prototype Functional; replaces Saved): the title, a
- * "Search your trails" box and In progress · Saved · Finished · Created chips with counts.
- * Rows show the photo, category · neighborhood, title, cost · time · ★ and, on the right,
- * a progress ring with the stop you're on (In progress; opens the trail, live), a
- * bookmark (Saved; tap to unsave), a ✓ (Finished) or Public / Friends / Close friends /
- * Draft (Created; drafts open the editor). Created starts with "Make a new trail".
- * Searching looks across all your trails and marks what matched. One off-white
- * background, like Explore. The route stays /saved so links keep working.
+ * My Trails (prototype My Trails board), on white. "My Trails" with a Search button (it
+ * shrinks to a centred title once you scroll), then CONTINUE: trails you're partway
+ * through, with the next stop from this phone, a progress bar and Resume. Below, sticky
+ * Saved · Done · Made tabs with counts and a sliding underline; swipe sideways between
+ * them. Saved: ★ rating · neighborhood, creator · stops, and a bookmark to unsave. Done:
+ * the day you finished and your rating. Made: Draft (opens the editor) or who can see it.
+ * Search looks across all of them. The route stays /saved so links keep working.
  */
-import { useCallback, useState } from 'react'
-import { FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { useCallback, useRef, useState, type ComponentRef } from 'react'
+import { Animated as RNAnimated, Image, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Svg, { Circle } from 'react-native-svg'
-import { Bookmark, Check, Play, Plus, Search, X } from 'lucide-react-native'
+import { Bookmark, ChevronRight, Globe, Play, Search, Star, UserCheck, Users, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
-import { Chip } from '@/components/Chip'
 import { StateView } from '@/components/StateView'
 import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
-import { KINDS, loadMyTrails, searchMatch, splitMatch, type Kind, type MyTrail } from '@/features/mytrails/myTrails'
+import { loadMyTrails, matches, type Kind, type MyTrail } from '@/features/mytrails/myTrails'
 import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
-import { categoryLabel, formatCost, formatMinutes } from '@/lib/trailFormat'
-import { colors, fonts, radius, text } from '@/theme/tokens'
+import { categoryLabel, stopCount } from '@/lib/trailFormat'
+import { colors, fonts, motion, text } from '@/theme/tokens'
 
 type State = { status: 'loading' } | { status: 'ready'; trails: MyTrail[] } | { status: 'error' }
+type Tab = 'saved' | 'done' | 'made'
 
-const EMPTY: Record<Kind, [string, string]> = {
-  progress: ['Nothing in progress', 'Start a trail and it shows up here so you can pick up where you left off.'],
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'saved', label: 'Saved' },
+  { value: 'done', label: 'Done' },
+  { value: 'made', label: 'Made' },
+]
+
+const EMPTY: Record<Tab, [string, string]> = {
   saved: ['Nothing saved yet', 'Tap the bookmark on any trail to keep it here for later.'],
-  done: ['No finished trails yet', 'Finish every stop on a trail and it lands here.'],
-  made: ['', ''],
+  done: ['No finished trails yet', 'Finish a trail and it lands here.'],
+  made: ['Nothing made yet', 'Tap + to make your first trail.'],
 }
 
-const VISIBILITY_LABELS = { public: 'Public', friends: 'Friends', close_friends: 'Close friends' } as const
+const VISIBILITY = {
+  public: { label: 'Public', Icon: Globe },
+  friends: { label: 'Friends', Icon: Users },
+  close_friends: { label: 'Close Friends', Icon: UserCheck },
+} as const
+
+const UNDERLINE = 44
 
 export default function MyTrailsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
   const { session, loading } = useSession()
   const userId = session?.user.id ?? null
   const [state, setState] = useState<{ userId: string; value: State } | null>(null)
-  const [kind, setKind] = useState<Kind>('progress')
+  const [page, setPage] = useState(0)
+  const [heights, setHeights] = useState<number[]>([0, 0, 0])
+  const [collapsed, setCollapsed] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [refreshing, setRefreshing] = useState(false)
+  const [pagerX] = useState(() => new RNAnimated.Value(0))
+  const pager = useRef<ComponentRef<typeof ScrollView>>(null)
 
   const load = useCallback(async () => {
     if (!userId) return
@@ -76,22 +92,8 @@ export default function MyTrailsScreen() {
 
   const current: State = state?.userId === userId ? state.value : { status: 'loading' }
   const all = current.status === 'ready' ? current.trails : []
+  const of = (kind: Kind) => all.filter((t) => t.kind === kind)
   const q = query.trim().toLowerCase()
-
-  // Searching looks across every list, showing each trail once (in progress first).
-  const order: Kind[] = ['progress', 'saved', 'done', 'made']
-  const shown: { trail: MyTrail; stop: string | null }[] = []
-  if (q) {
-    for (const k of order) {
-      for (const t of all.filter((x) => x.kind === k)) {
-        if (shown.some((s) => s.trail.id === t.id)) continue
-        const m = searchMatch(t, q)
-        if (m.ok) shown.push({ trail: t, stop: m.stop })
-      }
-    }
-  } else {
-    for (const t of all.filter((x) => x.kind === kind)) shown.push({ trail: t, stop: null })
-  }
 
   const unsave = async (t: MyTrail) => {
     if (!api) return
@@ -113,305 +115,369 @@ export default function MyTrailsScreen() {
     else router.push(`/trail/${t.id}`)
   }
 
-  const header = (
-    <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-      <AppText style={styles.title} accessibilityRole="header">
-        My Trails
-      </AppText>
-      <View style={[styles.search, q !== '' && styles.searchOn]}>
-        <Search size={18} strokeWidth={2} color={colors.ink2} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search your trails"
-          placeholderTextColor={colors.muted}
-          accessibilityLabel="Search your trails"
-          returnKeyType="search"
-          autoCorrect={false}
-          style={styles.searchInput}
-        />
-        {query ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')} style={styles.clear}>
-            <X size={15} strokeWidth={2.2} color={colors.ink} />
-          </Pressable>
-        ) : null}
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipRow}>
-        {KINDS.map((k) => {
-          const on = k.value === kind && !q
-          const count = all.filter((t) => t.kind === k.value).length
-          return (
-            <Chip
-              key={k.value}
-              label={k.label}
-              on={on}
-              role="radio"
-              count={current.status === 'ready' ? count : undefined}
-              onPress={() => {
-                tapLight()
-                setKind(k.value)
-                setQuery('')
-              }}
-            />
-          )
-        })}
-      </ScrollView>
-    </View>
+  const goTo = (next: number) => {
+    if (next !== page) tapLight()
+    pager.current?.scrollTo({ x: next * width, animated: true })
+    setPage(next)
+  }
+
+  const row = (t: MyTrail, first = false) => {
+    if (t.kind === 'progress') return <ContinueRow key={`p-${t.id}`} trail={t} first={first} onPress={() => open(t)} />
+    if (t.kind === 'saved') return <SavedRow key={`s-${t.id}`} trail={t} onPress={() => open(t)} onUnsave={() => void unsave(t)} />
+    if (t.kind === 'done') return <DoneRow key={`d-${t.id}`} trail={t} onPress={() => open(t)} />
+    return <MadeRow key={`m-${t.id}`} trail={t} onPress={() => open(t)} />
+  }
+
+  const underlineX = pagerX.interpolate({
+    inputRange: [0, 2 * width],
+    outputRange: [width / 6 - UNDERLINE / 2, (5 * width) / 6 - UNDERLINE / 2],
+    extrapolate: 'clamp',
+  })
+
+  const refresh = (
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={async () => {
+        setRefreshing(true)
+        await load()
+        setRefreshing(false)
+      }}
+      tintColor={colors.muted}
+    />
   )
+
+  const body = () => {
+    if (current.status === 'loading') return <StateView kind="loading" />
+    if (current.status === 'error') {
+      return (
+        <StateView
+          kind="message"
+          title="Couldn’t load your trails"
+          body="Check your connection and try again."
+          action={{ label: 'Try again', onPress: () => void load() }}
+        />
+      )
+    }
+
+    if (q) {
+      // Each trail once, in the order the page shows them.
+      const seen = new Set<string>()
+      const found = (['progress', 'saved', 'done', 'made'] as Kind[])
+        .flatMap(of)
+        .filter((t) => !seen.has(t.id) && matches(t, q) && seen.add(t.id))
+      return (
+        <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+          {found.length > 0 ? (
+            <>
+              <AppText style={styles.heading}>
+                {found.length} {found.length === 1 ? 'RESULT' : 'RESULTS'}
+              </AppText>
+              {found.map((t) => row(t, true))}
+            </>
+          ) : (
+            <Empty title={`No trails match “${query.trim()}”`} body="Try a neighborhood, a category or a stop name." />
+          )}
+        </ScrollView>
+      )
+    }
+
+    const progress = of('progress')
+    const lists: Record<Tab, MyTrail[]> = { saved: of('saved'), done: of('done'), made: of('made') }
+    return (
+      <ScrollView
+        stickyHeaderIndices={[1]}
+        scrollEventThrottle={32}
+        onScroll={(e) => {
+          const next = e.nativeEvent.contentOffset.y > 24
+          if (next !== collapsed) setCollapsed(next)
+        }}
+        refreshControl={refresh}
+      >
+        <View>
+          {progress.length > 0 ? (
+            <View style={styles.continue}>
+              <AppText style={styles.heading}>CONTINUE</AppText>
+              {progress.map((t, i) => row(t, i === 0))}
+            </View>
+          ) : null}
+        </View>
+
+        <View style={styles.tabs} accessibilityRole="tablist">
+          {TABS.map((tab, i) => (
+            <Pressable key={tab.value} accessibilityRole="tab" accessibilityState={{ selected: page === i }} onPress={() => goTo(i)} style={styles.tab}>
+              <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>
+                {tab.label} <AppText style={[styles.tabCount, page === i && styles.tabTextOn]}>{lists[tab.value].length}</AppText>
+              </AppText>
+            </Pressable>
+          ))}
+          <RNAnimated.View style={[styles.underline, { transform: [{ translateX: underlineX }] }]} />
+        </View>
+
+        <RNAnimated.ScrollView
+          ref={pager}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={RNAnimated.event([{ nativeEvent: { contentOffset: { x: pagerX } } }], { useNativeDriver: true })}
+          onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
+          // Only as tall as the page you're on, so short tabs don't scroll into blank space.
+          style={heights[page] ? { height: heights[page] } : undefined}
+          contentContainerStyle={styles.pagerContent}
+        >
+          {TABS.map((tab, i) => (
+            <View
+              key={tab.value}
+              style={[{ width }, styles.page, tab.value !== 'saved' && styles.pageTop]}
+              onLayout={(e) => {
+                const h = e.nativeEvent.layout.height
+                setHeights((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))
+              }}
+            >
+              {tab.value === 'saved' && lists.saved.length > 0 ? <AppText style={[styles.heading, styles.savedHeading]}>ALL SAVED</AppText> : null}
+              {lists[tab.value].length > 0 ? lists[tab.value].map((t) => row(t)) : <Empty title={EMPTY[tab.value][0]} body={EMPTY[tab.value][1]} />}
+            </View>
+          ))}
+        </RNAnimated.ScrollView>
+      </ScrollView>
+    )
+  }
 
   return (
     <View style={styles.screen}>
-      {header}
-      <FlatList
-        contentInsetAdjustmentBehavior="automatic"
-        data={current.status === 'ready' ? shown : []}
-        keyExtractor={(item) => `${item.trail.kind}-${item.trail.id}`}
-        contentContainerStyle={styles.list}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={async () => {
-              setRefreshing(true)
-              await load()
-              setRefreshing(false)
-            }}
-            tintColor={colors.crumbStrong}
-          />
-        }
-        ListHeaderComponent={
-          <>
-            {q && shown.length > 0 ? (
-              <AppText style={styles.resultLabel}>
-                {shown.length} {shown.length === 1 ? 'result' : 'results'} across your trails
+      <View style={[styles.bar, { paddingTop: insets.top }]}>
+        <View style={styles.titleRow}>
+          {collapsed && !searchOpen ? (
+            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.smallTitle} pointerEvents="none">
+              <AppText style={styles.smallTitleText}>My Trails</AppText>
+            </Animated.View>
+          ) : (
+            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.flex}>
+              <AppText style={styles.title} accessibilityRole="header">
+                My Trails
               </AppText>
-            ) : null}
-            {kind === 'made' && !q && current.status === 'ready' ? (
-              <Pressable accessibilityRole="button" onPress={() => router.push('/make')} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-                <View style={styles.newTile}>
-                  <Plus size={24} strokeWidth={2} color={colors.crumbStrong} />
-                </View>
-                <View style={styles.rowBody}>
-                  <AppText style={styles.rowTitle}>Make a new trail</AppText>
-                  <AppText style={styles.newHint}>Drafts stay private until you publish</AppText>
-                </View>
-              </Pressable>
-            ) : null}
-          </>
-        }
-        renderItem={({ item }) => (
-          <TrailLine trail={item.trail} stopMatch={item.stop} q={q} onPress={() => open(item.trail)} onUnsave={() => void unsave(item.trail)} />
-        )}
-        ListEmptyComponent={
-          current.status === 'loading' ? (
-            <View style={styles.loading}>
-              <StateView kind="loading" />
-            </View>
-          ) : current.status === 'error' ? (
-            <StateView
-              kind="message"
-              title="Couldn’t load your trails"
-              body="Check your connection and try again."
-              action={{ label: 'Try again', onPress: () => void load() }}
+            </Animated.View>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={searchOpen ? 'Close search' : 'Search your trails'}
+            onPress={() => {
+              if (searchOpen) setQuery('')
+              setSearchOpen(!searchOpen)
+            }}
+            hitSlop={4}
+            style={styles.headerButton}
+          >
+            {searchOpen ? <X size={23} strokeWidth={2.1} color={colors.ink} /> : <Search size={23} strokeWidth={2.1} color={colors.ink} />}
+          </Pressable>
+        </View>
+        {searchOpen ? (
+          <Animated.View entering={FadeIn.duration(motion.fast)} exiting={FadeOut.duration(motion.fast)} style={styles.searchWrap}>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search your trails"
+              placeholderTextColor={colors.muted}
+              accessibilityLabel="Search your trails"
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+              autoCorrect={false}
+              autoFocus
+              style={styles.search}
             />
-          ) : q ? (
-            <View style={styles.empty}>
-              <AppText style={styles.emptyTitle}>No trails match “{query.trim()}”</AppText>
-              <AppText style={styles.emptyBody}>Try a neighborhood, a category or a stop name.</AppText>
-            </View>
-          ) : EMPTY[kind][0] ? (
-            <View style={styles.empty}>
-              <AppText style={styles.emptyTitle}>{EMPTY[kind][0]}</AppText>
-              <AppText style={styles.emptyBody}>{EMPTY[kind][1]}</AppText>
-            </View>
-          ) : undefined
-        }
-      />
+          </Animated.View>
+        ) : null}
+      </View>
+      {body()}
     </View>
   )
 }
 
-/** Text with the part matching the search marked. */
-function Marked({ value, q, style }: { value: string; q: string; style?: object }) {
-  const [a, b, c] = splitMatch(value, q)
+function Empty({ title, body }: { title: string; body: string }) {
   return (
-    <AppText style={style}>
-      {a}
-      {b ? <AppText style={[style, styles.mark]}>{b}</AppText> : null}
-      {c}
-    </AppText>
+    <View style={styles.empty}>
+      <AppText style={styles.emptyTitle}>{title}</AppText>
+      <AppText style={styles.emptyBody}>{body}</AppText>
+    </View>
   )
 }
 
-function TrailLine({
-  trail,
-  stopMatch,
-  q,
-  onPress,
-  onUnsave,
-}: {
-  trail: MyTrail
-  stopMatch: string | null
-  q: string
-  onPress: () => void
-  onUnsave: () => void
-}) {
+/** The trail's first photo, or the real map of its stops. */
+function Tile({ trail, size }: { trail: MyTrail; size: number }) {
   const photo = useCardPhotos(trail.id)?.[0]?.url
-  const category = categoryLabel(trail.category, trail.customCategory)
-  const facts = [trail.cost !== null ? formatCost(trail.cost) : null, trail.minutes !== null ? formatMinutes(trail.minutes) : null].filter(Boolean)
-  const rating = trail.rating !== null ? trail.rating.toFixed(1) : null
+  return photo ? (
+    <Image source={{ uri: photo }} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: 12, backgroundColor: colors.sand }} />
+  ) : (
+    <TrailThumb id={trail.id} category={trail.category} size={size} corner={12} />
+  )
+}
 
+function ContinueRow({ trail, first, onPress }: { trail: MyTrail; first: boolean; onPress: () => void }) {
+  const known = trail.next !== null && trail.stopCount > 0
+  const n = known ? Math.min(trail.next! + 1, trail.stopCount) : 0
+  const line = known
+    ? [trail.nextName ? `Next: ${trail.nextName}` : null, `stop ${n} of ${trail.stopCount}`].filter(Boolean).join(' · ')
+    : trail.stopCount > 0
+      ? `In progress · ${stopCount(trail.stopCount)}`
+      : 'In progress'
+  const share = known ? Math.min(1, trail.next! / trail.stopCount) : 0
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${trail.title}. ${line}. Resume`} onPress={onPress} style={({ pressed }) => [styles.continueRow, !first && styles.continueLine, pressed && styles.pressed]}>
+      <Tile trail={trail} size={60} />
+      <View style={styles.rowBody}>
+        <AppText style={styles.rowTitle} numberOfLines={1}>
+          {trail.title}
+        </AppText>
+        <AppText style={styles.muted} numberOfLines={1}>
+          {line}
+        </AppText>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${share * 100}%` }]} />
+        </View>
+      </View>
+      <View style={styles.resume}>
+        <Play size={14} strokeWidth={0} color={colors.ink} fill={colors.ink} style={styles.play} />
+      </View>
+    </Pressable>
+  )
+}
+
+function SavedRow({ trail, onPress, onUnsave }: { trail: MyTrail; onPress: () => void; onUnsave: () => void }) {
+  const byline = [trail.creator ? `by @${trail.creator}` : null, trail.stopCount > 0 ? stopCount(trail.stopCount) : null].filter(Boolean).join(' · ')
   return (
     <View style={styles.row}>
       <Pressable accessibilityRole="button" accessibilityLabel={trail.title} onPress={onPress} style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}>
-        {photo ? (
-          <Image source={{ uri: photo }} accessibilityIgnoresInvertColors style={styles.photo} />
-        ) : (
-          <TrailThumb id={trail.id} category={trail.category} size={72} />
-        )}
+        <Tile trail={trail} size={64} />
         <View style={styles.rowBody}>
-          {category || trail.neighborhood ? (
-            <AppText style={styles.meta} numberOfLines={1}>
-              {category ? <Marked value={category} q={q} style={styles.metaStrong} /> : null}
-              {category && trail.neighborhood ? ' · ' : ''}
-              {trail.neighborhood ? <Marked value={trail.neighborhood} q={q} style={styles.meta} /> : null}
-            </AppText>
-          ) : null}
-          <Marked value={trail.title} q={q} style={styles.rowTitle} />
-          {facts.length > 0 || rating ? (
-            <AppText style={styles.facts}>
-              {facts.join(' · ')}
-              {rating ? `${facts.length > 0 ? ' · ' : ''}★ ${rating}` : ''}
-            </AppText>
-          ) : null}
-          {stopMatch ? (
-            <AppText style={styles.stopLine}>
-              Stop: <Marked value={stopMatch} q={q} style={styles.stopLine} />
+          <AppText style={styles.rowTitle} numberOfLines={1}>
+            {trail.title}
+          </AppText>
+          <View style={styles.inline}>
+            {trail.rating !== null ? (
+              <>
+                <Star size={12} strokeWidth={0} color={colors.ink} fill={colors.ink} />
+                <AppText style={styles.ratingText}>{trail.rating.toFixed(1)}</AppText>
+                <AppText style={styles.muted}> ({trail.ratingCount})</AppText>
+                {trail.neighborhood ? <AppText style={styles.ink2}> · {trail.neighborhood}</AppText> : null}
+              </>
+            ) : trail.neighborhood ? (
+              <AppText style={styles.ink2}>{trail.neighborhood}</AppText>
+            ) : null}
+          </View>
+          {byline ? (
+            <AppText style={styles.muted} numberOfLines={1}>
+              {byline}
             </AppText>
           ) : null}
         </View>
       </Pressable>
-      <RightSide trail={trail} onUnsave={onUnsave} />
+      <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${trail.title} from saved`} hitSlop={4} onPress={onUnsave} style={styles.bookmark}>
+        <Bookmark size={21} strokeWidth={2} color={colors.ink} fill={colors.ink} />
+      </Pressable>
     </View>
   )
 }
 
-function RightSide({ trail, onUnsave }: { trail: MyTrail; onUnsave: () => void }) {
-  if (trail.kind === 'progress') {
-    const known = trail.stop !== null && trail.stopCount > 0
-    const n = known ? Math.min(trail.stop! + 1, trail.stopCount) : 0
-    const circumference = 2 * Math.PI * 10
-    return (
-      <View style={styles.ring} accessibilityLabel={known ? `Stop ${n} of ${trail.stopCount}` : 'In progress'}>
-        <Svg width={40} height={40} viewBox="0 0 24 24" style={StyleSheet.absoluteFill}>
-          <Circle cx={12} cy={12} r={10} stroke={colors.line} strokeWidth={2.2} fill="none" />
-          {known ? (
-            <Circle
-              cx={12}
-              cy={12}
-              r={10}
-              stroke={colors.green}
-              strokeWidth={2.2}
-              fill="none"
-              strokeLinecap="round"
-              strokeDasharray={`${(circumference * n) / trail.stopCount} ${circumference}`}
-              transform="rotate(-90 12 12)"
-            />
-          ) : null}
-        </Svg>
-        {known ? (
-          <AppText style={styles.ringText}>
-            {n}/{trail.stopCount}
-          </AppText>
-        ) : (
-          <Play size={13} strokeWidth={2.4} color={colors.green} fill={colors.green} />
-        )}
-      </View>
-    )
-  }
-  if (trail.kind === 'saved') {
-    return (
-      <Pressable accessibilityRole="button" accessibilityLabel="Remove from saved" hitSlop={4} onPress={onUnsave} style={styles.save}>
-        <Bookmark size={20} strokeWidth={2} color={colors.ink} fill={colors.ink} />
-      </Pressable>
-    )
-  }
-  if (trail.kind === 'done') {
-    return (
-      <View style={styles.done} accessibilityLabel="Finished">
-        <Check size={14} strokeWidth={2.6} color={colors.ink2} />
-      </View>
-    )
-  }
-  const label = trail.draft ? 'Draft' : trail.visibility ? VISIBILITY_LABELS[trail.visibility] : 'Published'
-  const tone = trail.draft ? styles.badgeDraft : trail.visibility === 'public' || !trail.visibility ? styles.badgePublic : styles.badgePrivate
+function DoneRow({ trail, onPress }: { trail: MyTrail; onPress: () => void }) {
+  const day = trail.completedAt ? new Date(trail.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null
+  const stars = trail.rating !== null ? Math.round(trail.rating) : null
   return (
-    <View style={[styles.badge, tone]}>
-      <AppText style={[styles.badgeText, trail.draft || (trail.visibility && trail.visibility !== 'public') ? styles.badgeTextMuted : styles.badgeTextPublic]}>
-        {label}
-      </AppText>
-    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={trail.title} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <Tile trail={trail} size={64} />
+      <View style={styles.rowBody}>
+        <AppText style={styles.rowTitle}>{trail.title}</AppText>
+        {day ? <AppText style={styles.ink2}>{day}</AppText> : null}
+        {stars !== null ? (
+          <View style={styles.inline} accessibilityLabel={`You rated it ${stars} out of 5`}>
+            <AppText style={styles.small}>You rated </AppText>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Star key={i} size={12} strokeWidth={0} color={colors.ink} fill={i <= stars ? colors.ink : colors.lineStrong} />
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  )
+}
+
+function MadeRow({ trail, onPress }: { trail: MyTrail; onPress: () => void }) {
+  const vis = trail.visibility ? VISIBILITY[trail.visibility] : null
+  const sub = [trail.neighborhood, categoryLabel(trail.category, trail.customCategory)].filter(Boolean).join(' · ')
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${trail.title}${trail.draft ? ', draft' : ''}`} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <Tile trail={trail} size={64} />
+      <View style={styles.rowBody}>
+        {trail.draft ? (
+          <AppText style={styles.draft}>Draft</AppText>
+        ) : vis ? (
+          <View style={styles.inline}>
+            <vis.Icon size={13} strokeWidth={2.2} color={colors.ink2} />
+            <AppText style={styles.visText}> {vis.label}</AppText>
+          </View>
+        ) : null}
+        <AppText style={styles.rowTitle}>{trail.title}</AppText>
+        {sub ? (
+          <AppText style={styles.muted} numberOfLines={1}>
+            {sub}
+          </AppText>
+        ) : null}
+      </View>
+      {trail.draft ? <AppText style={styles.continueText}>Continue</AppText> : <ChevronRight size={18} strokeWidth={2.2} color={colors.lineStrong} />}
+    </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: { paddingHorizontal: 16, paddingBottom: 12, gap: 12, backgroundColor: colors.paper },
-  title: { fontFamily: fonts.extrabold, fontSize: text.xxl, color: colors.ink, letterSpacing: -1 },
+  flex: { flex: 1 },
+  screen: { flex: 1, backgroundColor: colors.white },
+  bar: { backgroundColor: colors.white, zIndex: 2 },
+  titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6 },
+  title: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -1.1, color: colors.ink },
+  smallTitle: { position: 'absolute', left: 0, right: 0, bottom: 13, alignItems: 'center' },
+  smallTitleText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink },
+  headerButton: { marginLeft: 'auto', width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  searchWrap: { paddingHorizontal: 16, paddingBottom: 8 },
   search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    height: 46,
-    paddingLeft: 14,
-    paddingRight: 8,
+    height: 44,
+    backgroundColor: colors.paper,
     borderRadius: 999,
-    backgroundColor: colors.sand,
-    borderWidth: 1.5,
-    borderColor: colors.sand,
+    paddingHorizontal: 16,
+    fontFamily: fonts.regular,
+    fontSize: text.md,
+    color: colors.ink,
   },
-  searchOn: { borderColor: colors.ink },
-  searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: text.md, color: colors.ink },
-  clear: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
-  chipRow: { marginHorizontal: -16 },
-  chips: { gap: 8, paddingHorizontal: 16 },
-  list: { paddingHorizontal: 18, paddingBottom: 40 },
-  resultLabel: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.muted, paddingTop: 14, paddingBottom: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: colors.line },
+  heading: { fontFamily: fonts.bold, fontSize: text.sm, letterSpacing: 0.5, color: colors.muted, marginBottom: 2 },
+  continue: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 18 },
+  continueRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  continueLine: { borderTopWidth: 1, borderTopColor: colors.line },
+  track: { height: 3, borderRadius: 3, backgroundColor: colors.sand, overflow: 'hidden' },
+  fill: { height: 3, borderRadius: 3, backgroundColor: colors.crumb },
+  resume: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
+  play: { marginLeft: 2 },
+  tabs: { flexDirection: 'row', backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
+  tab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
+  tabText: { fontFamily: fonts.bold, fontSize: text.md, color: colors.muted },
+  tabTextOn: { color: colors.ink },
+  tabCount: { fontFamily: fonts.semibold, fontSize: text.md, color: colors.muted, opacity: 0.55 },
+  underline: { position: 'absolute', left: 0, bottom: -1, width: UNDERLINE, height: 3, borderRadius: 3, backgroundColor: colors.ink },
+  pagerContent: { alignItems: 'flex-start' },
+  page: { paddingHorizontal: 16, paddingBottom: 140 },
+  pageTop: { paddingTop: 4 },
+  savedHeading: { paddingTop: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.line },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
   pressed: { opacity: 0.7 },
-  photo: { width: 72, height: 72, borderRadius: radius.small },
-  newTile: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.small,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.lineStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  newHint: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.ink2 },
-  rowBody: { flex: 1, gap: 6 },
-  meta: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted },
-  metaStrong: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.muted },
-  rowTitle: { fontFamily: fonts.bold, fontSize: text.md, color: colors.ink, letterSpacing: -0.2, lineHeight: 21 },
-  facts: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.ink },
-  stopLine: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.ink2 },
-  mark: { backgroundColor: colors.crumbTint, color: colors.ink },
-  ring: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  ringText: { fontFamily: fonts.bold, fontSize: text.xxs, color: colors.green },
-  save: { width: 36, height: 36, marginRight: -6, alignItems: 'center', justifyContent: 'center' },
-  done: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
-  badge: { height: 24, paddingHorizontal: 9, borderRadius: 999, borderWidth: 1, justifyContent: 'center' },
-  badgePublic: { backgroundColor: colors.crumbTint, borderColor: colors.crumbTint },
-  badgePrivate: { backgroundColor: colors.sand, borderColor: colors.sand },
-  badgeDraft: { backgroundColor: colors.white, borderColor: colors.lineStrong, borderStyle: 'dashed' },
-  badgeText: { fontFamily: fonts.semibold, fontSize: text.xs },
-  badgeTextPublic: { color: colors.crumbDeep },
-  badgeTextMuted: { color: colors.ink2 },
-  loading: { paddingTop: 40 },
+  rowBody: { flex: 1, minWidth: 0, gap: 4 },
+  rowTitle: { fontFamily: fonts.bold, fontSize: text.md, letterSpacing: -0.2, color: colors.ink },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  ratingText: { marginLeft: 2, fontFamily: fonts.bold, fontSize: text.sm, color: colors.ink },
+  muted: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
+  ink2: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.ink2 },
+  small: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted, marginRight: 4 },
+  bookmark: { width: 40, height: 40, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
+  draft: { fontFamily: fonts.bold, fontSize: text.xs, color: colors.crumbStrong },
+  visText: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.ink2 },
+  continueText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   empty: { paddingVertical: 60, paddingHorizontal: 20, alignItems: 'center', gap: 8 },
   emptyTitle: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, textAlign: 'center' },
   emptyBody: { fontFamily: fonts.regular, fontSize: 14, color: colors.ink2, textAlign: 'center', lineHeight: 21, maxWidth: 260 },

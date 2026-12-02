@@ -269,3 +269,11 @@ Status: owner request (implement the prototypes page's "Make" board; boards win,
 - **Where places come from:** Apple MapKit on the phone (search, and a new points-of-interest request in modules/apple-directions). Only the map's centre or the typed text goes to Apple, never the user's location. Nothing new is stored: a stop's kind ("Café") is used for guesses on the phone and not saved.
 - **Guesses, not rules:** the name, category and time are suggested from the stops and real walking routes and can be changed. The time is the walking plus about 25 minutes a stop when Apple has routed every leg as a walk, else the existing per-stop estimate.
 - **Not adopted:** the board's "Only you" visibility (the database has public, friends and close friends; a draft already is only yours) and place photos (Apple's search returns none). Adding either needs a product decision.
+
+## 2026-12-02 — A welcome quiz before the account
+
+Status: owner request (implement the prototypes page's "Onboarding" board; parity first, iterate after).
+
+- **What:** a phone that isn't signed in sees a welcome and a four-question quiz, then real trails picked for it, before being asked to make an account. "Not now" keeps the app usable without one.
+- **Privacy:** quiz answers stay on the phone (AsyncStorage) and only rank the first picks; nothing new is sent or stored on the server. "Use my location" reads the position once on the phone and matches it to the nearest trail's neighborhood; it is never stored or sent.
+- **Not adopted yet:** Sign in with Apple / Google (needs provider and native setup by a human), a profile photo, and the birthday field (collecting age is a product and privacy decision). Cities other than Boston are left out.

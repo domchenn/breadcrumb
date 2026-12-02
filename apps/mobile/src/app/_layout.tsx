@@ -1,10 +1,11 @@
 /**
  * Root layout: loads Inter (the splash screen stays up until it's ready), provides the
  * signed-in session to every screen, and stacks the tabs with the screens that open
- * over them: a trail's page (which also runs a started trail), Log in, Choose a username (onboarding) and Make a trail. New accounts
- * without a username are sent to onboarding, as on the website.
+ * over them: a trail's page (which also runs a started trail), Log in, the welcome, Set up
+ * your profile (onboarding), Find your friends and Make a trail. A phone that isn't signed
+ * in sees the welcome once; new accounts without a username are sent to onboarding.
  */
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Stack, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -17,6 +18,7 @@ import {
   Inter_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/inter'
+import { welcomeSeen } from '@/features/welcome/taste'
 import { SessionProvider, useSession } from '@/lib/session'
 import { stackScreenOptions } from '@/theme/navigation'
 
@@ -28,10 +30,28 @@ function OnboardingGate() {
   const segments = useSegments()
   const router = useRouter()
   const needsUsername = Boolean(session && profile && !profile.username)
-  const onOnboarding = segments[0] === 'onboarding'
+  // The welcome sends its own new accounts on (after saving their picks), and Log in
+  // closes first, so neither is interrupted.
+  const skip = segments[0] === 'onboarding' || segments[0] === 'welcome' || segments[0] === 'sign-in' || segments[0] === 'find-friends'
   useEffect(() => {
-    if (needsUsername && !onOnboarding) router.push('/onboarding')
-  }, [needsUsername, onOnboarding, router])
+    if (needsUsername && !skip) router.push('/onboarding')
+  }, [needsUsername, skip, router])
+  return null
+}
+
+/** Opens the welcome once on a phone that isn't signed in (checked once per launch). */
+function WelcomeGate() {
+  const { session, loading } = useSession()
+  const router = useRouter()
+  const checked = useRef(false)
+  useEffect(() => {
+    if (loading || checked.current) return
+    checked.current = true
+    if (session) return
+    void welcomeSeen().then((seen) => {
+      if (!seen) router.push('/welcome')
+    })
+  }, [loading, session, router])
   return null
 }
 
@@ -49,12 +69,15 @@ export default function RootLayout() {
       <SessionProvider>
         <StatusBar style="dark" />
         <OnboardingGate />
+        <WelcomeGate />
         <Stack screenOptions={stackScreenOptions}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="trail/[id]/index" options={{ headerShown: false }} />
           <Stack.Screen name="trail/[id]/rate" options={{ presentation: 'modal', title: 'Rate trail' }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Log in' }} />
+          <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="onboarding" options={{ presentation: 'modal', title: 'Your profile', gestureEnabled: false }} />
+          <Stack.Screen name="find-friends" options={{ presentation: 'modal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="make" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         </Stack>
       </SessionProvider>

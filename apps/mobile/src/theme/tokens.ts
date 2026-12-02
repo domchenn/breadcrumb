@@ -62,3 +62,27 @@ export const fonts = {
   bold: 'Inter_700Bold',
   extrabold: 'Inter_800ExtraBold',
 } as const
+
+/** Spacing steps (4-point grid). Screens use these instead of one-off numbers. */
+export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32 } as const
+
+/** A card resting on the paper background: a soft, wide shadow instead of a border. */
+export const cardShadow = {
+  shadowColor: colors.ink,
+  shadowOpacity: 0.07,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 2,
+} as const
+
+/**
+ * Motion: one press scale and one spring for everything tappable, so the app moves the
+ * same way everywhere. Durations are in milliseconds and kept short. Reduce Motion is
+ * respected by the components that use these (see components/PressableScale).
+ */
+export const motion = {
+  pressScale: 0.97,
+  spring: { damping: 20, stiffness: 300, mass: 0.6 },
+  fast: 160,
+  base: 240,
+} as const

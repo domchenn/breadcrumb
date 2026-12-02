@@ -223,3 +223,23 @@ Status: owner request (like Oura's separate + button).
 - **What:** the + (Make a trail) moves to the end of Apple's tab bar and gets its own round surface. It uses `role="search"` (the system's separate placement on iOS 26.1+) and `prominent` (Apple's prominent tab on iOS 27+, which also stays visible when the bar shrinks on scroll). On older iOS it's simply the last tab.
 - **Still the same:** it never opens as a tab (disabled), pressing it opens Make a trail, and VoiceOver reads "Make a trail". There's no search behind it.
 - **Why not a custom floating button:** Apple's bar already offers this placement, so it keeps the Liquid Glass look, the minimize behaviour and accessibility for free.
+
+## 2026-12-01 — Fun, intuitive, low-friction
+
+Status: owner decisions. The owner said the app "isn't making me yearn to use it": making a trail and following one take too many taps, and the UI "looks vibecoded". The app "should be fun and intuitive to use".
+
+- **Tabs:** Explore · My Trails · You, plus the round +. The map becomes a List / Map switch inside Explore, because finding things to do is the main job.
+- **Make a trail:** places first. You pick places on a map; the app suggests the name, category and travel mode (from Apple's real travel times); one sheet confirms the name and who can see it. The + stays because this makes creating quick.
+- **Active trail:** stops are a swipeable deck, and crumbs are optional ideas that never block moving on.
+  - It moves to the next stop when you arrive, using foreground-only location while the trail is open.
+  - Positions stay on the phone, in memory only. They're never stored or sent, the same rule as the map's blue dot. This is the owner's explicit privacy decision.
+  - Saying no to location still works: you swipe instead.
+- **Look and feel:**
+  - One primary action per screen.
+  - Soft fills instead of outlined pills; cards with shadows instead of borders.
+  - A spring press on everything tappable; short animations (160–240 ms) that respect Reduce Motion; haptics on toggles.
+  - The app never points out missing content ("No photos yet").
+- **Libraries:** `react-native-reanimated`, `react-native-worklets` and `react-native-gesture-handler` at the versions Expo SDK 58 expects.
+  - expo-router lists them as optional `*` peers, so npm had installed newer copies next to ours.
+  - Root `package.json` `overrides` pin one copy of each. A native module must exist exactly once (expo-doctor checks this).
+  - Remove the overrides once expo-router's peer ranges match the SDK.

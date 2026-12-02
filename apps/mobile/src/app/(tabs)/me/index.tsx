@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Award, Camera, Footprints, Settings, Share as ShareIcon, type LucideIcon } from 'lucide-react-native'
 import type { FollowCounts, ProfileTrail, PublicProfile } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
+import { IconButton } from '@/components/IconButton'
+import { PressableScale } from '@/components/PressableScale'
 import { Avatar } from '@/components/PersonRow'
 import { StateView } from '@/components/StateView'
 import { TrailThumb } from '@/components/TrailThumb'
@@ -113,13 +115,9 @@ function YouView({ userId }: { userId: string }) {
         </AppText>
         <View style={styles.topButtons}>
           {username ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Share profile" onPress={share} style={styles.round}>
-              <ShareIcon size={18} strokeWidth={2} color={colors.ink} />
-            </Pressable>
+            <IconButton tone="soft" icon={ShareIcon} label="Share profile" onPress={share} />
           ) : null}
-          <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/me/settings')} style={styles.round}>
-            <Settings size={19} strokeWidth={2} color={colors.ink} />
-          </Pressable>
+          <IconButton tone="soft" icon={Settings} label="Settings" onPress={() => router.push('/me/settings')} />
         </View>
       </View>
 
@@ -148,17 +146,12 @@ function YouView({ userId }: { userId: string }) {
           <Count value={data?.follows.following ?? null} label="following" onPress={() => router.push(`/person/${userId}/following`)} />
         </View>
         <View style={styles.buttons}>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding')} style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+          <PressableScale accessibilityRole="button" onPress={() => router.push('/onboarding')} style={styles.button}>
             <AppText style={styles.buttonText}>Edit profile</AppText>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={!username}
-            onPress={share}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed, !username && styles.disabled]}
-          >
+          </PressableScale>
+          <PressableScale accessibilityRole="button" disabled={!username} onPress={share} style={[styles.button, !username && styles.disabled]}>
             <AppText style={styles.buttonText}>Share profile</AppText>
-          </Pressable>
+          </PressableScale>
         </View>
       </View>
 
@@ -256,16 +249,6 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 10 },
   title: { fontFamily: fonts.extrabold, fontSize: text.xxl, color: colors.ink, letterSpacing: -1 },
   topButtons: { flexDirection: 'row', gap: 8 },
-  round: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   profile: { paddingHorizontal: 16, paddingTop: 10, gap: 16 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   avatarRing: { padding: 3, borderRadius: 999, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
@@ -281,11 +264,9 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', gap: 10 },
   button: {
     flex: 1,
-    height: 40,
+    height: 42,
     borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.lineStrong,
-    backgroundColor: colors.white,
+    backgroundColor: colors.sand,
     alignItems: 'center',
     justifyContent: 'center',
   },

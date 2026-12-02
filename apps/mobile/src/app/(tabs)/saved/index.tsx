@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle } from 'react-native-svg'
 import { Bookmark, Check, Play, Plus, Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
+import { Chip } from '@/components/Chip'
 import { StateView } from '@/components/StateView'
 import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
@@ -141,21 +142,18 @@ export default function MyTrailsScreen() {
           const on = k.value === kind && !q
           const count = all.filter((t) => t.kind === k.value).length
           return (
-            <Pressable
+            <Chip
               key={k.value}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={`${k.label}, ${count}`}
+              label={k.label}
+              on={on}
+              role="radio"
+              count={current.status === 'ready' ? count : undefined}
               onPress={() => {
                 tapLight()
                 setKind(k.value)
                 setQuery('')
               }}
-              style={[styles.chip, on && styles.chipOn]}
-            >
-              <AppText style={[styles.chipText, on && styles.chipTextOn]}>{k.label}</AppText>
-              {current.status === 'ready' ? <AppText style={[styles.chipCount, on && styles.chipTextOn]}>{count}</AppText> : null}
-            </Pressable>
+            />
           )
         })}
       </ScrollView>
@@ -370,30 +368,15 @@ const styles = StyleSheet.create({
     paddingLeft: 14,
     paddingRight: 8,
     borderRadius: 999,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.lineStrong,
+    backgroundColor: colors.sand,
+    borderWidth: 1.5,
+    borderColor: colors.sand,
   },
-  searchOn: { borderWidth: 1.5, borderColor: colors.ink },
+  searchOn: { borderColor: colors.ink },
   searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: text.md, color: colors.ink },
-  clear: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  clear: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
   chipRow: { marginHorizontal: -16 },
   chips: { gap: 8, paddingHorizontal: 16 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.lineStrong,
-    backgroundColor: colors.white,
-  },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  chipCount: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink2 },
-  chipTextOn: { color: colors.white },
   list: { paddingHorizontal: 18, paddingBottom: 40 },
   resultLabel: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.muted, paddingTop: 14, paddingBottom: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: colors.line },

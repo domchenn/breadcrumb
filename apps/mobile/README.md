@@ -50,7 +50,7 @@ From the repo root, the usual commands include the app:
   - Search (the magnifier) and a Filters sheet: sort by Newest or Trending; category, neighborhood, cost, length and Late night.
   - **Friends:** Find friends, Active friends and Recent from friends.
 - **Trail page:** stops on an Apple map with real walking routes, Save, Start, reviews and photos. The active trail has crumbs, photos and Directions; after it, Rate.
-- **Map tab:** price pins, swipeable trail cards and a pull-up list.
+- **Map tab** (the redesign): photo pins and a floating search bar with Filters. A sheet has three positions: "N trails in view" with quick filters; swipeable cards that move the map; and the full list. The selected trail shows its real route. Center on me.
 - **Make a trail:** stops come from Apple's place search. Save draft, Publish, Edit, Unpublish and Delete.
 - **People:**
   - profiles, follow and unfollow, follower and following lists, Find people;

@@ -7,12 +7,15 @@
  * tapping a pin scrolls to its card; tapping a card opens the trail. When trails are off
  * screen, a bubble at the map's edge ("Allston · 1") points the way; tapping it picks the
  * nearest one and brings it into view. Drag the handle (or the search row) down, or tap
- * the dimmed strip above, to go back to the feed. The map loads the first time it opens.
+ * the dimmed strip above, to go back to the feed (the board's 450 ms slide both ways, on
+ * the UI thread). The map mounts once Explore has settled, so the first slide is smooth.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Animated, FlatList, PanResponder, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
+import { FlatList, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import Reanimated, { Easing, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import MapView, { type Region } from 'react-native-maps'
 import { ListFilter, MapPin, Search } from 'lucide-react-native'
 import type { FeedTrail } from '@breadcrumb/contracts'
@@ -30,8 +33,12 @@ const BOSTON: Region = { latitude: 42.355, longitude: -71.075, latitudeDelta: 0.
 const CARD_GAP = 10
 /** How far down the handle must be dragged to close (the board's 110 px). */
 const CLOSE_DRAG = 110
+/** The board's slide: 450 ms, cubic-bezier(0.2, 0.8, 0.2, 1). */
+const SLIDE = { duration: 450, easing: Easing.bezier(0.2, 0.8, 0.2, 1) }
 /** Room the off-screen bubble keeps from the map's edges. */
 const EDGE = 10
+
+type SheetDrag = ReturnType<typeof Gesture.Pan>
 
 type Pin = { trail: FeedTrail; latitude: number; longitude: number }
 
@@ -60,60 +67,72 @@ export function ExploreMap({
   const { height } = useWindowDimensions()
   const top = insets.top + 4
   const sheetHeight = height - top
-  const [slide] = useState(() => new Animated.Value(height))
-  // Mounted the first time it opens, then kept so reopening is instant.
+  /** Where the sheet rests when closed: just below the screen (the board's 104%). */
+  const closed = sheetHeight * 1.04
+  const y = useSharedValue(closed)
+  // Mounted once Explore has settled (or when first opened), so the first slide up is smooth.
   const [mounted, setMounted] = useState(open)
   if (open && !mounted) setMounted(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted(true), 800)
+    return () => clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
-    Animated.spring(slide, { toValue: open ? 0 : sheetHeight + 20, useNativeDriver: true, bounciness: 0, speed: 16 }).start()
-  }, [open, slide, sheetHeight])
+    y.set(withTiming(open ? 0 : closed, SLIDE))
+  }, [open, y, closed])
 
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
-        onPanResponderMove: (_, g) => slide.setValue(Math.max(0, g.dy)),
-        onPanResponderRelease: (_, g) => {
-          if (g.dy > CLOSE_DRAG || g.vy > 0.8) {
-            tapLight()
-            onClose()
-          } else {
-            Animated.spring(slide, { toValue: 0, useNativeDriver: true, bounciness: 0, speed: 16 }).start()
-          }
-        },
-      }),
-    [slide, onClose],
-  )
+  // Drag the handle (or the search row) down; past 110 pt, or flicked, it closes.
+  const drag = () =>
+    Gesture.Pan()
+      .activeOffsetY(8)
+      .failOffsetX([-20, 20])
+      .onUpdate((e) => {
+        y.set(Math.max(0, e.translationY))
+      })
+      .onEnd((e) => {
+        if (e.translationY > CLOSE_DRAG || e.velocityY > 800) {
+          y.set(withTiming(closed, SLIDE))
+          runOnJS(tapLight)()
+          runOnJS(onClose)()
+        } else {
+          y.set(withTiming(0, SLIDE))
+        }
+      })
+  const handleDrag = drag()
+  const rowDrag = drag()
 
-  const scrim = slide.interpolate({ inputRange: [0, sheetHeight], outputRange: [1, 0], extrapolate: 'clamp' })
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }))
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [0, 500], [1, 0], Extrapolation.CLAMP) }))
 
   if (!mounted) return null
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'box-none' : 'none'}>
-      <Animated.View style={[styles.scrim, { opacity: scrim }]}>
+      <Reanimated.View style={[styles.scrim, scrimStyle]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close map" style={StyleSheet.absoluteFill} onPress={onClose} />
-      </Animated.View>
-      <Animated.View
-        style={[styles.sheet, { top, transform: [{ translateY: slide }] }]}
+      </Reanimated.View>
+      <Reanimated.View
+        style={[styles.sheet, { top }, sheetStyle]}
         accessibilityViewIsModal={open}
         importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
       >
-        <MapContent pan={pan.panHandlers} filters={filters} query={query} onQuery={onQuery} onOpenFilters={onOpenFilters} bottomInset={bottomInset} />
-      </Animated.View>
+        <MapContent handleDrag={handleDrag} rowDrag={rowDrag} filters={filters} query={query} onQuery={onQuery} onOpenFilters={onOpenFilters} bottomInset={bottomInset} />
+      </Reanimated.View>
     </View>
   )
 }
 
 function MapContent({
-  pan,
+  handleDrag,
+  rowDrag,
   filters,
   query,
   onQuery,
   onOpenFilters,
   bottomInset,
 }: {
-  pan: ReturnType<typeof PanResponder.create>['panHandlers']
+  handleDrag: SheetDrag
+  rowDrag: SheetDrag
   filters: Filters
   query: string
   onQuery: (query: string) => void
@@ -249,37 +268,42 @@ function MapContent({
         </Pressable>
       ) : null}
 
-      <View {...pan} style={styles.handleArea} accessibilityLabel="Drag down to close the map">
-        <View style={styles.handle} />
-      </View>
-
-      <View {...pan} style={styles.top}>
-        <View style={[styles.glass, styles.searchBar]}>
-          <Search size={18} strokeWidth={2} color={colors.ink2} />
-          <TextInput
-            value={query}
-            onChangeText={onQuery}
-            placeholder="Search this area"
-            placeholderTextColor={colors.ink2}
-            accessibilityLabel="Search trails"
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-            autoCorrect={false}
-            style={styles.searchInput}
-          />
+      <GestureDetector gesture={handleDrag}>
+        <View style={styles.handleArea} accessibilityLabel="Drag down to close the map">
+          <View style={styles.handle} />
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={filtersOn ? 'Filters, some on' : 'Filters'}
-          onPress={onOpenFilters}
-          style={[styles.glass, styles.round]}
-        >
-          <View>
-            <ListFilter size={20} strokeWidth={2.1} color={colors.ink} />
-            {filtersOn ? <View style={styles.dot} /> : null}
+      </GestureDetector>
+
+      <GestureDetector gesture={rowDrag}>
+        <View style={styles.top}>
+          <View style={[styles.glass, styles.searchBar]}>
+            <Search size={18} strokeWidth={2} color={colors.ink2} />
+            <TextInput
+              value={query}
+              onChangeText={onQuery}
+              placeholder="Search this area"
+              placeholderTextColor={colors.ink2}
+              accessibilityLabel="Search trails"
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+              autoCorrect={false}
+              style={styles.searchInput}
+            />
           </View>
-        </Pressable>
-      </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={filtersOn ? 'Filters, some on' : 'Filters'}
+            onPress={onOpenFilters}
+            style={[styles.glass, styles.round]}
+          >
+            <View>
+              <ListFilter size={20} strokeWidth={2.1} color={colors.ink} />
+              {filtersOn ? <View style={styles.dot} /> : null}
+            </View>
+          </Pressable>
+        </View>
+
+      </GestureDetector>
 
       {message ? (
         <View style={[styles.glass, styles.message, { bottom: cardsBottom }]}>

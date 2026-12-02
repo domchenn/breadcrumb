@@ -14,6 +14,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Bookmark, ChevronRight, Globe, Play, Search, Star, UserCheck, Users, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
+import { HeaderSwap } from '@/components/HeaderSwap'
 import { StateView } from '@/components/StateView'
 import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
@@ -202,15 +203,18 @@ export default function MyTrailsScreen() {
           ) : null}
         </View>
 
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {TABS.map((tab, i) => (
-            <Pressable key={tab.value} accessibilityRole="tab" accessibilityState={{ selected: page === i }} onPress={() => goTo(i)} style={styles.tab}>
-              <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>
-                {tab.label} <AppText style={[styles.tabCount, page === i && styles.tabTextOn]}>{lists[tab.value].length}</AppText>
-              </AppText>
-            </Pressable>
-          ))}
-          <RNAnimated.View style={[styles.underline, { transform: [{ translateX: underlineX }] }]} />
+        {/* React Native replaces a sticky header's own style, so the row sits inside a plain wrapper. */}
+        <View>
+          <View style={styles.tabs} accessibilityRole="tablist">
+            {TABS.map((tab, i) => (
+              <Pressable key={tab.value} accessibilityRole="tab" accessibilityState={{ selected: page === i }} onPress={() => goTo(i)} style={styles.tab}>
+                <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>
+                  {tab.label} <AppText style={[styles.tabCount, page === i && styles.tabTextOn]}>{lists[tab.value].length}</AppText>
+                </AppText>
+              </Pressable>
+            ))}
+            <RNAnimated.View style={[styles.underline, { transform: [{ translateX: underlineX }] }]} />
+          </View>
         </View>
 
         <RNAnimated.ScrollView
@@ -247,17 +251,16 @@ export default function MyTrailsScreen() {
     <View style={styles.screen}>
       <View style={[styles.bar, { paddingTop: insets.top }]}>
         <View style={styles.titleRow}>
-          {collapsed && !searchOpen ? (
-            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.smallTitle} pointerEvents="none">
-              <AppText style={styles.smallTitleText}>My Trails</AppText>
-            </Animated.View>
-          ) : (
-            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.flex}>
+          <HeaderSwap
+            collapsed={collapsed && !searchOpen}
+            balance={44 + 6 - 16}
+            big={
               <AppText style={styles.title} accessibilityRole="header">
                 My Trails
               </AppText>
-            </Animated.View>
-          )}
+            }
+            small={<AppText style={styles.smallTitleText}>My Trails</AppText>}
+          />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={searchOpen ? 'Close search' : 'Search your trails'}
@@ -428,14 +431,12 @@ function MadeRow({ trail, onPress }: { trail: MyTrail; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.white },
   bar: { backgroundColor: colors.white, zIndex: 2 },
   titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6 },
   title: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -1.1, color: colors.ink },
-  smallTitle: { position: 'absolute', left: 0, right: 0, bottom: 13, alignItems: 'center' },
   smallTitleText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink },
-  headerButton: { marginLeft: 'auto', width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   searchWrap: { paddingHorizontal: 16, paddingBottom: 8 },
   search: {
     height: 44,

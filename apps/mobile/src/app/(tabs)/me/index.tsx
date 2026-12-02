@@ -9,12 +9,12 @@
  */
 import { useCallback, useRef, useState, type ComponentRef } from 'react'
 import { Animated as RNAnimated, Image, Pressable, RefreshControl, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native'
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronRight, Lock, Settings, Share as ShareIcon } from 'lucide-react-native'
 import type { FinishedTrail, FollowCounts, ProfileTrail, PublicProfile, TrailCreator } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
+import { HeaderSwap } from '@/components/HeaderSwap'
 import { PressableScale } from '@/components/PressableScale'
 import { Avatar } from '@/components/PersonRow'
 import { StateView } from '@/components/StateView'
@@ -28,7 +28,7 @@ import { config } from '@/lib/config'
 import { tapLight } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { categoryLabel } from '@/lib/trailFormat'
-import { colors, fonts, motion, text } from '@/theme/tokens'
+import { colors, fonts, text } from '@/theme/tokens'
 
 type Data = {
   profile: PublicProfile | null
@@ -144,13 +144,16 @@ function YouView({ userId }: { userId: string }) {
     <View style={styles.screen}>
       <View style={[styles.bar, collapsed && styles.barLine, { paddingTop: insets.top }]}>
         <View style={styles.barRow}>
-          {collapsed ? (
-            <Animated.View entering={FadeIn.duration(motion.fast)} exiting={FadeOut.duration(motion.fast)} style={styles.barTitle} pointerEvents="none">
+          <HeaderSwap
+            collapsed={collapsed}
+            // Two 44 pt buttons and 6 pt on the right; nothing on the left.
+            balance={94}
+            small={
               <AppText style={styles.barTitleText} numberOfLines={1}>
                 {name}
               </AppText>
-            </Animated.View>
-          ) : null}
+            }
+          />
           <View style={styles.barButtons}>
             {username ? (
               <Pressable accessibilityRole="button" accessibilityLabel="Share profile" onPress={share} hitSlop={4} style={styles.barButton}>
@@ -241,13 +244,16 @@ function YouView({ userId }: { userId: string }) {
           </View>
         </View>
 
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {TABS.map((label, i) => (
-            <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected: page === i }} onPress={() => goTo(i)} style={styles.tab}>
-              <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>{label}</AppText>
-            </Pressable>
-          ))}
-          <RNAnimated.View style={[styles.underline, { transform: [{ translateX: underlineX }] }]} />
+        {/* React Native replaces a sticky header's own style, so the row sits inside a plain wrapper. */}
+        <View>
+          <View style={styles.tabs} accessibilityRole="tablist">
+            {TABS.map((label, i) => (
+              <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected: page === i }} onPress={() => goTo(i)} style={styles.tab}>
+                <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>{label}</AppText>
+              </Pressable>
+            ))}
+            <RNAnimated.View style={[styles.underline, { transform: [{ translateX: underlineX }] }]} />
+          </View>
         </View>
 
         <RNAnimated.ScrollView
@@ -331,9 +337,8 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: colors.white, zIndex: 2, borderBottomWidth: 1, borderBottomColor: 'transparent' },
   barLine: { borderBottomColor: colors.line },
   barRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingRight: 6 },
-  barTitle: { position: 'absolute', left: 100, right: 100, alignItems: 'center' },
-  barTitleText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink },
-  barButtons: { marginLeft: 'auto', flexDirection: 'row' },
+  barTitleText: { maxWidth: 200, fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink },
+  barButtons: { flexDirection: 'row' },
   barButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   profile: { paddingHorizontal: 20, gap: 14 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 16 },

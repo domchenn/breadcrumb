@@ -286,3 +286,9 @@ Status: owner decision after trying the app in the simulator.
 - **Sign-in methods:** email and password, and Google (Supabase's Google provider in a secure in-app browser; tokens return to `breadcrumb://auth-callback`). No phone-number sign-in. Sign in with Apple waits for the Apple Developer account. App Store review requires it once Google is offered, so it must be added before submission (M27).
 - **Setup:** staging and production already have Supabase's Google provider on (each with its own Google client, set up for the website), so the app reuses them. The only addition is `breadcrumb://auth-callback` under Authentication → URL Configuration → Redirect URLs in each project (owner adding it, 2026-12-02).
 - **White pages:** screen and header backgrounds are white, like the boards. Paper and sand stay for pills, chips and quiet fills.
+
+## 2026-12-02 — Make: search only, no + pins on the map
+
+Status: owner decision after trying it ("an excessive amount of plus").
+
+- Make's map shows only the stops you've added (numbered). Places are added by searching; before you type, the search list suggests Apple's places near the middle of the map. This replaces the board's + pins (see "Make a trail starts from the map").

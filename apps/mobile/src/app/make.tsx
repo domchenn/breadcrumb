@@ -1,12 +1,12 @@
 /**
  * Make a trail (the + in the tab bar), or edit one of yours (/make?id=…), as on the
- * prototype Make board. Full-screen Apple map: tap a + place (Apple's cafés, parks,
- * museums… around the middle of the map) or search above to add it; tap a numbered stop
- * to take it off. The "New trail" sheet lists the stops in order with Apple's real
+ * prototype Make board. Full-screen Apple map: search above to add a place (before you
+ * type, the list suggests Apple's cafés, parks, museums… near the middle of the map); the
+ * map shows only your stops, numbered (owner, 2026-12-02: no + pins). Tap one to take it off. The "New trail" sheet lists the stops in order with Apple's real
  * walking time between them (never straight lines), move up and remove. Next opens the
  * finish sheet (name and category guessed from the stops, who can see it, details,
  * Save draft / Publish), then a "Your trail is live" screen. Same data and rules as
- * before (features/make/draft.ts, POST / PUT /v1/trails). Signed out, it asks you to log in.
+ * before (features/make/draft.ts, POST / PUT /v1/trails).
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ActivityIndicator, Alert, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
@@ -181,17 +181,6 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     return i === undefined ? null : i + 1
   }
 
-  // + places on the map: what's around, plus what you searched for, once each.
-  const candidates = useMemo(() => {
-    const seen = new Set<string>()
-    return [...nearby, ...(search.places ?? [])].filter((p) => {
-      const id = placeId(p)!
-      if (seen.has(id) || added.has(id)) return false
-      seen.add(id)
-      return true
-    })
-  }, [nearby, search.places, added])
-
   const update = (patch: Partial<TrailDraft>) => setDraft((d) => ({ ...d, ...patch }))
   const updateStop = (index: number, patch: Partial<StopDraft>) =>
     setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? { ...s, ...patch } : s)) }))
@@ -356,9 +345,6 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
             </Fragment>
           ) : null
         })}
-        {candidates.map((p) => (
-          <PlaceMarker key={`${placeId(p)}-add`} name={p.name} latitude={p.latitude} longitude={p.longitude} number={null} onPress={() => toggle(p)} />
-        ))}
         {draft.stops.map((s, i) =>
           s.latitude !== null && s.longitude !== null ? (
             <PlaceMarker key={`${placeId(s)}-${i + 1}`} name={s.placeName} latitude={s.latitude} longitude={s.longitude} number={i + 1} onPress={() => removeAt(i)} />
@@ -460,13 +446,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           </AppText>
         </View>
         {count === 0 ? (
-          <AppText style={styles.empty}>
-            Tap the{' '}
-            <View style={styles.inlinePlus}>
-              <Plus size={12} strokeWidth={3} color={colors.ink} />
-            </View>{' '}
-            places on the map or search above. Add them in the order you’d walk.
-          </AppText>
+          <AppText style={styles.empty}>Search above for a place to add. Add them in the order you’d walk.</AppText>
         ) : null}
         <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
           {draft.stops.map((s, i) => {
@@ -638,7 +618,6 @@ const styles = StyleSheet.create({
   sheetTitle: { fontFamily: fonts.extrabold, fontSize: 20, letterSpacing: -0.4, color: colors.ink },
   sheetSummary: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: text.sm, color: colors.muted },
   empty: { paddingTop: 6, paddingBottom: 4, fontFamily: fonts.regular, fontSize: text.base, lineHeight: 22, color: colors.ink2 },
-  inlinePlus: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: 4 }] },
   list: { maxHeight: 236, flexGrow: 0 },
   stop: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   stopNumber: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: colors.crumb, alignItems: 'center', justifyContent: 'center' },

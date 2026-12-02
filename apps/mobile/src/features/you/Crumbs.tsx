@@ -1,6 +1,6 @@
 /**
- * You → Crumbs (redesign): every photo you've added on a trail (GET /v1/me/photos), newest
- * first, in a three-column grid that keeps each photo's shape. Tapping one opens a sheet:
+ * You → Crumbs (prototype You board): every photo you've added on a trail (GET
+ * /v1/me/photos), newest first, in a three-column grid edge to edge that keeps each photo's shape. Tapping one opens a sheet:
  * "Crumb 3 of 9", the photo, its caption, the stop · date, "From the trail" (opens the
  * trail) and Newer / Older. The design's typed tips aren't a thing the app records, so
  * only photos show. `count` reports how many there are, for the You header.
@@ -17,6 +17,8 @@ import { colors, fonts, radius, text } from '@/theme/tokens'
 
 const COLUMNS = 3
 const GAP = 4
+/** The grid runs nearly edge to edge (the board's 4 pt). */
+const OUTER = 4
 const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
 /** Your photos, reloaded when You regains focus; null while loading. */
@@ -42,7 +44,7 @@ export function Crumbs({ photos }: { photos: MyPhoto[] }) {
   const { width } = useWindowDimensions()
   const [ratios, setRatios] = useState<Record<string, number>>({})
   const [open, setOpen] = useState<number | null>(null)
-  const columnWidth = (width - 32 - GAP * (COLUMNS - 1)) / COLUMNS
+  const columnWidth = (width - OUTER * 2 - GAP * (COLUMNS - 1)) / COLUMNS
 
   if (photos.length === 0) {
     return (
@@ -171,7 +173,7 @@ function CrumbSheet({ photos, index, onIndex }: { photos: MyPhoto[]; index: numb
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', gap: GAP, alignItems: 'flex-start' },
+  grid: { flexDirection: 'row', gap: GAP, alignItems: 'flex-start', paddingHorizontal: OUTER, paddingTop: 3 },
   column: { flex: 1, gap: GAP },
   cell: { borderRadius: 8, overflow: 'hidden', backgroundColor: colors.sand },
   pressed: { opacity: 0.75 },

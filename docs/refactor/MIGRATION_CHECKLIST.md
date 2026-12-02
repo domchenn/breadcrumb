@@ -102,7 +102,7 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
        - Still missing because the API has no data: "Dom, Maya and 14 others did this" / "Ade and Priya saved this" on cards, and the Following feed's saved / rated / added photos / started / remixed / followed-you rows (only made and finished exist).
        - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. expo-doctor flags expo 58.1.0 → 58.1.1 and expo-router 58.0.33 → 58.0.34, also on develop (not changed here). Not yet tried on a phone or simulator.
     3. Explore rows from real fields (Under $10, Open late, categories, Trending) above the card list; card → trail transition.
-    4. Make, places first: pick places on a map, with name, category and travel mode suggested; one finish sheet. In review (PR from feat/make-board). Follows the prototypes page's Make board.
+    4. Make, places first: pick places on a map, with name, category and travel mode suggested; one finish sheet. Merged ([PR #185](https://github.com/domchenn/breadcrumb/pull/185)). Follows the prototypes page's Make board.
        - Full-screen Apple map, no header: a round close button and a glass "Add a place" search. Tap a + place or a search result to add it; tap its numbered pin (orange ring) to take it off. Focusing the search lists NEARBY places (or RESULTS), each with a + or a check.
        - The + places are Apple's own cafés, parks, museums, shops and sights around the middle of the map (new `nearbyPlaces` in modules/apple-directions, MapKit's points-of-interest request), shown when zoomed in to a few blocks. Only that map point goes to Apple. Search now centres on the map, and both return the kind of place ("Café", "Park").
        - The "New trail" sheet: numbered stops with kind · neighborhood, move up, remove, and Apple's real walking time to the next stop (real route lines on the map, never straight ones). The summary reads "3 stops · 22 min walking · about 2 hr" (walking plus about 25 min a stop, only when every leg is a routed walk; otherwise the old per-stop guess). Next unlocks at 2 stops.
@@ -127,7 +127,7 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     - Left out (no data or decision yet): "Dom, Maya and 14 others did this", the place sheet's "People keep posting" favourites, photos attached to reviews, the custom camera screen (the system camera and library are used), and "counts at 2 stops / saved as partly done" (needs a product and database decision). The design's single "How was it?" star stays the four questions the database needs.
     - Not in the design but kept: I'm here (so a stop can be checked off without a photo), the trail's description, crumbs and On the way, Save, Edit, report and block.
     - Checks: mobile lint (with token drift), typecheck and `expo export` iOS build pass. Not yet tried on a phone or simulator.
-  - Redesign, My Trails (prototypes page board): in review (PR from feat/my-trails-board). On white, like Explore.
+  - Redesign, My Trails (prototypes page board): merged ([PR #186](https://github.com/domchenn/breadcrumb/pull/186)). On white, like Explore.
     - Header: "My Trails" and a Search button (searches all your trails by title, category, neighborhood or first / last stop); it shrinks to a centred title once you scroll.
     - CONTINUE: trails in progress, with "Next: <stop> · stop 2 of 5" (the next stop is this phone's, its name from the trail), a progress bar and Resume.
     - Sticky Saved · Done · Made tabs with counts and a sliding underline; swipe sideways between them.
@@ -135,6 +135,14 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
       - Done: the day you finished and "You rated ★★★★★".
       - Made: Draft (orange; opens the editor, "Continue") or Public / Friends / Close Friends with an icon, then neighborhood · category.
     - Not like the board (no data yet): collections ("Date ideas", "New collection"), creators' display names on saved rows (the list has usernames only), how long a finished trail took, a draft's stop count and "edited 2 days ago", and "23 did this" on made trails.
+    - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. Not yet tried on a phone or simulator.
+  - Redesign, You (prototypes page board): in review (PR from feat/you-board). On white.
+    - A bar with Share and Settings; your name fades into it once you scroll past it.
+    - Photo, name, @username, bio; "N followers  N following  N trails made" (followers / following open their lists; trails made opens the Trails tab); Edit profile and Share profile.
+    - Close Friends row with up to three faces and "Only you can see this list" (opens the list). Stats strip: trails done · neighborhoods · crumbs.
+    - Sticky Crumbs · Trails · Badges tabs with a sliding underline; swipe sideways. Crumbs run nearly edge to edge.
+    - Badges are the board's set, worked out on the phone: First crumb, Trail maker, a neighborhood regular (3 finished trails in one), Night owl (finished after 9pm Boston time), Ten trails. Earned ones are orange; the rest are faded.
+    - Not like the board (no data yet): home neighborhood after the username, "stops visited" (crumbs show there instead), typed tips among the crumbs, a trail's rating, stop count, saves and "did this" on Trails rows, and Café hopper (stop categories aren't stored). The earlier Weekly streak, 5 trails, Lines explored and Neighborhoods badges are replaced by the board's set.
     - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. Not yet tried on a phone or simulator.
   - Then: Nearby (Closest, Near the T), M24 and Sign in with Apple.
 - [ ] M22 — Website becomes the landing page: `/` is the landing page from docs/mockups/breadcrumb-landing with Download on the App Store buttons (no sign-up or log-in). Keep `/privacy`, `/terms`, a support/contact page (App Store Connect needs a support URL), the page that email confirmation and password-reset links open, `/admin/reports` until moderation moves elsewhere, and `/trails/:id` share links as a preview (title, stops, link preview image) with Open in the app / Get Breadcrumb. Depends on the App Store listing URL (M27). Was "Next.js scaffold": dropped, the website no longer needs it.

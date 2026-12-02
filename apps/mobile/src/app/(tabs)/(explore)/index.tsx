@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Animated as RNAnimated, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ListFilter, Map as MapIcon, MapPin, Search, X } from 'lucide-react-native'
+import { ListFilter, Map as MapIcon, Navigation, Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { HeaderSwap } from '@/components/HeaderSwap'
 import { PressableScale } from '@/components/PressableScale'
@@ -100,7 +100,8 @@ export default function ExploreScreen() {
             }
             small={
               <View style={styles.city}>
-                <MapPin size={16} strokeWidth={2.25} color={colors.ink} />
+                {/* A filled location arrow pointing up-left, in the brand orange. */}
+                <Navigation size={15} strokeWidth={2} color={colors.crumb} fill={colors.crumb} style={styles.cityIcon} />
                 <AppText style={styles.cityText}>Boston</AppText>
               </View>
             }
@@ -238,7 +239,8 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: colors.white, zIndex: 2 },
   titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6 },
   wordmark: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -1.1, color: colors.ink },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cityIcon: { transform: [{ rotate: '-90deg' }] },
   cityText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, letterSpacing: -0.2 },
   actions: { flexDirection: 'row' },
   headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

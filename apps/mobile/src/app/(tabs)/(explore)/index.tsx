@@ -1,30 +1,31 @@
 /**
- * Explore: one off-white background from the top (no separate white header bar, per the
- * owner). The logo sits beside soft round Search and Filters buttons (Filters only on
- * Discover, with a dot when any filter or Trending is on; it opens FilterSheet), then a
- * sliding Discover / Friends switch. Search opens a box under the logo that narrows
- * Discover's trails on the phone. Works signed out, like the website.
+ * Explore (prototype Explore board), on white. The header has the "breadcrumb" wordmark
+ * (it swaps to "Boston" once the feed scrolls) with Search and Filters (Discover only,
+ * with a dot when any filter or Trending is on; it opens FilterSheet), then Discover |
+ * Following tabs with a sliding underline; swipe sideways between them. Search opens a
+ * box under the header that narrows Discover on the phone. A dark Map pill floats above
+ * the tab bar and slides up the map (ExploreMap), which shares the search and filters.
+ * Works signed out, like the website.
  */
-import { useEffect, useState } from 'react'
-import { StyleSheet, TextInput, View } from 'react-native'
+import { useEffect, useRef, useState, type ComponentRef } from 'react'
+import { Animated as RNAnimated, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Search, SlidersHorizontal, X } from 'lucide-react-native'
-import { IconButton } from '@/components/IconButton'
-import { Logo } from '@/components/Logo'
-import { Segmented } from '@/components/Segmented'
+import { ListFilter, Map as MapIcon, MapPin, Search, X } from 'lucide-react-native'
+import { AppText } from '@/components/AppText'
+import { PressableScale } from '@/components/PressableScale'
 import { DiscoverFeed } from '@/features/explore/DiscoverFeed'
 import { FilterSheet } from '@/features/explore/FilterSheet'
 import { FriendsFeed } from '@/features/explore/FriendsFeed'
 import { activeFilterCount, NO_FILTERS, type Filters } from '@/features/explore/filters'
+import { ExploreMap } from '@/features/map/ExploreMap'
 import { api } from '@/lib/api'
+import { tapLight } from '@/lib/haptics'
 import { colors, fonts, motion, text } from '@/theme/tokens'
 
-type Tab = 'discover' | 'friends'
-const TABS = [
-  { value: 'discover', label: 'Discover' },
-  { value: 'friends', label: 'Friends' },
-] as const
+/** Apple's tab bar, above the home indicator (the screen runs underneath it). */
+const TAB_BAR = 49
+const UNDERLINE = 44
 
 /** Neighborhoods with a published trail, for the filter sheet (loaded once). */
 function useNeighborhoods(): string[] {
@@ -44,40 +45,87 @@ function useNeighborhoods(): string[] {
 
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets()
-  const [tab, setTab] = useState<Tab>('discover')
+  const { width } = useWindowDimensions()
+  const [page, setPage] = useState(0)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [mapOpen, setMapOpen] = useState(false)
+  const [scrolled, setScrolled] = useState([false, false])
   const neighborhoods = useNeighborhoods()
+  const pager = useRef<ComponentRef<typeof ScrollView>>(null)
+  const [pagerX] = useState(() => new RNAnimated.Value(0))
+  const tabBar = TAB_BAR + insets.bottom
+  const onDiscover = page === 0
+  const collapsed = scrolled[page] ?? false
+  const filtersOn = activeFilterCount(filters) > 0
+
+  const goTo = (next: number) => {
+    if (next !== page) tapLight()
+    pager.current?.scrollTo({ x: next * width, animated: true })
+    setPage(next)
+  }
+  const setScrolledOn = (index: number) => (value: boolean) =>
+    setScrolled((prev) => (prev[index] === value ? prev : prev.map((v, i) => (i === index ? value : v))))
 
   const toggleSearch = () => {
     if (searchOpen) setQuery('')
-    else setTab('discover')
+    else goTo(0)
     setSearchOpen(!searchOpen)
   }
 
+  const underlineX = pagerX.interpolate({
+    inputRange: [0, width],
+    outputRange: [width / 4 - UNDERLINE / 2, (3 * width) / 4 - UNDERLINE / 2],
+    extrapolate: 'clamp',
+  })
+
   return (
     <View style={styles.screen}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <View style={styles.logoRow}>
-          <Logo />
+      <View style={[styles.bar, { paddingTop: insets.top }]}>
+        <View style={styles.titleRow}>
+          {collapsed ? (
+            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.city} pointerEvents="none">
+              <MapPin size={16} strokeWidth={2.25} color={colors.ink} />
+              <AppText style={styles.cityText}>Boston</AppText>
+            </Animated.View>
+          ) : (
+            <Animated.View entering={FadeIn.duration(motion.fast)} style={styles.wordmarkWrap}>
+              <AppText style={styles.wordmark} accessibilityRole="header">
+                breadcrumb
+              </AppText>
+            </Animated.View>
+          )}
           <View style={styles.actions}>
-            {tab === 'discover' ? (
-              <IconButton
-                tone="soft"
-                icon={SlidersHorizontal}
-                label={activeFilterCount(filters) > 0 ? 'Filters, some on' : 'Filters'}
-                badge={activeFilterCount(filters) > 0}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={searchOpen ? 'Close search' : 'Search'}
+              onPress={toggleSearch}
+              hitSlop={4}
+              style={styles.headerButton}
+            >
+              {searchOpen ? <X size={23} strokeWidth={2.1} color={colors.ink} /> : <Search size={23} strokeWidth={2.1} color={colors.ink} />}
+            </Pressable>
+            {onDiscover ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={filtersOn ? 'Filters, some on' : 'Filters'}
                 onPress={() => setSheetOpen(true)}
-              />
+                hitSlop={4}
+                style={styles.headerButton}
+              >
+                <View>
+                  <ListFilter size={23} strokeWidth={2.1} color={colors.ink} />
+                  {filtersOn ? <View style={styles.dot} /> : null}
+                </View>
+              </Pressable>
             ) : null}
-            <IconButton tone="soft" icon={searchOpen ? X : Search} label={searchOpen ? 'Close search' : 'Search'} onPress={toggleSearch} />
           </View>
         </View>
 
         {searchOpen ? (
-          <Animated.View entering={FadeIn.duration(motion.fast)} exiting={FadeOut.duration(motion.fast)}>
+          <Animated.View entering={FadeIn.duration(motion.fast)} exiting={FadeOut.duration(motion.fast)} style={styles.searchWrap}>
             <TextInput
               value={query}
               onChangeText={setQuery}
@@ -93,10 +141,65 @@ export default function ExploreScreen() {
           </Animated.View>
         ) : null}
 
-        <Segmented options={TABS} value={tab} onChange={setTab} />
+        <View style={[styles.tabs, collapsed && styles.tabsLine]} accessibilityRole="tablist">
+          {(['Discover', 'Following'] as const).map((label, i) => (
+            <Pressable
+              key={label}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: page === i }}
+              onPress={() => goTo(i)}
+              style={styles.tab}
+            >
+              <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>{label}</AppText>
+            </Pressable>
+          ))}
+          <RNAnimated.View style={[styles.underline, { transform: [{ translateX: underlineX }] }]} />
+        </View>
       </View>
 
-      {tab === 'discover' ? <DiscoverFeed filters={filters} query={query} onClearFilters={() => setFilters(NO_FILTERS)} /> : <FriendsFeed />}
+      <RNAnimated.ScrollView
+        ref={pager}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={RNAnimated.event([{ nativeEvent: { contentOffset: { x: pagerX } } }], { useNativeDriver: true })}
+        onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={{ width }}>
+          <DiscoverFeed filters={filters} query={query} onClearFilters={() => setFilters(NO_FILTERS)} onScrolled={setScrolledOn(0)} />
+        </View>
+        <View style={{ width }}>
+          <FriendsFeed onScrolled={setScrolledOn(1)} />
+        </View>
+      </RNAnimated.ScrollView>
+
+      {!mapOpen ? (
+        <View style={[styles.mapPillWrap, { bottom: tabBar + 14 }]} pointerEvents="box-none">
+          <PressableScale accessibilityRole="button" accessibilityLabel="Show the map" haptic onPress={() => setMapOpen(true)} style={styles.mapPill}>
+            <MapIcon size={17} strokeWidth={2.25} color={colors.white} />
+            <AppText style={styles.mapPillText}>Map</AppText>
+          </PressableScale>
+        </View>
+      ) : null}
+
+      <ExploreMap
+        open={mapOpen}
+        onClose={() => {
+          setMapOpen(false)
+          // Keep a search typed on the map visible on the feed it now narrows.
+          if (query && !searchOpen) {
+            goTo(0)
+            setSearchOpen(true)
+          }
+        }}
+        filters={filters}
+        query={query}
+        onQuery={setQuery}
+        onOpenFilters={() => setSheetOpen(true)}
+        bottomInset={tabBar}
+      />
 
       <FilterSheet
         open={sheetOpen}
@@ -113,17 +216,55 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: { backgroundColor: colors.paper, paddingHorizontal: 16, paddingBottom: 12, gap: 14 },
-  logoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  actions: { flexDirection: 'row', gap: 8 },
+  screen: { flex: 1, backgroundColor: colors.white },
+  bar: { backgroundColor: colors.white, zIndex: 2 },
+  titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6 },
+  wordmarkWrap: { flex: 1 },
+  wordmark: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -1.1, color: colors.ink },
+  city: { position: 'absolute', left: 0, right: 0, bottom: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  cityText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, letterSpacing: -0.2 },
+  actions: { marginLeft: 'auto', flexDirection: 'row' },
+  headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  dot: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: colors.crumbStrong,
+    borderWidth: 2,
+    borderColor: colors.white,
+  },
+  searchWrap: { paddingHorizontal: 16, paddingBottom: 8 },
   search: {
     height: 44,
-    backgroundColor: colors.sand,
+    backgroundColor: colors.paper,
     borderRadius: 999,
     paddingHorizontal: 16,
     fontFamily: fonts.regular,
     fontSize: text.md,
     color: colors.ink,
   },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: 'transparent' },
+  tabsLine: { borderBottomColor: colors.line },
+  tab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
+  tabText: { fontFamily: fonts.bold, fontSize: text.md, letterSpacing: -0.2, color: colors.muted },
+  tabTextOn: { color: colors.ink },
+  underline: { position: 'absolute', left: 0, bottom: -1, width: UNDERLINE, height: 3, borderRadius: 3, backgroundColor: colors.ink },
+  mapPillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  mapPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    height: 44,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    backgroundColor: colors.ink,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  mapPillText: { fontFamily: fonts.bold, fontSize: 14, color: colors.white },
 })

@@ -1,117 +1,83 @@
 /**
- * A trail on the Map tab's sheet (redesign): its first photo (or the real map of its
- * stops), category · neighborhood, title, "~$8 · 2 hr · ★ 4.8" and a bookmark. `card`
- * is the 300 pt card in the swipeable row (a dark border when it's the selected pin);
- * `row` is a line in the pulled-up list. Shared by app/(tabs)/map.
+ * A trail card in the swipeable row along the bottom of Explore's map (prototype Explore
+ * board): its first photo (or the real map of its stops), the title, "★ 4.8 (24) · Back
+ * Bay" ("New trail" before anyone rates it) and "by Priya Shah · 3 stops". Used by
+ * features/map/ExploreMap.
  */
-import { Image, Pressable, StyleSheet, View } from 'react-native'
-import { Bookmark, Star } from 'lucide-react-native'
+import { Image, StyleSheet, View } from 'react-native'
+import { Star } from 'lucide-react-native'
 import type { FeedTrail } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
+import { PressableScale } from '@/components/PressableScale'
 import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
-import { categoryLabel, formatCost, formatMinutes } from '@/lib/trailFormat'
-import { colors, fonts, radius, text } from '@/theme/tokens'
+import { stopCount } from '@/lib/trailFormat'
+import { colors, fonts, text } from '@/theme/tokens'
 
-export const CARD_WIDTH = 300
+export const CARD_WIDTH = 318
+const IMAGE = 76
 
-export function MapTrailCard({
-  trail,
-  variant,
-  selected = false,
-  saved,
-  onPress,
-  onToggleSave,
-}: {
-  trail: FeedTrail
-  variant: 'card' | 'row'
-  selected?: boolean
-  saved: boolean
-  onPress: () => void
-  onToggleSave: () => void
-}) {
+export function MapTrailCard({ trail, onPress }: { trail: FeedTrail; onPress: () => void }) {
   const photo = useCardPhotos(trail.id)?.[0]?.url ?? trail.coverImageUrl
-  const size = variant === 'card' ? 84 : 72
-  const category = categoryLabel(trail.category, trail.customCategory)
-  const facts = [
-    trail.estimatedCost !== null ? formatCost(trail.estimatedCost) : null,
-    trail.estimatedMinutes !== null ? formatMinutes(trail.estimatedMinutes) : null,
-  ].filter(Boolean)
-  const rating = trail.rating.average !== null ? trail.rating.average.toFixed(1) : null
+  const creator = trail.creator?.display_name?.trim() || (trail.creator?.username ? `@${trail.creator.username}` : null)
+  const byline = [creator ? `by ${creator}` : null, stopCount(trail.stopCount)].filter(Boolean).join(' · ')
 
   return (
-    <View style={variant === 'card' ? [styles.card, selected && styles.cardOn] : styles.row}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={trail.title}
-        onPress={onPress}
-        style={({ pressed }) => [styles.main, variant === 'card' ? styles.mainCard : styles.mainRow, pressed && styles.pressed]}
-      >
-        {photo ? (
-          <Image source={{ uri: photo }} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: radius.small }} />
-        ) : (
-          <TrailThumb id={trail.id} category={trail.category} places={trail.places} size={size} />
-        )}
-        <View style={styles.body}>
-          {category || trail.neighborhood ? (
+    <PressableScale accessibilityRole="button" accessibilityLabel={trail.title} onPress={onPress} style={styles.card}>
+      {photo ? (
+        <Image source={{ uri: photo }} accessibilityIgnoresInvertColors style={styles.image} />
+      ) : (
+        <TrailThumb id={trail.id} category={trail.category} places={trail.places} size={IMAGE} />
+      )}
+      <View style={styles.body}>
+        <AppText style={styles.title} numberOfLines={1}>
+          {trail.title}
+        </AppText>
+        <View style={styles.line}>
+          {trail.rating.average !== null ? (
+            <>
+              <Star size={13} color={colors.ink} fill={colors.ink} />
+              <AppText style={styles.rating}>{trail.rating.average.toFixed(1)}</AppText>
+              <AppText style={styles.muted}> ({trail.rating.count})</AppText>
+            </>
+          ) : (
+            <AppText style={styles.meta}>New trail</AppText>
+          )}
+          {trail.neighborhood ? (
             <AppText style={styles.meta} numberOfLines={1}>
-              {category ? <AppText style={styles.metaStrong}>{category}</AppText> : null}
-              {category && trail.neighborhood ? ' · ' : ''}
-              {trail.neighborhood ?? ''}
+              {' · '}
+              {trail.neighborhood}
             </AppText>
           ) : null}
-          <AppText style={styles.title} numberOfLines={variant === 'card' ? 1 : 2}>
-            {trail.title}
-          </AppText>
-          {facts.length > 0 || rating ? (
-            <View style={styles.facts}>
-              <AppText style={styles.factText}>{facts.join(' · ')}</AppText>
-              {rating ? (
-                <View style={styles.rating} accessibilityLabel={`Rated ${rating} out of 5`}>
-                  {facts.length > 0 ? <AppText style={styles.factText}> · </AppText> : null}
-                  <Star size={13} color={colors.ink} fill={colors.ink} />
-                  <AppText style={styles.factText}>{rating}</AppText>
-                </View>
-              ) : null}
-            </View>
-          ) : null}
         </View>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={saved ? 'Remove from saved' : 'Save trail'}
-        accessibilityState={{ selected: saved }}
-        hitSlop={4}
-        onPress={onToggleSave}
-        style={variant === 'card' ? styles.saveCard : styles.saveRow}
-      >
-        <Bookmark size={20} strokeWidth={2} color={colors.ink} fill={saved ? colors.ink : 'none'} />
-      </Pressable>
-    </View>
+        <AppText style={styles.meta} numberOfLines={1}>
+          {byline}
+        </AppText>
+      </View>
+    </PressableScale>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
-    borderRadius: radius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 12,
+    borderRadius: 20,
     backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.18,
+    shadowRadius: 15,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 6,
   },
-  cardOn: { borderWidth: 2, borderColor: colors.ink },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4, borderBottomWidth: 1, borderBottomColor: colors.line },
-  main: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  mainCard: { padding: 16, paddingRight: 44 },
-  mainRow: { flex: 1, paddingVertical: 18 },
-  pressed: { opacity: 0.7 },
-  body: { flex: 1, gap: 9 },
-  meta: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted },
-  metaStrong: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.muted },
-  title: { fontFamily: fonts.bold, fontSize: text.md, color: colors.ink, letterSpacing: -0.2 },
-  facts: { flexDirection: 'row', alignItems: 'center' },
-  factText: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.ink },
-  rating: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  saveCard: { position: 'absolute', top: 8, right: 8, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  saveRow: { width: 40, height: 40, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
+  image: { width: IMAGE, height: IMAGE, borderRadius: 12, backgroundColor: colors.sand },
+  body: { flex: 1, minWidth: 0, gap: 4 },
+  title: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, letterSpacing: -0.2 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  rating: { fontFamily: fonts.bold, fontSize: text.sm, color: colors.ink },
+  muted: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
+  meta: { flexShrink: 1, fontFamily: fonts.regular, fontSize: text.sm, color: colors.ink2 },
 })

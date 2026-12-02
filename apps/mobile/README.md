@@ -44,7 +44,7 @@ From the repo root, the usual commands include the app:
 
 ## What's in the app so far
 
-- **Tabs:** **Explore · Map · + · My Trails · You** (Apple's tab bar; **+** opens Make a trail).
+- **Tabs:** **Explore · Map · My Trails · You** in Apple's tab bar, with the **+** (Make a trail) on its own round button at the end (iOS 26.1+).
 - **Explore** (the redesign):
   - **Discover:** a trail card per trail, with its photos (or the real map and "No photos yet"), the creator, the stats and its stops opening to show the crumbs, plus a bookmark.
   - Search (the magnifier) and a Filters sheet: sort by Newest or Trending; category, neighborhood, cost, length and Late night.

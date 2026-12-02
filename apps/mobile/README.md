@@ -2,14 +2,21 @@
 
 Breadcrumb itself: the iOS app (Android later), built with Expo (SDK 58) and Expo Router. It talks only to the Breadcrumb API, through the same typed client as the website (`@breadcrumb/contracts`).
 
-## Run it on your iPhone
+## Run it (the short version)
 
-1. Install **Expo Go** from the App Store.
-2. In this folder, copy the settings once: `cp .env.example .env`. That points the app at the **staging** API.
-3. From the repo root: `npm install`, then `npm run start -w @breadcrumb/mobile`.
-4. Scan the QR code it prints with the iPhone camera. The app opens in Expo Go and reloads as you edit.
+Once: in this folder, `cp .env.example .env` (it points the app at the **staging** API), then `npm install` at the repo root.
 
-The phone and the computer need to be on the same Wi-Fi. If they can't see each other, start with `npx expo start --tunnel` from this folder.
+Then, from the repo root or from this folder:
+
+```sh
+npm run ios          # simulator, Debug: the Breadcrumb app, reloading as you edit (needs this terminal open)
+npm run ios:app      # simulator, Release: the Breadcrumb app on its own, no dev server or Expo menu
+npm run ios:device   # your plugged-in iPhone, Release (see "Install it as a real app")
+```
+
+None of these use the Expo Go app: each builds and installs Breadcrumb itself, with its own icon. Debug loads its code from the dev server in your terminal; Release has it built in, so changes show only after running it again.
+
+The first build takes about 5–10 minutes; later ones are quick. After pulling changes to native code (`modules/` or `app.json`), run `rm -rf ios` in this folder first. Expo Go can't run this app, because of its own native module.
 
 ## Install it as a real app (your own iPhone, free)
 

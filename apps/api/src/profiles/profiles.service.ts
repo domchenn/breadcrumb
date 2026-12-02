@@ -15,6 +15,7 @@ import type {
   PublicProfile,
   SavedTrail,
   SidequestStatus,
+  TrailVisibility,
 } from '@breadcrumb/contracts'
 import type { AuthUser } from '../auth/auth-user.js'
 import { num, type Numeric } from '../common/numeric.js'
@@ -24,7 +25,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const PROFILE_COLUMNS =
   'id, username, display_name, avatar_url, bio, is_private, community:communities!profiles_community_id_fkey(name, slug)'
 const TRAIL_COLUMNS =
-  'id, title, category, custom_category, scheduled_at, estimated_cost, estimated_duration_minutes, neighborhood, status'
+  'id, title, category, custom_category, scheduled_at, estimated_cost, estimated_duration_minutes, neighborhood, status, visibility'
 
 type TrailRow = {
   id: string
@@ -36,6 +37,7 @@ type TrailRow = {
   estimated_duration_minutes: number | null
   neighborhood: string | null
   status: string
+  visibility: string
 }
 
 function toTrail(row: TrailRow, extra: Partial<ProfileTrail> = {}): ProfileTrail {
@@ -49,6 +51,7 @@ function toTrail(row: TrailRow, extra: Partial<ProfileTrail> = {}): ProfileTrail
     durationMinutes: row.estimated_duration_minutes,
     neighborhood: row.neighborhood,
     trailStatus: row.status as SidequestStatus,
+    visibility: row.visibility as TrailVisibility,
     completedAt: null,
     myRating: null,
     ...extra,

@@ -44,13 +44,14 @@ From the repo root, the usual commands include the app:
 
 ## What's in the app so far
 
-- **Tabs:** **Explore · Map · + · Saved · You** (Apple's tab bar; **+** opens Make a trail).
+- **Tabs:** **Explore · Map · + · My Trails · You** (Apple's tab bar; **+** opens Make a trail).
 - **Explore** (the redesign):
   - **Discover:** a trail card per trail, with its photos (or the real map and "No photos yet"), the creator, the stats and its stops opening to show the crumbs, plus a bookmark.
   - Search (the magnifier) and a Filters sheet: sort by Newest or Trending; category, neighborhood, cost, length and Late night.
   - **Friends:** Find friends, Active friends and Recent from friends.
 - **Trail page:** stops on an Apple map with real walking routes, Save, Start, reviews and photos. The active trail has crumbs, photos and Directions; after it, Rate.
 - **Map tab** (the redesign): photo pins and a floating search bar with Filters. A sheet has three positions: "N trails in view" with quick filters; swipeable cards that move the map; and the full list. The selected trail shows its real route. Center on me.
+- **My Trails** (the redesign, replacing Saved): search your trails, plus In progress · Saved · Finished · Created with counts. In progress shows a ring with your stop and resumes the trail; Saved has a bookmark to unsave; Finished has a ✓; Created shows Public / Friends / Close friends / Draft and starts with Make a new trail.
 - **Make a trail:** stops come from Apple's place search. Save draft, Publish, Edit, Unpublish and Delete.
 - **People:**
   - profiles, follow and unfollow, follower and following lists, Find people;
@@ -59,7 +60,7 @@ From the repo root, the usual commands include the app:
 - **You:** stats, badges (milestones, weekly streak, T lines and neighborhoods explored), your trails, and Settings (Edit profile, privacy, legal links, Log out, Delete account).
 - **Log in / Create account** with email and password. New accounts pick a username next.
 - **The login session is stored encrypted on the phone,** as Supabase's Expo guide recommends: the key is in the iPhone Keychain (expo-secure-store), and the encrypted session is in AsyncStorage. Everything else goes through the API, which gets the signed-in user's access token.
-- **Shared building blocks** in `src/components`: `AppText` (the type scale), `Button`, `TextField`, `StateView` (loading, empty and error states), `TrailRow`, `TopTabs`, `Chip`, `IconButton`, `PhotoStrip`, `TrailMap` and `TabStack` (the stack inside each tab). The tab bar is Apple's own (`expo-router/native-tabs`). Use them instead of styling screens directly, so restyling later stays a small change.
+- **Shared building blocks** in `src/components`: `AppText` (the type scale), `Button`, `TextField`, `StateView` (loading, empty and error states), `TrailRow`, `TrailThumb`, `PersonRow`, `Chip`, `IconButton`, `PhotoStrip`, `TrailMap` and `TabStack` (the stack inside each tab). The tab bar is Apple's own (`expo-router/native-tabs`). Use them instead of styling screens directly, so restyling later stays a small change.
 - **Native code of our own** lives in `modules/` (Expo local modules, linked automatically): `apple-directions` asks Apple Maps for walking, cycling and driving routes between stops, searches places and makes map thumbnails. Changing it needs a new native build (`rm -rf ios`, then `npx expo run:ios`).
 
 ## Notes

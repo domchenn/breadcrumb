@@ -48,7 +48,7 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     - Friends shows Find friends, Active friends and Recent from friends.
     - Trending moved into Sort. The greeting and Resume banner are gone; the in-progress trail will show on My Trails.
     - Left out until the API has the data: "N others did this", the friends feed's saved / rated / started / followed-you rows, Closest and Near the T (they need Nearby).
-  - Redesign, Map: in review (PR from feat/map-redesign). It follows the "Map · Prototype Functional" board.
+  - Redesign, Map: merged ([PR #177](https://github.com/domchenn/breadcrumb/pull/177)). It follows the "Map · Prototype Functional" board.
     - Each trail is a photo pin at its first stop: the trail's first photo in a round frame, or its category icon. The selected pin's frame turns dark and the other pins fade.
     - The selected trail shows its real walking, cycling and driving route with numbered stops (no line for bus, T or ferry).
     - A floating search bar narrows the trails; the round button opens Explore's filter sheet.
@@ -58,7 +58,17 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
       - cards: swipe them and the map glides to that pin; tap the selected card to open the trail;
       - the full list.
     - Left out until the data or location work exists: friend faces on pins ("Priya did this"), the "Allston · 1" bubble for trails off screen, number clusters, and Closest.
-  - Next: My Trails (replacing Saved), then You, then Nearby.
+  - Redesign, My Trails (replaces Saved): in review (PR from feat/my-trails-redesign). It follows the "My Trails · Prototype Functional" board on one off-white background.
+    - "My Trails" title, Search your trails, and In progress · Saved · Finished · Created chips with counts.
+    - The right side of each row depends on the chip:
+      - In progress: a ring with your stop from this phone; tapping opens the active trail.
+      - Saved: a bookmark that unsaves.
+      - Finished: a ✓.
+      - Created: Public / Friends / Close friends / Draft, with Make a new trail first. Drafts open the editor.
+    - Search covers all your trails (title, category, neighborhood, first and last stop) and marks what matched.
+    - The tab is now labelled My Trails; its route stays /saved.
+    - API: `ProfileTrail.visibility` (optional, additive) for the Created badges. Until it's deployed, published trails show "Published".
+  - Next: You, then Nearby.
 - [ ] M22 — Website becomes the landing page: `/` is the landing page from docs/mockups/breadcrumb-landing with Download on the App Store buttons (no sign-up or log-in). Keep `/privacy`, `/terms`, a support/contact page (App Store Connect needs a support URL), the page that email confirmation and password-reset links open, `/admin/reports` until moderation moves elsewhere, and `/trails/:id` share links as a preview (title, stops, link preview image) with Open in the app / Get Breadcrumb. Depends on the App Store listing URL (M27). Was "Next.js scaffold": dropped, the website no longer needs it.
 - [ ] M23 — Retire the website's app screens (Explore, trail pages beyond the share preview, active trail, Make, Saved, profiles, log in) once the app is on the App Store, with redirects to the landing page; remove the web code and dependencies they leave unused. Depends M22, M27. Until then the website keeps working unchanged for existing users. Was "Next.js SEO and web parity": dropped.
 

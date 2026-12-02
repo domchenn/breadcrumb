@@ -1,6 +1,6 @@
 /**
  * The tab bar: Apple's own (UITabBarController through expo-router/native-tabs, Liquid
- * Glass on iOS 26), with Explore · Map · + · Saved · You and SF Symbols icons. The + is
+ * Glass on iOS 26), with Explore · Map · + · My Trails · You and SF Symbols icons. The + is
  * a blocked tab whose press opens Make a trail as a modal. Each tab has its own stack.
  */
 import { useRouter } from 'expo-router'
@@ -35,7 +35,7 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="saved">
         <NativeTabs.Trigger.Icon sf={{ default: 'bookmark', selected: 'bookmark.fill' }} md="bookmark" />
-        <NativeTabs.Trigger.Label>Saved</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>My Trails</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="me">
         <NativeTabs.Trigger.Icon sf={{ default: 'person', selected: 'person.fill' }} md="person" />

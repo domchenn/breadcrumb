@@ -38,7 +38,7 @@ export function TrailMap({
   stops: TrailStop[]
   /** Real walking, cycling and driving routes, keyed by the stop they arrive at. */
   routes?: Record<string, TravelRoute>
-  /** 0-based stop in focus (active trail): earlier stops are done, later ones outlined. */
+  /** 0-based next stop on a started trail: earlier stops are done, later ones outlined. */
   current?: number
   showsUser?: boolean
   style?: StyleProp<ViewStyle>

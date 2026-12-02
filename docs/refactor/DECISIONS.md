@@ -243,3 +243,13 @@ Status: owner decisions. The owner said the app "isn't making me yearn to use it
   - expo-router lists them as optional `*` peers, so npm had installed newer copies next to ours.
   - Root `package.json` `overrides` pin one copy of each. A native module must exist exactly once (expo-doctor checks this).
   - Remove the overrides once expo-router's peer ranges match the SDK.
+
+## 2026-12-02 — The trail page runs the trail (live in place)
+
+Status: owner request (implement the prototypes page's "Trail page" board).
+
+- **What:** the trail page and the active trail are one screen. Start trail turns the page live instead of opening `/trail/:id/go`, which is removed. My Trails' In progress rows open the trail page.
+- **Kept on the phone only (AsyncStorage, never sent):** which stops you checked off or skipped, when you checked them off, and the timer, including pauses. This follows the earlier rule that the current stop lives on the phone. The older "current stop" entry is still written, so My Trails' ring keeps working, and it's carried over when a run started before this change is reopened.
+- **Unchanged on the server:** start, finish and crumb ticks use the same endpoints. Finishing with stops left is allowed after a confirmation, and those stops show as skipped.
+- **Not adopted yet:** the design's "counts at 2 stops / saved as partly done". It would need a new progress state and rules in the database, which is a product decision. The design's single overall star also isn't used: ratings need the four scores, so the four questions stay.
+

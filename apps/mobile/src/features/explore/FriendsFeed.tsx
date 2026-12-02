@@ -17,6 +17,7 @@ import { StateView } from '@/components/StateView'
 import { TrailThumb } from '@/components/TrailThumb'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
+import { timeAgo } from '@/lib/trailFormat'
 import { colors, fonts, text } from '@/theme/tokens'
 import { useCardPhotos } from './FeedCard'
 
@@ -25,19 +26,6 @@ type State = { status: 'loading' } | { status: 'ready'; activity: FriendsActivit
 /** Their first name, else @username. */
 function shortName(person: TrailCreator): string {
   return person.display_name?.trim().split(/\s+/)[0] || (person.username ? `@${person.username}` : 'Someone')
-}
-
-/** "just now", "5m ago", "3h ago", "2 days ago", "1 week ago", then "Nov 2". */
-function timeAgo(iso: string, now = Date.now()): string {
-  const minutes = Math.floor(Math.max(0, now - Date.parse(iso)) / 60_000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  if (days < 7) return days === 1 ? '1 day ago' : `${days} days ago`
-  if (days < 30) return Math.floor(days / 7) === 1 ? '1 week ago' : `${Math.floor(days / 7)} weeks ago`
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 const VERBS: Record<ActivityItem['kind'], string> = { made: 'made a new trail,', finished: 'finished' }

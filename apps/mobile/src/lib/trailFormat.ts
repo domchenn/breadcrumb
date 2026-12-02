@@ -47,3 +47,32 @@ export const TRAVEL_LABELS: Record<TravelMode, string> = {
 export function stopCount(count: number): string {
   return `${count} ${count === 1 ? 'stop' : 'stops'}`
 }
+
+/** "just now", "5m ago", "3h ago", "2 days ago", "1 week ago", then "Nov 2". */
+export function timeAgo(iso: string, now = Date.now()): string {
+  const minutes = Math.floor(Math.max(0, now - Date.parse(iso)) / 60_000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes}m ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h ago`
+  const days = Math.floor(hours / 24)
+  if (days < 7) return days === 1 ? '1 day ago' : `${days} days ago`
+  if (days < 30) return Math.floor(days / 7) === 1 ? '1 week ago' : `${Math.floor(days / 7)} weeks ago`
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+/** Elapsed time on a trail: 754 s → "12:34", 5025 s → "1:23:45". */
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = String(total % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
+}
+
+/** A finished trail's time: 6120000 ms → "1h 42m", 900000 → "15m". */
+export function formatDuration(ms: number): string {
+  const minutes = Math.max(1, Math.round(ms / 60_000))
+  const h = Math.floor(minutes / 60)
+  return h > 0 ? `${h}h ${minutes % 60}m` : `${minutes}m`
+}

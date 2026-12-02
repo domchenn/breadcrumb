@@ -1,6 +1,6 @@
 /**
- * A trail's photos you can see (GET /v1/trails/:id/photos), for the trail page and the
- * active trail's stops. add() takes a photo or picks one from the library, shrinks it
+ * A trail's photos you can see (GET /v1/trails/:id/photos), for the trail page and its
+ * stops. add() takes a photo or picks one from the library, shrinks it
  * to 1600 px as a fresh JPEG on the phone (under the API's 5 MB limit, with no location
  * or camera data; the API cleans it again) and uploads it, at a stop ("At <place>") or
  * for the whole trail. remove() deletes one of yours. Adding needs a saved, started or
@@ -63,21 +63,22 @@ export function useTrailPhotos(trailId: string, userId: string | null) {
   }, [trailId])
 
   const add = useCallback(
-    async (stop: TrailStop | null, source: PhotoSource) => {
-      if (!api) return
+    /** Resolves with the uploaded photo, or null when cancelled or it failed (see `error`). */
+    async (stop: TrailStop | null, source: PhotoSource): Promise<TrailPhoto | null> => {
+      if (!api) return null
       setError(null)
       let uri: string | null | 'denied'
       try {
         uri = await pickPhoto(source)
       } catch {
         setError('Couldn’t open that photo. Try another one.')
-        return
+        return null
       }
       if (uri === 'denied') {
         setError(source === 'camera' ? 'Allow camera access in Settings to take photos.' : 'Allow photo access in Settings to add photos.')
-        return
+        return null
       }
-      if (!uri) return
+      if (!uri) return null
       setUploading(stop?.id ?? 'trail')
       try {
         const image = await (await fetch(uri)).blob()
@@ -87,8 +88,10 @@ export function useTrailPhotos(trailId: string, userId: string | null) {
           stop ? { stopId: stop.id, caption: `At ${stop.placeName}`.slice(0, 300) } : {},
         )
         setPhotos((prev) => [photo, ...prev])
+        return photo
       } catch (err) {
         setError(statusOf(err) === 413 ? 'That photo is too big. Try another one.' : 'Your photo didn’t upload. Check your connection and try again.')
+        return null
       } finally {
         setUploading(null)
       }

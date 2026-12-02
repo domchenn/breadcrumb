@@ -1,7 +1,8 @@
 /**
  * Profile fields and the trail editor's calls against a real local Supabase. Reading
  * and saving profile fields touches only your own row; a taken username is 409 and
- * changes nothing; a blank display name is stored as none. The stop library equals the web's query
+ * changes nothing; a blank display name is stored as none; a bio is saved, kept when
+ * left out and stored as none when blank. The stop library equals the web's query
  * for each viewer and is empty for a trail hidden from you. Only the creator can
  * unpublish or delete a trail (404 for anyone else, nothing changed); deleting takes
  * the stops with it. Throwaway data, localhost only.
@@ -93,11 +94,19 @@ afterAll(async () => {
 describe('profile fields', () => {
   it('saves your own fields, stores a blank name as none and reads them back', async () => {
     const saved = await profiles.update({ username: `rls_${tag}_me`, displayName: '  Sam  ' }, users.creator)
-    expect(saved).toEqual({ username: `rls_${tag}_me`, displayName: 'Sam' })
+    expect(saved).toEqual({ username: `rls_${tag}_me`, displayName: 'Sam', bio: null })
     expect(await profiles.get(users.creator)).toEqual(saved)
     expect(await profileRow('creator')).toEqual({ username: `rls_${tag}_me`, display_name: 'Sam' })
     expect((await profiles.update({ username: `rls_${tag}_me`, displayName: '   ' }, users.creator)).displayName).toBeNull()
     expect((await profileRow('stranger')).username).toBe(`rls_${tag}_taken`)
+  })
+
+  it('saves a bio, keeps it when the bio is left out, and stores a blank one as none', async () => {
+    const me = `rls_${tag}_me`
+    expect((await profiles.update({ username: me, displayName: 'Sam', bio: '  Dumplings, always.  ' }, users.creator)).bio).toBe('Dumplings, always.')
+    expect((await profiles.update({ username: me, displayName: 'Sam' }, users.creator)).bio).toBe('Dumplings, always.')
+    expect((await profiles.get(users.creator)).bio).toBe('Dumplings, always.')
+    expect((await profiles.update({ username: me, displayName: 'Sam', bio: '   ' }, users.creator)).bio).toBeNull()
   })
 
   it('a taken username is 409 and changes nothing', async () => {

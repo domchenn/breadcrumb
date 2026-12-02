@@ -101,18 +101,21 @@ export type SavedTrail = z.infer<typeof SavedTrail>
 export const SavedTrailList = z.object({ trails: z.array(SavedTrail) })
 export type SavedTrailList = z.infer<typeof SavedTrailList>
 
-/** GET /v1/me/profile: the caller's editable profile fields (onboarding). */
+/** GET /v1/me/profile: the caller's editable profile fields (onboarding, Edit profile). */
 export const MyProfileFields = z.object({
   username: z.string().nullable(),
   displayName: z.string().nullable(),
+  /** Up to 500 characters. Missing from older API versions. */
+  bio: z.string().nullable().optional(),
 })
 export type MyProfileFields = z.infer<typeof MyProfileFields>
 
-/** PUT /v1/me/profile body. A blank display name is stored as none. */
+/** PUT /v1/me/profile body. A blank display name or bio is stored as none; leaving bio out keeps it. */
 export const MyProfileBody = z
   .object({
     username: Username,
     displayName: z.string().max(80),
+    bio: z.string().max(500).optional(),
   })
   .strict()
 export type MyProfileBody = z.infer<typeof MyProfileBody>

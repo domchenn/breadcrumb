@@ -16,7 +16,7 @@ import {
   type MyTrailsQuery,
 } from './profiles.js'
 import { CrumbState, TickedCrumbs, TrailProgress, type TrailAction } from './progress.js'
-import { PhotoAdded, PhotoDeleted, TrailPhotoList, type AddPhotoQuery } from './photos.js'
+import { MyPhotoList, PhotoAdded, PhotoDeleted, TrailPhotoList, type AddPhotoQuery } from './photos.js'
 import { AccountDeleted } from './account.js'
 import { MyRatingResponse, type RatingBody } from './ratings.js'
 import { AdminStatus, OlderPhotosMoved, OpenReportList, ReportResolved, ReportSent, type ReportBody } from './reports.js'
@@ -351,6 +351,11 @@ export function createApiClient(options: ApiClientOptions) {
     },
 
     /** Delete one of your own photos. Requires sign-in. */
+    /** Your own photos on trails you can still see, newest first, with the trail and stop. Requires sign-in. */
+    async getMyPhotos() {
+      return (await get('/v1/me/photos', MyPhotoList)).photos
+    },
+
     async deletePhoto(photoId: string) {
       return (await send('DELETE', `/v1/photos/${encodeURIComponent(photoId)}`, PhotoDeleted))!
     },

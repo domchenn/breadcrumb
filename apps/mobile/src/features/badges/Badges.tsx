@@ -1,45 +1,54 @@
 /**
- * Your badges on the You tab, as on the website's profile Badges tab: First trail, 5 and
- * 10 trails, the weekly streak, Lines explored (finished trails per T line) and
- * Neighborhoods explored, with a few neighborhoods to try next. Only for yourself
- * (progress is private). Plain layout for now; the designer's mockups come later.
+ * You → Badges (redesign): "N of 6 earned" and a grid of badge tiles, each an icon in a
+ * circle (orange when earned, grey with a lock when not), its name and a line under it:
+ * First trail, 5 trails, 10 trails, Weekly streak, Lines explored and Neighborhoods,
+ * from your finished trails (./computeBadges, the website's rules). Only for yourself
+ * (progress is private). The design's other badges (Night owl, Bookworm…) would need
+ * data the app doesn't keep, so they aren't shown.
  */
 import { useCallback, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
-import type { TransitLine } from '@breadcrumb/contracts'
+import { Flame, Footprints, Lock, MapPin, Medal, TrainFront, Trophy, type LucideIcon } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { api } from '@/lib/api'
-import { colors, fonts, radius, text } from '@/theme/tokens'
-import { computeBadges, type Badges as BadgeData, type Milestone } from './computeBadges'
+import { colors, fonts, text } from '@/theme/tokens'
+import { computeBadges, type Badges as BadgeData } from './computeBadges'
 
-const LINE_ORDER: TransitLine[] = ['rl', 'ol', 'gl', 'bl', 'sl', 'cr']
-const LINE_NAMES: Record<TransitLine, string> = {
-  rl: 'Red Line',
-  ol: 'Orange Line',
-  gl: 'Green Line',
-  bl: 'Blue Line',
-  sl: 'Silver Line',
-  cr: 'Commuter Rail',
-}
-const MILESTONE_LABELS: Record<Milestone['id'], string> = { first: 'First trail', five: '5 trails', ten: '10 trails' }
-/** How many unexplored neighborhoods to suggest. */
-const TRY_NEXT = 4
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const LINES = 6
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-type Loaded = { badges: BadgeData; neighborhoods: string[] }
+type Tile = { name: string; sub: string; icon: LucideIcon; earned: boolean }
+
+function tilesOf(b: BadgeData): Tile[] {
+  const [first, five, ten] = b.milestones
+  const lines = Object.keys(b.lines).length
+  return [
+    { name: 'First trail', sub: first?.reachedAt ? `Earned ${shortDate(first.reachedAt)}` : 'Finish any trail', icon: Footprints, earned: Boolean(first?.reachedAt) },
+    { name: '5 trails', sub: five?.reachedAt ? `Earned ${shortDate(five.reachedAt)}` : `${b.finished} of 5 trails`, icon: Medal, earned: Boolean(five?.reachedAt) },
+    { name: '10 trails', sub: ten?.reachedAt ? `Earned ${shortDate(ten.reachedAt)}` : `${b.finished} of 10 trails`, icon: Trophy, earned: Boolean(ten?.reachedAt) },
+    {
+      name: 'Weekly streak',
+      sub: b.streak.current > 0 ? `${plural(b.streak.current, 'week')} in a row` : 'Finish one this week',
+      icon: Flame,
+      earned: b.streak.current > 0,
+    },
+    { name: 'Lines explored', sub: `${lines} of ${LINES} T lines`, icon: TrainFront, earned: lines > 0 },
+    { name: 'Neighborhoods', sub: b.neighborhoods.length > 0 ? plural(b.neighborhoods.length, 'neighborhood') : 'Finish a trail anywhere', icon: MapPin, earned: b.neighborhoods.length > 0 },
+  ]
+}
 
 export function Badges({ userId }: { userId: string }) {
-  const [data, setData] = useState<{ userId: string; value: Loaded | 'error' } | null>(null)
+  const [data, setData] = useState<{ userId: string; value: BadgeData | 'error' } | null>(null)
 
   useFocusEffect(
     useCallback(() => {
       if (!api) return
       let cancelled = false
-      Promise.all([api.getFinishedTrails(), api.getNeighborhoods().catch(() => [] as string[])])
-        .then(([trails, neighborhoods]) => !cancelled && setData({ userId, value: { badges: computeBadges(trails), neighborhoods } }))
+      api
+        .getFinishedTrails()
+        .then((trails) => !cancelled && setData({ userId, value: computeBadges(trails) }))
         .catch(() => !cancelled && setData((prev) => (prev?.userId === userId ? prev : { userId, value: 'error' })))
       return () => {
         cancelled = true
@@ -51,106 +60,54 @@ export function Badges({ userId }: { userId: string }) {
   if (current === null) return null
   if (current === 'error') return <AppText style={styles.note}>Couldn’t load your badges right now.</AppText>
 
-  const { badges, neighborhoods } = current
-  const { streak, finished } = badges
-  const seen = new Set(badges.neighborhoods.map((n) => n.toLowerCase()))
-  const tryNext = neighborhoods.filter((n) => !seen.has(n.toLowerCase())).slice(0, TRY_NEXT)
-  const exploredLines = LINE_ORDER.filter((line) => badges.lines[line])
-
+  const tiles = tilesOf(current)
   return (
-    <View>
-      <View style={styles.tiles}>
-        {badges.milestones.map(({ id, goal, reachedAt }) => (
-          <Tile
-            key={id}
-            title={MILESTONE_LABELS[id]}
-            earned={reachedAt !== null}
-            detail={reachedAt ? shortDate(reachedAt) : goal === 1 ? 'Finish any trail' : `${goal - finished} to go`}
-          />
-        ))}
-        <Tile
-          title={streak.current > 0 ? `${plural(streak.current, 'week')} in a row` : 'Weekly streak'}
-          earned={streak.current > 0}
-          detail={
-            streak.current === 0
-              ? 'Finish a trail this week to start one'
-              : streak.thisWeekDone
-                ? streak.best > streak.current
-                  ? `This week done · best ${streak.best}`
-                  : 'This week done'
-                : 'Finish one by Sunday to keep it'
-          }
-        />
-      </View>
-
-      <SubHeading title="Lines explored" note={`${exploredLines.length} of ${LINE_ORDER.length}`} />
-      <View style={styles.pills}>
-        {LINE_ORDER.map((line) => {
-          const count = badges.lines[line] ?? 0
-          return (
-            <View key={line} style={[styles.pill, count === 0 && styles.pillTodo]}>
-              <AppText style={[styles.pillText, count === 0 && styles.pillTextTodo]}>
-                {LINE_NAMES[line]}
-                {count ? ` · ${plural(count, 'trail')}` : ''}
-              </AppText>
+    <View style={styles.wrap}>
+      <AppText style={styles.note}>
+        {tiles.filter((t) => t.earned).length} of {tiles.length} earned
+      </AppText>
+      <View style={styles.grid}>
+        {tiles.map(({ name, sub, icon: Icon, earned }) => (
+          <View key={name} style={styles.tile} accessibilityLabel={`${name}, ${earned ? 'earned' : 'not yet'}. ${sub}`}>
+            <View style={[styles.circle, earned ? styles.circleOn : styles.circleOff]}>
+              <Icon size={26} strokeWidth={1.8} color={earned ? colors.crumbStrong : colors.muted} />
+              {earned ? null : (
+                <View style={styles.lock}>
+                  <Lock size={11} strokeWidth={2.4} color={colors.ink2} />
+                </View>
+              )}
             </View>
-          )
-        })}
-      </View>
-
-      {badges.neighborhoods.length > 0 || tryNext.length > 0 ? (
-        <>
-          <SubHeading title="Neighborhoods explored" note={String(badges.neighborhoods.length)} />
-          <View style={styles.pills}>
-            {badges.neighborhoods.map((name) => (
-              <View key={name} style={styles.pill}>
-                <AppText style={styles.pillText}>{name}</AppText>
-              </View>
-            ))}
-            {tryNext.map((name) => (
-              <View key={name} style={[styles.pill, styles.pillTodo]} accessibilityLabel={`${name}, not yet`}>
-                <AppText style={[styles.pillText, styles.pillTextTodo]}>{name}</AppText>
-              </View>
-            ))}
+            <AppText style={[styles.name, !earned && styles.nameOff]}>{name}</AppText>
+            <AppText style={styles.sub}>{sub}</AppText>
           </View>
-        </>
-      ) : null}
-    </View>
-  )
-}
-
-function Tile({ title, detail, earned }: { title: string; detail: string; earned: boolean }) {
-  return (
-    <View style={[styles.tile, earned ? styles.tileEarned : styles.tileTodo]} accessibilityLabel={`${title}, ${earned ? 'earned' : 'not yet'}. ${detail}`}>
-      <AppText style={[styles.tileTitle, !earned && styles.tileTitleTodo]}>{title}</AppText>
-      <AppText style={styles.tileDetail}>{detail}</AppText>
-    </View>
-  )
-}
-
-function SubHeading({ title, note }: { title: string; note: string }) {
-  return (
-    <View style={styles.subHeading}>
-      <AppText style={styles.subTitle}>{title}</AppText>
-      <AppText style={styles.note}>{note}</AppText>
+        ))}
+      </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
-  tile: { width: '48%', flexGrow: 1, borderRadius: radius.md, padding: 12, gap: 2 },
-  tileEarned: { backgroundColor: colors.crumbTint },
-  tileTodo: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.lineStrong },
-  tileTitle: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
-  tileTitleTodo: { color: colors.ink2 },
-  tileDetail: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.ink2 },
-  subHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 18, marginBottom: 8 },
-  subTitle: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
-  note: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { borderRadius: 999, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 12, paddingVertical: 6 },
-  pillTodo: { borderStyle: 'dashed', borderColor: colors.lineStrong, backgroundColor: 'transparent' },
-  pillText: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.ink },
-  pillTextTodo: { color: colors.ink2 },
+  wrap: { gap: 12 },
+  note: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.muted },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 },
+  tile: { width: '33.33%', alignItems: 'center', gap: 4, paddingHorizontal: 4 },
+  circle: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  circleOn: { backgroundColor: colors.crumbTint },
+  circleOff: { backgroundColor: colors.sand },
+  lock: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  name: { fontFamily: fonts.bold, fontSize: text.sm, color: colors.ink, textAlign: 'center' },
+  nameOff: { color: colors.ink2 },
+  sub: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted, textAlign: 'center' },
 })

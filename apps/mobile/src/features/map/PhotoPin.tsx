@@ -1,7 +1,7 @@
 /**
- * A trail's pin on the Map tab (redesign): its first photo in a round frame with a small
- * pointer under it (the category icon when it has no photos yet), at the trail's first
- * stop. The selected trail's frame turns dark; others fade while one is selected.
+ * A trail's pin on Explore's map (prototype Explore board): its first photo in a round
+ * white frame with a small pointer under it (the category icon when it has no photos
+ * yet), at the trail's first stop. The selected trail's frame turns orange and grows.
  * The marker redraws until its photo has loaded, then stops (for smooth panning).
  */
 import { useState } from 'react'
@@ -17,26 +17,23 @@ export function PhotoPin({
   latitude,
   longitude,
   selected,
-  dimmed,
   onPress,
 }: {
   trail: FeedTrail
   latitude: number
   longitude: number
   selected: boolean
-  dimmed: boolean
   onPress: () => void
 }) {
   const photo = useCardPhotos(trail.id)?.[0]?.url ?? trail.coverImageUrl
   return (
     // A new key when the look changes, so the native marker picks it up.
     <PinMarker
-      key={`${trail.id}-${selected}-${dimmed}-${photo ?? 'icon'}`}
+      key={`${trail.id}-${selected}-${photo ?? 'icon'}`}
       trail={trail}
       latitude={latitude}
       longitude={longitude}
       selected={selected}
-      dimmed={dimmed}
       photo={photo}
       onPress={onPress}
     />
@@ -48,7 +45,6 @@ function PinMarker({
   latitude,
   longitude,
   selected,
-  dimmed,
   photo,
   onPress,
 }: {
@@ -56,13 +52,13 @@ function PinMarker({
   latitude: number
   longitude: number
   selected: boolean
-  dimmed: boolean
   photo: string | null
   onPress: () => void
 }) {
   const [loaded, setLoaded] = useState(false)
   const Icon = CATEGORY_ICONS[trail.category ?? 'other']
-  const ring = selected ? colors.ink : colors.white
+  const ring = selected ? colors.crumb : colors.white
+  const size = selected ? 46 : 40
   return (
     <Marker
       coordinate={{ latitude, longitude }}
@@ -71,14 +67,13 @@ function PinMarker({
       onPress={onPress}
       accessibilityLabel={trail.title}
       zIndex={selected ? 5 : 2}
-      opacity={dimmed ? 0.45 : 1}
     >
       <View style={styles.wrap}>
         <View style={[styles.frame, { backgroundColor: ring }]}>
           {photo ? (
-            <Image source={{ uri: photo }} onLoad={() => setLoaded(true)} style={styles.photo} accessibilityIgnoresInvertColors />
+            <Image source={{ uri: photo }} onLoad={() => setLoaded(true)} style={[styles.photo, { width: size, height: size }]} accessibilityIgnoresInvertColors />
           ) : (
-            <View style={[styles.photo, styles.icon]}>
+            <View style={[styles.photo, styles.icon, { width: size, height: size }]}>
               <Icon size={18} strokeWidth={2} color={colors.crumbStrong} />
             </View>
           )}
@@ -99,7 +94,7 @@ const styles = StyleSheet.create({
     shadowRadius: 7,
     shadowOffset: { width: 0, height: 6 },
   },
-  photo: { width: 40, height: 40, borderRadius: 20 },
+  photo: { borderRadius: 999 },
   icon: { backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   pointer: {
     width: 0,

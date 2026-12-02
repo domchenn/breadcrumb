@@ -253,3 +253,11 @@ Status: owner request (implement the prototypes page's "Trail page" board).
 - **Unchanged on the server:** start, finish and crumb ticks use the same endpoints. Finishing with stops left is allowed after a confirmation, and those stops show as skipped.
 - **Not adopted yet:** the design's "counts at 2 stops / saved as partly done". It would need a new progress state and rules in the database, which is a product decision. The design's single overall star also isn't used: ratings need the four scores, so the four questions stay.
 
+## 2026-12-02 — The app matches the prototype boards
+
+Status: owner request ("i want everything to be as like the boards").
+
+- **What:** screens follow the design canvas's prototypes page (Onboarding, Explore, Trail page, Make, My Trails, You) as exactly as the data allows. Where the board and earlier choices differ, the board wins. That covers Explore's background (white, not the 2026-12-01 off-white), its header and underlined tabs, and choice pills (outlined, not the 2026-12-01 sand fill).
+- **Still true:** nothing is invented. Things the API doesn't record ("N others did this", extra activity kinds) are left out until the API has them. Real maps replace drawn route sketches.
+- **Location:** Explore's Closest sort reads your position once, on the phone only, never stored or sent (same rule as the map's blue dot). Near the T uses the public MBTA station list, as the website does.
+

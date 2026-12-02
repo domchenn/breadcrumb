@@ -30,7 +30,8 @@ function shortName(person: TrailCreator): string {
 
 const VERBS: Record<ActivityItem['kind'], string> = { made: 'made a new trail,', finished: 'finished' }
 
-export function FriendsFeed() {
+/** `onScrolled` says whether the list has scrolled past its top (Explore's header shrinks). */
+export function FriendsFeed({ onScrolled }: { onScrolled?: (scrolled: boolean) => void }) {
   const router = useRouter()
   const { session, loading } = useSession()
   const userId = session?.user.id ?? null
@@ -73,7 +74,8 @@ export function FriendsFeed() {
 
   return (
     <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
+      scrollEventThrottle={32}
+      onScroll={(e) => onScrolled?.(e.nativeEvent.contentOffset.y > 24)}
       contentContainerStyle={styles.content}
       refreshControl={
         <RefreshControl
@@ -188,7 +190,7 @@ function ActivityRow({ item, trail }: { item: ActivityItem; trail: TrailCard }) 
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 14, paddingBottom: 40 },
+  content: { paddingTop: 14, paddingBottom: 140 },
   side: { paddingHorizontal: 16 },
   find: {
     height: 44,

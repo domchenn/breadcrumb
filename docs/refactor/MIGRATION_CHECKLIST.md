@@ -83,7 +83,7 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
       - Unit tests, plus a photos integration test.
     - Left out (not stored or tracked yet): home neighborhood, join date, profile photo upload, typed tips, per-trail save / finish counts, and the design's Night owl / Bookworm badges.
   - Fun and low-friction plan (owner, 2026-12-01; DECISIONS "Fun, intuitive, low-friction"), five PRs:
-    1. UI foundation: in review (PR from feat/ui-foundation).
+    1. UI foundation: merged ([PR #182](https://github.com/domchenn/breadcrumb/pull/182)).
        - Reanimated, Worklets and Gesture Handler, pinned to SDK 58's versions with root `overrides`, so there's one copy of each; expo-doctor 20/20.
        - Shared pieces: `PressableScale` (spring press; dims instead with Reduce Motion), `Segmented` (sliding switch), and `Chip` (sand pill, no outline, optional icon and count).
        - `IconButton` gets a `soft` tone and a badge. `Button` springs, and its secondary style is sand.
@@ -91,11 +91,20 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
        - Explore header: logo, soft Filters / Search buttons, and a Discover / Friends switch, replacing three bordered pills.
        - Feed cards: no border (soft shadow, rounded 20), no "No photos yet" / "Be the first" copy, one line of cost · time · ★, a bookmark that pops, and stops that open with an animation. Cards fade up in a stagger.
        - The filter sheet and My Trails use the new pills and switch.
-    2. Nav: Explore · My Trails · You plus the +; Map becomes a List / Map switch inside Explore.
+    2. Nav: Explore · My Trails · You plus the +; Map becomes a List / Map switch inside Explore. In review (PR from feat/explore-map). Explore now follows the prototypes page's Explore board as closely as the data allows (owner, 2026-12-02: "everything as like the boards"):
+       - The Map tab is gone (its route `/map` too). A dark Map pill floats above the tab bar and slides up the map as a sheet with rounded corners. Drag the handle (or the search row) down, or tap the dimmed strip above it, to go back. There's no List pill or Center on me, as on the board.
+       - Header on white: the "breadcrumb" wordmark (swaps to "📍 Boston" once the feed scrolls), plain Search and Filters icons (Filters on Discover only, with a dot), then Discover | Following with a sliding underline. Swipe sideways between them.
+       - Feed cards: a 300 pt photo with dots (the real map when there are no photos) and a round bookmark. The "N stops" pill flips it over to the map and numbered stops. Then the title with ★ 4.8 (24) or "No ratings yet", avatar · name · neighborhood, and "New trail" for unrated trails. Hairlines between cards, no card shadows.
+       - Filters: Sort Newest / Trending / Closest. Closest asks for location (read on the phone only, never stored or sent) and adds "Within 1 mi" (1, 2, 5). More: Late night and Near the T (every stop within 0.5 mi of an MBTA station, from the public MBTA API, as on the website). Outlined pills that turn ink, with a tick on toggles; Reset / Show trails.
+       - `Chip` is the board's outlined pill everywhere (filters, My Trails, Make).
+       - Map: photo pins (the selected one has an orange frame and grows), a glass "Search this area" bar and Filters, cards for every trail along the bottom (the middle card marks its pin; tapping a pin scrolls to its card; tapping a card opens the trail), and a bubble at the edge for trails off screen ("Allston · 1"; tapping it brings the nearest into view). As on the board, picking a trail no longer moves the map or draws its route.
+       - New dependency: `expo-location` (SDK version), with the existing when-in-use permission text. Needs a new native build.
+       - Still missing because the API has no data: "Dom, Maya and 14 others did this" / "Ade and Priya saved this" on cards, and the Following feed's saved / rated / added photos / started / remixed / followed-you rows (only made and finished exist).
+       - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. expo-doctor flags expo 58.1.0 → 58.1.1 and expo-router 58.0.33 → 58.0.34, also on develop (not changed here). Not yet tried on a phone or simulator.
     3. Explore rows from real fields (Under $10, Open late, categories, Trending) above the card list; card → trail transition.
     4. Make, places first: pick places on a map, with name, category and travel mode suggested; one finish sheet.
     5. Active trail: a swipeable stop deck; crumbs optional; it moves on when you reach a stop (foreground location, on the phone only); a finish summary.
-  - Redesign, Trail page: in review (PR from feat/trail-page-redesign). It follows the "Trail page" board on the design canvas's prototypes page (live in place). The separate active trail (`/trail/:id/go`) is gone: Start trail turns the trail page itself live.
+  - Redesign, Trail page: merged ([PR #183](https://github.com/domchenn/breadcrumb/pull/183)). It follows the "Trail page" board on the design canvas's prototypes page (live in place). The separate active trail (`/trail/:id/go`) is gone: Start trail turns the trail page itself live.
     - Before starting:
       - the trail's photos swipe across the top (the real map when it has none);
       - then the title, ★ rating (tap to jump to Ratings) · category · neighborhood, the creator with their trail count and Follow, and Cost | Time | Stops | Walk (Walk only when Apple has routed every walked leg);

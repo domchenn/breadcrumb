@@ -1,13 +1,15 @@
 /**
- * Explore's sort, filters and search (the redesign's filter sheet): sort by Newest or
- * Trending; category, neighborhood, cost, length and Late night go to GET /v1/trails;
+ * Explore's sort, filters and search (prototype Explore board's filter sheet): sort by
+ * Newest, Trending or Closest (within a radius of you, on the phone); category,
+ * neighborhood, cost, length and Late night go to GET /v1/trails; Near the T is
+ * checked on the phone against MBTA stations (see trailData);
  * the search box filters the loaded trails on the phone by title, description,
  * neighborhood and stop names, as the website does. Used by DiscoverFeed and FilterSheet.
  */
 import type { Category, FeedTrail, TrailListFilters } from '@breadcrumb/contracts'
 import { categoryLabel } from '@/lib/trailFormat'
 
-export type Sort = 'newest' | 'trending'
+export type Sort = 'newest' | 'trending' | 'closest'
 
 export type Filters = {
   sort: Sort
@@ -17,13 +19,33 @@ export type Filters = {
   cost: number | null
   maxMinutes: number | null
   late: boolean
+  /** Every stop within NEAR_T_MILES of a T station. */
+  nearT: boolean
+  /** With Closest: only trails starting within this many miles of you. */
+  radius: number
 }
 
-export const NO_FILTERS: Filters = { sort: 'newest', category: null, neighborhood: null, cost: null, maxMinutes: null, late: false }
+export const NO_FILTERS: Filters = {
+  sort: 'newest',
+  category: null,
+  neighborhood: null,
+  cost: null,
+  maxMinutes: null,
+  late: false,
+  nearT: false,
+  radius: 1,
+}
+
+/** Closest's "Within N mi" choices; tapping the chip moves to the next. */
+export const RADIUS_OPTIONS = [1, 2, 5]
+
+/** "Near the T": about a 10-minute walk, as the crow flies (the website's rule). */
+export const NEAR_T_MILES = 0.5
 
 export const SORT_OPTIONS: { value: Sort; label: string }[] = [
   { value: 'newest', label: 'Newest' },
   { value: 'trending', label: 'Trending' },
+  { value: 'closest', label: 'Closest' },
 ]
 
 const CATEGORIES: Category[] = ['food_drink', 'outdoors', 'arts_culture', 'shopping', 'attractions', 'affordable', 'other']
@@ -57,7 +79,10 @@ export function toApiFilters(f: Filters): TrailListFilters {
 /** How many filters are on (Trending counts, so the Filters button shows its dot). */
 export function activeFilterCount(f: Filters): number {
   return (
-    [f.category, f.neighborhood, f.cost, f.maxMinutes].filter((v) => v !== null).length + (f.late ? 1 : 0) + (f.sort === 'newest' ? 0 : 1)
+    [f.category, f.neighborhood, f.cost, f.maxMinutes].filter((v) => v !== null).length +
+    (f.late ? 1 : 0) +
+    (f.nearT ? 1 : 0) +
+    (f.sort === 'newest' ? 0 : 1)
   )
 }
 

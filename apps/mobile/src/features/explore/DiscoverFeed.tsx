@@ -1,5 +1,5 @@
 /**
- * Explore → Discover (redesign): trail cards (FeedCard) for the chosen filters, newest
+ * Explore → Discover (prototype Explore board): trail cards (FeedCard), with a line between them, for the chosen filters, newest
  * first or by Trending (see ./trailData), narrowed on the phone by the header's search.
  * Bookmarks save and unsave. Pull to refresh. The first cards fade up in a short stagger
  * (Reanimated respects Reduce Motion).
@@ -15,7 +15,18 @@ import { FeedCard } from './FeedCard'
 import { activeFilterCount, matchesSearch, type Filters } from './filters'
 import { fetchTrails, useSaving, type TrailsState } from './trailData'
 
-export function DiscoverFeed({ filters, query, onClearFilters }: { filters: Filters; query: string; onClearFilters: () => void }) {
+export function DiscoverFeed({
+  filters,
+  query,
+  onClearFilters,
+  onScrolled,
+}: {
+  filters: Filters
+  query: string
+  onClearFilters: () => void
+  /** Whether the list has scrolled past its top (Explore's header shrinks). */
+  onScrolled?: (scrolled: boolean) => void
+}) {
   const router = useRouter()
   const { session } = useSession()
   const userId = session?.user.id ?? null
@@ -46,7 +57,8 @@ export function DiscoverFeed({ filters, query, onClearFilters }: { filters: Filt
 
   return (
     <FlatList
-      contentInsetAdjustmentBehavior="automatic"
+      scrollEventThrottle={32}
+      onScroll={(e) => onScrolled?.(e.nativeEvent.contentOffset.y > 24)}
       data={trails}
       keyExtractor={(trail) => trail.id}
       renderItem={({ item, index }) => (
@@ -71,6 +83,20 @@ export function DiscoverFeed({ filters, query, onClearFilters }: { filters: Filt
             body="Log in to sort trails by what people are doing lately."
             action={{ label: 'Log in', onPress: () => router.push('/sign-in') }}
           />
+        ) : state.status === 'location' ? (
+          <StateView
+            kind="message"
+            title="Closest needs your location"
+            body="Allow location for Breadcrumb in Settings, or reset the filters. It stays on your phone."
+            action={{ label: 'Reset filters', onPress: onClearFilters }}
+          />
+        ) : state.status === 'stations' ? (
+          <StateView
+            kind="message"
+            title="Couldn’t check T stations"
+            body="Try again, or turn off Near the T."
+            action={{ label: 'Try again', onPress: () => void refresh() }}
+          />
         ) : state.status === 'error' ? (
           <StateView
             kind="message"
@@ -93,12 +119,13 @@ export function DiscoverFeed({ filters, query, onClearFilters }: { filters: Filt
   )
 }
 
+/** A hairline between trails, with 24 pt either side (the board's <hr>). */
 function Gap() {
   return <View style={styles.gap} />
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 40 },
-  gap: { height: 18 },
+  list: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 140 },
+  gap: { height: 1, marginVertical: 24, backgroundColor: colors.line },
   loading: { paddingTop: 40 },
 })

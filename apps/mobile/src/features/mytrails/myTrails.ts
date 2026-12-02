@@ -6,7 +6,7 @@
  * and last stops are all these lists carry), with the matching part marked.
  */
 import type { Category, ProfileTrail, SavedTrail, TrailVisibility } from '@breadcrumb/contracts'
-import { readSavedStop } from '@/features/trail/useActiveTrail'
+import { readSavedStop } from '@/features/trail/useTrailRun'
 import { api } from '@/lib/api'
 import { categoryLabel } from '@/lib/trailFormat'
 

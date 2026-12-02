@@ -1,9 +1,9 @@
 /**
  * Your status on one trail (saved, in progress, finished…) and the trail page's Start
  * and Save buttons, with the same rules as the website's useTrailActions: Save only
- * before you've started; signed out, both buttons open Log in. Start (or Continue)
- * opens the active trail (/trail/:id/go). A finished trail you haven't rated offers
- * Rate this trail instead (canRate).
+ * before you've started; signed out, both buttons open Log in. Starting turns the trail
+ * page live (status in_progress). A finished trail you haven't rated offers Rate this
+ * trail instead (canRate). markFinished() records a finish done elsewhere (useTrailRun).
  */
 import { useCallback, useState } from 'react'
 import { useFocusEffect, useRouter } from 'expo-router'
@@ -77,12 +77,10 @@ export function useTrailActions(trailId: string) {
     /** One progress row per person per trail, so Save only makes sense before you start. */
     canRate,
     canSave: status === null || status === 'saved' || status === 'aborted',
-    /** Starts the trail (or picks it back up) and opens the active trail. */
-    start: async () => {
-      if (status === 'in_progress' || (await run('start', () => api!.trailAction(trailId, 'start')))) {
-        router.push(`/trail/${trailId}/go`)
-      }
-    },
+    /** Starts the trail (or picks it back up). Resolves true when it's in progress. */
+    start: async () => status === 'in_progress' || (await run('start', () => api!.trailAction(trailId, 'start'))),
+    /** The trail was just finished: show it as finished and not yet rated. */
+    markFinished: () => userId && setLoaded({ userId, status: 'completed', rated: false }),
     toggleSave: () => run('save', () => (status === 'saved' ? api!.unsaveTrail(trailId) : api!.saveTrail(trailId))),
   }
 }

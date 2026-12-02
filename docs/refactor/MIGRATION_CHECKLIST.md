@@ -95,6 +95,22 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     3. Explore rows from real fields (Under $10, Open late, categories, Trending) above the card list; card → trail transition.
     4. Make, places first: pick places on a map, with name, category and travel mode suggested; one finish sheet.
     5. Active trail: a swipeable stop deck; crumbs optional; it moves on when you reach a stop (foreground location, on the phone only); a finish summary.
+  - Redesign, Trail page: in review (PR from feat/trail-page-redesign). It follows the "Trail page" board on the design canvas's prototypes page (live in place). The separate active trail (`/trail/:id/go`) is gone: Start trail turns the trail page itself live.
+    - Before starting:
+      - the trail's photos swipe across the top (the real map when it has none);
+      - then the title, ★ rating (tap to jump to Ratings) · category · neighborhood, the creator with their trail count and Follow, and Cost | Time | Stops | Walk (Walk only when Apple has routed every walked leg);
+      - "The route": the map, then numbered stops with the address, the creator's tip and photo, crumbs, "N photos from people who went" (a sheet) and the leg to the next stop;
+      - Ratings: the average, a bar per star from the reviews, Photos from people who went (add yours once saved or started), and three reviews, then See all.
+    - Live:
+      - "2 stops to go" with a bar per stop;
+      - checked-off stops turn orange with "Done · 9:20", skipped ones say Skipped, and tapping either marker puts the stop back;
+      - the next stop gets Directions · 8 min walk (Apple Maps), I'm here, tickable crumbs and "What people post here";
+      - a card at the bottom has the next stop, the timer, Pause, Skip stop, Photo (adds a photo at the next stop and checks it off) and Finish.
+    - Finish with stops left asks first. It then shows "You did it" (stops, time, photos, Where you went) above the four rating questions; your own trail ends with Done. Done goes to My Trails.
+    - Kept on the phone only (DECISIONS 2026-12-02): checked-off and skipped stops, their times and the timer. Crumbs still save to your account.
+    - Left out (no data or decision yet): "Dom, Maya and 14 others did this", the place sheet's "People keep posting" favourites, photos attached to reviews, the custom camera screen (the system camera and library are used), and "counts at 2 stops / saved as partly done" (needs a product and database decision). The design's single "How was it?" star stays the four questions the database needs.
+    - Not in the design but kept: I'm here (so a stop can be checked off without a photo), the trail's description, crumbs and On the way, Save, Edit, report and block.
+    - Checks: mobile lint (with token drift), typecheck and `expo export` iOS build pass. Not yet tried on a phone or simulator.
   - Then: Nearby (Closest, Near the T), M24 and Sign in with Apple.
 - [ ] M22 — Website becomes the landing page: `/` is the landing page from docs/mockups/breadcrumb-landing with Download on the App Store buttons (no sign-up or log-in). Keep `/privacy`, `/terms`, a support/contact page (App Store Connect needs a support URL), the page that email confirmation and password-reset links open, `/admin/reports` until moderation moves elsewhere, and `/trails/:id` share links as a preview (title, stops, link preview image) with Open in the app / Get Breadcrumb. Depends on the App Store listing URL (M27). Was "Next.js scaffold": dropped, the website no longer needs it.
 - [ ] M23 — Retire the website's app screens (Explore, trail pages beyond the share preview, active trail, Make, Saved, profiles, log in) once the app is on the App Store, with redirects to the landing page; remove the web code and dependencies they leave unused. Depends M22, M27. Until then the website keeps working unchanged for existing users. Was "Next.js SEO and web parity": dropped.

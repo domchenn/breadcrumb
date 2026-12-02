@@ -7,14 +7,26 @@ import { useRouter } from 'expo-router'
 import { Button } from '@/components/Button'
 import type { useFollowing } from './useFollowing'
 
-export function FollowButton({ personId, follows, label }: { personId: string; follows: ReturnType<typeof useFollowing>; label?: string }) {
+export function FollowButton({
+  personId,
+  follows,
+  label,
+  small = false,
+}: {
+  personId: string
+  follows: ReturnType<typeof useFollowing>
+  label?: string
+  /** A 34 pt ink pill (the trail page's creator row). */
+  small?: boolean
+}) {
   const router = useRouter()
   if (follows.me === personId) return null
   const on = follows.following.has(personId)
   return (
     <Button
       label={on ? 'Following' : (label ?? 'Follow')}
-      variant={on ? 'secondary' : 'primary'}
+      variant={on ? 'secondary' : small ? 'dark' : 'primary'}
+      size={small ? 'small' : 'regular'}
       disabled={follows.pending.has(personId)}
       onPress={async () => {
         if (!follows.signedIn) return router.push('/sign-in')

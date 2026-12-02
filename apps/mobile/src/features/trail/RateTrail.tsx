@@ -2,9 +2,10 @@
  * Rate a finished trail (Mobile-Finished mockup): "Trail finished", the title, stops and
  * crumbs done, "How was it?" with four 1–5 star questions (same words as the website's
  * ratingQuestions.ts), an optional note, then Post review or Skip for now. An existing
- * rating pre-fills it ("Update review"), and Delete review removes it after asking. Used at the end of the active trail and by /trail/:id/rate.
+ * rating pre-fills it ("Update review"), and Delete review removes it after asking. Used
+ * after finishing on the trail page (with the recap as `intro`) and by /trail/:id/rate.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Star } from 'lucide-react-native'
@@ -32,12 +33,15 @@ export function RateTrail({
   trail,
   crumbsDone,
   onDone,
+  intro,
 }: {
   trail: TrailDetail
   /** Crumbs ticked on this trail, for the summary; null when unknown. */
   crumbsDone: number | null
   /** Called after posting or skipping. */
   onDone: () => void
+  /** Shown above "How was it?" instead of the title and summary. */
+  intro?: ReactNode
 }) {
   const insets = useSafeAreaInsets()
   const [scores, setScores] = useState<Scores>({ enjoyment: 0, memorability: 0, price: 0, time: 0 })
@@ -112,9 +116,13 @@ export function RateTrail({
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 32 + insets.bottom }]} keyboardShouldPersistTaps="handled">
-        <AppText style={styles.eyebrow}>Trail finished</AppText>
-        <AppText style={styles.title}>{trail.title}</AppText>
-        <AppText style={styles.summary}>{summary.join(' · ')}</AppText>
+        {intro ?? (
+          <>
+            <AppText style={styles.eyebrow}>Trail finished</AppText>
+            <AppText style={styles.title}>{trail.title}</AppText>
+            <AppText style={styles.summary}>{summary.join(' · ')}</AppText>
+          </>
+        )}
 
         <AppText style={styles.section}>How was it?</AppText>
         {QUESTIONS.map((q) => (

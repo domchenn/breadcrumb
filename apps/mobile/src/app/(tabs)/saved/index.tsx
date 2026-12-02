@@ -2,7 +2,7 @@
  * My Trails (redesign, My Trails · Prototype Functional; replaces Saved): the title, a
  * "Search your trails" box and In progress · Saved · Finished · Created chips with counts.
  * Rows show the photo, category · neighborhood, title, cost · time · ★ and, on the right,
- * a progress ring with the stop you're on (In progress; opens the active trail), a
+ * a progress ring with the stop you're on (In progress; opens the trail, live), a
  * bookmark (Saved; tap to unsave), a ✓ (Finished) or Public / Friends / Close friends /
  * Draft (Created; drafts open the editor). Created starts with "Make a new trail".
  * Searching looks across all your trails and marks what matched. One off-white
@@ -109,8 +109,7 @@ export default function MyTrailsScreen() {
   }
 
   const open = (t: MyTrail) => {
-    if (t.kind === 'progress') router.push(`/trail/${t.id}/go`)
-    else if (t.kind === 'made' && t.draft) router.push(`/make?id=${t.id}`)
+    if (t.kind === 'made' && t.draft) router.push(`/make?id=${t.id}`)
     else router.push(`/trail/${t.id}`)
   }
 

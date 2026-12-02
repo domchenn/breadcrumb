@@ -1,7 +1,7 @@
 /**
  * A row of trail photos that scrolls sideways, optionally starting with an Add photo
  * tile (Take photo / Choose from library). Long-pressing one of your own photos asks
- * to delete it; someone else's, to report it. Used on the trail page and on each stop of the active trail.
+ * to delete it; someone else's, to report it. Used on the trail page.
  */
 import { ActionSheetIOS, ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StyleSheet } from 'react-native'
 import { Camera } from 'lucide-react-native'
@@ -10,6 +10,23 @@ import { colors, fonts, radius, text } from '@/theme/tokens'
 import { AppText } from './AppText'
 
 export type PhotoSource = 'camera' | 'library'
+
+/** Asks Take photo or Choose from library (an action sheet), then calls `onPick`. */
+export function choosePhotoSource(onPick: (source: PhotoSource) => void, title?: string) {
+  const pick = (i: number) => {
+    if (i === 0) onPick('camera')
+    if (i === 1) onPick('library')
+  }
+  if (Platform.OS === 'ios') {
+    ActionSheetIOS.showActionSheetWithOptions({ title, options: ['Take photo', 'Choose from library', 'Cancel'], cancelButtonIndex: 2 }, pick)
+  } else {
+    Alert.alert(title ?? 'Add a photo', undefined, [
+      { text: 'Take photo', onPress: () => pick(0) },
+      { text: 'Choose from library', onPress: () => pick(1) },
+      { text: 'Cancel', style: 'cancel' },
+    ])
+  }
+}
 
 export function PhotoStrip({
   photos,
@@ -29,20 +46,7 @@ export function PhotoStrip({
   onReport?: (photo: TrailPhoto) => void
 }) {
   function choose() {
-    if (!onAdd) return
-    const pick = (i: number) => {
-      if (i === 0) onAdd('camera')
-      if (i === 1) onAdd('library')
-    }
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions({ options: ['Take photo', 'Choose from library', 'Cancel'], cancelButtonIndex: 2 }, pick)
-    } else {
-      Alert.alert('Add a photo', undefined, [
-        { text: 'Take photo', onPress: () => pick(0) },
-        { text: 'Choose from library', onPress: () => pick(1) },
-        { text: 'Cancel', style: 'cancel' },
-      ])
-    }
+    if (onAdd) choosePhotoSource(onAdd)
   }
 
   function confirmDelete(photo: TrailPhoto) {

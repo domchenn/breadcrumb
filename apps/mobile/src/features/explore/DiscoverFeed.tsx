@@ -1,14 +1,16 @@
 /**
  * Explore → Discover (redesign): trail cards (FeedCard) for the chosen filters, newest
  * first or by Trending (see ./trailData), narrowed on the phone by the header's search.
- * Bookmarks save and unsave. Pull to refresh.
+ * Bookmarks save and unsave. Pull to refresh. The first cards fade up in a short stagger
+ * (Reanimated respects Reduce Motion).
  */
 import { useEffect, useState } from 'react'
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native'
+import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
 import { StateView } from '@/components/StateView'
 import { useSession } from '@/lib/session'
-import { colors } from '@/theme/tokens'
+import { colors, motion } from '@/theme/tokens'
 import { FeedCard } from './FeedCard'
 import { activeFilterCount, matchesSearch, type Filters } from './filters'
 import { fetchTrails, useSaving, type TrailsState } from './trailData'
@@ -47,7 +49,11 @@ export function DiscoverFeed({ filters, query, onClearFilters }: { filters: Filt
       contentInsetAdjustmentBehavior="automatic"
       data={trails}
       keyExtractor={(trail) => trail.id}
-      renderItem={({ item }) => <FeedCard trail={item} saved={saving.statusOf(item.id)} onToggleSave={() => void saving.toggle(item.id)} />}
+      renderItem={({ item, index }) => (
+        <Animated.View entering={FadeInDown.duration(motion.base).delay(Math.min(index, 4) * 60)}>
+          <FeedCard trail={item} saved={saving.statusOf(item.id)} onToggleSave={() => void saving.toggle(item.id)} />
+        </Animated.View>
+      )}
       ItemSeparatorComponent={Gap}
       contentContainerStyle={styles.list}
       keyboardDismissMode="on-drag"
@@ -93,6 +99,6 @@ function Gap() {
 
 const styles = StyleSheet.create({
   list: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 40 },
-  gap: { height: 12 },
+  gap: { height: 18 },
   loading: { paddingTop: 40 },
 })

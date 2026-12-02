@@ -7,6 +7,7 @@
 import { useEffect } from 'react'
 import { Stack, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import * as SplashScreen from 'expo-splash-screen'
 import {
   Inter_400Regular,
@@ -44,18 +45,20 @@ export default function RootLayout() {
   if (!fontsLoaded) return null
 
   return (
-    <SessionProvider>
-      <StatusBar style="dark" />
-      <OnboardingGate />
-      <Stack screenOptions={stackScreenOptions}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="trail/[id]/index" options={{ headerShown: false }} />
-        <Stack.Screen name="trail/[id]/go" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="trail/[id]/rate" options={{ presentation: 'modal', title: 'Rate trail' }} />
-        <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Log in' }} />
-        <Stack.Screen name="onboarding" options={{ presentation: 'modal', title: 'Your profile', gestureEnabled: false }} />
-        <Stack.Screen name="make" options={{ presentation: 'modal', title: 'Make a trail' }} />
-      </Stack>
-    </SessionProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <OnboardingGate />
+        <Stack screenOptions={stackScreenOptions}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="trail/[id]/index" options={{ headerShown: false }} />
+          <Stack.Screen name="trail/[id]/go" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="trail/[id]/rate" options={{ presentation: 'modal', title: 'Rate trail' }} />
+          <Stack.Screen name="sign-in" options={{ presentation: 'modal', title: 'Log in' }} />
+          <Stack.Screen name="onboarding" options={{ presentation: 'modal', title: 'Your profile', gestureEnabled: false }} />
+          <Stack.Screen name="make" options={{ presentation: 'modal', title: 'Make a trail' }} />
+        </Stack>
+      </SessionProvider>
+    </GestureHandlerRootView>
   )
 }

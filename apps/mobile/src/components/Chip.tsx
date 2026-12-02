@@ -1,35 +1,58 @@
 /**
- * A filter chip from the mockups ("Open late", "Under $10"): white with a border, or
- * orange tint with orange text when on. Tapping toggles it; the screen keeps the state.
+ * A choice pill (filters, My Trails' kinds, Make's options): a soft sand fill with no
+ * outline, dark ink with white text when on. Optional icon and count. It springs when
+ * pressed; the screen keeps the state. `role` is "radio" inside a pick-one group,
+ * "checkbox" for an on/off option, "button" otherwise.
  */
-import { Pressable, StyleSheet } from 'react-native'
-import { colors, fonts, radius, text } from '@/theme/tokens'
+import { StyleSheet } from 'react-native'
+import type { LucideIcon } from 'lucide-react-native'
+import { colors, fonts } from '@/theme/tokens'
 import { AppText } from './AppText'
+import { PressableScale } from './PressableScale'
 
-export function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+export function Chip({
+  label,
+  on,
+  onPress,
+  icon: Icon,
+  count,
+  role = 'button',
+}: {
+  label: string
+  on: boolean
+  onPress: () => void
+  icon?: LucideIcon
+  count?: number
+  role?: 'button' | 'radio' | 'checkbox'
+}) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: on }}
+    <PressableScale
+      accessibilityRole={role}
+      accessibilityState={role === 'checkbox' ? { checked: on } : { selected: on }}
+      accessibilityLabel={count === undefined ? label : `${label}, ${count}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.chip, on && styles.on, pressed && !on && styles.pressed]}
+      style={[styles.chip, on && styles.on]}
     >
+      {Icon ? <Icon size={15} strokeWidth={2.2} color={on ? colors.white : colors.ink2} /> : null}
       <AppText style={[styles.label, on && styles.labelOn]}>{label}</AppText>
-    </Pressable>
+      {count !== undefined ? <AppText style={[styles.count, on && styles.countOn]}>{count}</AppText> : null}
+    </PressableScale>
   )
 }
 
 const styles = StyleSheet.create({
   chip: {
-    borderWidth: 1.5,
-    borderColor: colors.lineStrong,
-    backgroundColor: colors.white,
-    borderRadius: radius.small,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
     paddingHorizontal: 14,
-    paddingVertical: 9,
+    borderRadius: 999,
+    backgroundColor: colors.sand,
   },
-  on: { backgroundColor: colors.crumbTint, borderColor: colors.crumbTint },
-  pressed: { backgroundColor: colors.sand },
-  label: { fontFamily: fonts.semibold, fontSize: text.base, color: colors.ink },
-  labelOn: { color: colors.crumbDeep },
+  on: { backgroundColor: colors.ink },
+  label: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+  labelOn: { color: colors.white },
+  count: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
+  countOn: { color: colors.lineStrong },
 })

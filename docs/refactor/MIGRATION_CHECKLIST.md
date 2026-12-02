@@ -68,8 +68,8 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     - Search covers all your trails (title, category, neighborhood, first and last stop) and marks what matched.
     - The tab is now labelled My Trails; its route stays /saved.
     - API: `ProfileTrail.visibility` (optional, additive) for the Created badges. Until it's deployed, published trails show "Published".
-  - The + on its own round button beside the tab bar (like Oura): in review ([PR #179](https://github.com/domchenn/breadcrumb/pull/179)).
-  - Redesign, You: in review (PR from feat/you-redesign). It follows the "You · Prototype Functional" board on one off-white background.
+  - The + on its own round button beside the tab bar (like Oura): merged ([PR #179](https://github.com/domchenn/breadcrumb/pull/179)).
+  - Redesign, You: merged ([PR #180](https://github.com/domchenn/breadcrumb/pull/180)). It follows the "You · Prototype Functional" board on one off-white background.
     - The header has "You" with Share and Settings, your photo or initial, name, @username, and your bio (or "Add a bio").
     - Crumbs · followers · following; the counts open the lists.
     - Edit profile (now with a bio) and Share profile (your breadcrumb.boston/u/ link).
@@ -82,7 +82,20 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
       - `PUT /v1/me/profile` takes an optional `bio` (up to 500); `GET` returns it.
       - Unit tests, plus a photos integration test.
     - Left out (not stored or tracked yet): home neighborhood, join date, profile photo upload, typed tips, per-trail save / finish counts, and the design's Night owl / Bookworm badges.
-  - Next: Nearby (Closest, Near the T), then M24 and Sign in with Apple.
+  - Fun and low-friction plan (owner, 2026-12-01; DECISIONS "Fun, intuitive, low-friction"), five PRs:
+    1. UI foundation: in review (PR from feat/ui-foundation).
+       - Reanimated, Worklets and Gesture Handler, pinned to SDK 58's versions with root `overrides`, so there's one copy of each; expo-doctor 20/20.
+       - Shared pieces: `PressableScale` (spring press; dims instead with Reduce Motion), `Segmented` (sliding switch), and `Chip` (sand pill, no outline, optional icon and count).
+       - `IconButton` gets a `soft` tone and a badge. `Button` springs, and its secondary style is sand.
+       - Tokens: `space`, `cardShadow`, `motion`.
+       - Explore header: logo, soft Filters / Search buttons, and a Discover / Friends switch, replacing three bordered pills.
+       - Feed cards: no border (soft shadow, rounded 20), no "No photos yet" / "Be the first" copy, one line of cost · time · ★, a bookmark that pops, and stops that open with an animation. Cards fade up in a stagger.
+       - The filter sheet and My Trails use the new pills and switch.
+    2. Nav: Explore · My Trails · You plus the +; Map becomes a List / Map switch inside Explore.
+    3. Explore rows from real fields (Under $10, Open late, categories, Trending) above the card list; card → trail transition.
+    4. Make, places first: pick places on a map, with name, category and travel mode suggested; one finish sheet.
+    5. Active trail: a swipeable stop deck; crumbs optional; it moves on when you reach a stop (foreground location, on the phone only); a finish summary.
+  - Then: Nearby (Closest, Near the T), M24 and Sign in with Apple.
 - [ ] M22 — Website becomes the landing page: `/` is the landing page from docs/mockups/breadcrumb-landing with Download on the App Store buttons (no sign-up or log-in). Keep `/privacy`, `/terms`, a support/contact page (App Store Connect needs a support URL), the page that email confirmation and password-reset links open, `/admin/reports` until moderation moves elsewhere, and `/trails/:id` share links as a preview (title, stops, link preview image) with Open in the app / Get Breadcrumb. Depends on the App Store listing URL (M27). Was "Next.js scaffold": dropped, the website no longer needs it.
 - [ ] M23 — Retire the website's app screens (Explore, trail pages beyond the share preview, active trail, Make, Saved, profiles, log in) once the app is on the App Store, with redirects to the landing page; remove the web code and dependencies they leave unused. Depends M22, M27. Until then the website keeps working unchanged for existing users. Was "Next.js SEO and web parity": dropped.
 

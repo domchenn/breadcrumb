@@ -136,7 +136,7 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
       - Made: Draft (orange; opens the editor, "Continue") or Public / Friends / Close Friends with an icon, then neighborhood · category.
     - Not like the board (no data yet): collections ("Date ideas", "New collection"), creators' display names on saved rows (the list has usernames only), how long a finished trail took, a draft's stop count and "edited 2 days ago", and "23 did this" on made trails.
     - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. Not yet tried on a phone or simulator.
-  - Redesign, You (prototypes page board): in review (PR from feat/you-board). On white.
+  - Redesign, You (prototypes page board): merged ([PR #187](https://github.com/domchenn/breadcrumb/pull/187)). On white.
     - A bar with Share and Settings; your name fades into it once you scroll past it.
     - Photo, name, @username, bio; "N followers  N following  N trails made" (followers / following open their lists; trails made opens the Trails tab); Edit profile and Share profile.
     - Close Friends row with up to three faces and "Only you can see this list" (opens the list). Stats strip: trails done · neighborhoods · crumbs.
@@ -144,7 +144,15 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     - Badges are the board's set, worked out on the phone: First crumb, Trail maker, a neighborhood regular (3 finished trails in one), Night owl (finished after 9pm Boston time), Ten trails. Earned ones are orange; the rest are faded.
     - Not like the board (no data yet): home neighborhood after the username, "stops visited" (crumbs show there instead), typed tips among the crumbs, a trail's rating, stop count, saves and "did this" on Trails rows, and Café hopper (stop categories aren't stored). The earlier Weekly streak, 5 trails, Lines explored and Neighborhoods badges are replaced by the board's set.
     - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. Not yet tried on a phone or simulator.
-  - Board fixes after trying it on a phone (owner, 2026-12-02): in review (PR from fix/tabs-map-header).
+  - Redesign, Onboarding (prototypes page board): merged ([PR #188](https://github.com/domchenn/breadcrumb/pull/188)). The last of the six boards.
+    - Welcome, shown once on a phone that isn't signed in: three real trails fanned as photo cards, "Find your next favorite morning. / afternoon. / night out. / weekend. / date." (the word rolls), Find my trails and I already have an account.
+    - Quiz with a header (Back, four progress bars, Skip): What are you into? (10 vibes, pick 3+), Who do you usually go with?, What do you usually spend?, Where do you hang out? (Use my location finds the neighborhood of the nearest trail, on the phone only, never stored or sent; or pick from the real neighborhoods).
+    - Building your trails (ring to 100%, three lines), then PICKED FOR YOU: a title from your vibes, your answers as tags, the best real trail as a big photo card with why ("You picked Coffee and Food crawls"), two more, and Save my trails.
+    - Account sheet: the picks' photos, "Keep your 3 trails" / "Welcome back", Continue with email (opens Log in on Create account). Once in, the picks are saved; new accounts go to Set up your profile (initials, Name, @username), then Find your friends (suggested people, Follow / Follow all, Skip, Start exploring).
+    - Quiz answers stay on the phone (AsyncStorage) and only rank the first picks.
+    - Not like the board: Continue with Apple / Google (needs provider setup), the profile photo and birthday (nothing stores them; birthday needs a privacy decision), other cities (Boston only), "In your contacts" (no contacts access; rows show @username), "Popular this week" (shows "Well rated" / "New on Breadcrumb"). Added "Not now" under Save my trails so the app works without an account.
+    - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build. Not yet tried on a phone or simulator. To see the welcome, log out (it shows once per phone).
+  - Board fixes after trying it on a phone (owner, 2026-12-02): in review ([PR #189](https://github.com/domchenn/breadcrumb/pull/189)).
     - My Trails and You: the Saved · Done · Made and Crumbs · Trails · Badges tabs sit side by side again (React Native replaces a sticky header's own style, so the row now sits inside a plain wrapper).
     - Explore, My Trails and You: the title swap animates both ways like the board (components/HeaderSwap: the big title fades, rises and shrinks as the small one fades in, 200 ms).
     - Explore: the Map pill sits 20 pt above the floating tab bar (a tab's bottom inset already includes the bar, so it was counted twice) and fades out while the map is open. The map slides up and down with the board's 450 ms curve on the UI thread, drags down from the handle or search row (past 110 pt or a flick closes it), and mounts once Explore settles so the first slide is smooth.

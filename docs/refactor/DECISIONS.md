@@ -215,3 +215,11 @@ Status: owner request ("Implement this design"), with one change.
   - The design's drawn route sketch on cards with no photos becomes the real Apple map of the stops.
   - The design's categories (Cafés, Parks, Nightlife) become the app's real categories.
 - **Supersedes** the 2026-11-28 "features before UI polish" stance for the tabs being redesigned.
+
+## 2026-12-01 — The + gets its own round button beside the tab bar
+
+Status: owner request (like Oura's separate + button).
+
+- **What:** the + (Make a trail) moves to the end of Apple's tab bar and gets its own round surface. It uses `role="search"` (the system's separate placement on iOS 26.1+) and `prominent` (Apple's prominent tab on iOS 27+, which also stays visible when the bar shrinks on scroll). On older iOS it's simply the last tab.
+- **Still the same:** it never opens as a tab (disabled), pressing it opens Make a trail, and VoiceOver reads "Make a trail". There's no search behind it.
+- **Why not a custom floating button:** Apple's bar already offers this placement, so it keeps the Liquid Glass look, the minimize behaviour and accessibility for free.

@@ -2,7 +2,7 @@
  * Make a trail's data, the same as the website's (apps/web/src/features/make/draft.ts
  * and edit-trail.ts; keep them in step): what a trail-in-progress looks like, the
  * "Ready to publish" checklist (a name, a category, 2–8 stops), the suggested cost and
- * time, the JSON save_trail() takes, and turning an existing trail into a draft for
+ * time (the app also counts real walking time: plannedMinutes), the JSON save_trail() takes, and turning an existing trail into a draft for
  * editing, with what saving from the editor would drop. No React here.
  */
 import type { Category, SaveTrailBody, StopLibrary, TrailDetail, TrailVisibility, TravelMode } from '@breadcrumb/contracts'
@@ -47,6 +47,8 @@ export type StopDraft = {
   latitude: number | null
   longitude: number | null
   neighborhood: string | null
+  /** Apple's kind of place ("Cafe", "Park"…) when it came from the map or search; app only, not saved. */
+  kind: string | null
   estimatedCost: number | null
   /** How to get here from the previous stop (ignored for the first stop). */
   travelMode: TravelMode
@@ -61,6 +63,8 @@ export type TrailDraft = {
   customCategory: string
   /** Minutes; null = use the suggestion. */
   durationMinutes: number | null
+  /** Dollars per person; null = the stops' known costs added up (suggestedCost). */
+  cost: number | null
   communityId: string | null
   visibility: TrailVisibility
   stops: StopDraft[]
@@ -72,6 +76,7 @@ export const emptyDraft = (): TrailDraft => ({
   category: null,
   customCategory: '',
   durationMinutes: null,
+  cost: null,
   communityId: null,
   visibility: 'public',
   stops: [],
@@ -91,6 +96,16 @@ export function suggestedCost(stops: StopDraft[]): number | null {
 export function suggestedMinutes(stopCount: number): number | null {
   if (stopCount === 0) return null
   return Math.max(30, Math.round((stopCount * 45) / 30) * 30)
+}
+
+/**
+ * The time a trail takes when the walking between stops is known (Apple's routes): the
+ * walking plus about 25 min at each stop, rounded to 30 min. Otherwise suggestedMinutes.
+ */
+export function plannedMinutes(stopCount: number, walkMinutes: number | null): number | null {
+  if (stopCount === 0) return null
+  if (walkMinutes === null) return suggestedMinutes(stopCount)
+  return Math.max(30, Math.round((walkMinutes + stopCount * 25) / 30) * 30)
 }
 
 export type ChecklistItem = { key: 'basics' | 'stops'; label: string; done: boolean }
@@ -122,7 +137,7 @@ export function toSavePayload(draft: TrailDraft, status: 'draft' | 'published'):
     // Trails are go-anytime: saving clears any date an old trail had.
     scheduled_at: null,
     status,
-    estimated_cost: suggestedCost(draft.stops),
+    estimated_cost: draft.cost ?? suggestedCost(draft.stops),
     estimated_duration_minutes: draft.durationMinutes ?? suggestedMinutes(draft.stops.length),
     neighborhood: draft.stops[0]?.neighborhood ?? null,
     community_id: draft.communityId,
@@ -149,6 +164,7 @@ export function draftFromTrail(trail: TrailDetail, library: StopLibrary['stops']
     category: trail.category,
     customCategory: trail.customCategory ?? '',
     durationMinutes: trail.estimatedMinutes,
+    cost: trail.estimatedCost,
     communityId: trail.communityId,
     visibility: trail.visibility,
     stops: trail.stops.map((stop, i) => ({
@@ -160,6 +176,7 @@ export function draftFromTrail(trail: TrailDetail, library: StopLibrary['stops']
       longitude: stop.longitude,
       // save_trail takes the trail's neighborhood from the first stop; keep the current one.
       neighborhood: links.get(stop.id)?.neighborhood ?? (i === 0 ? trail.neighborhood : null),
+      kind: null,
       estimatedCost: stop.estimatedCost,
       travelMode: stop.travelModeToStop ?? 'walk',
       crumb: stop.crumbs[0]?.label ?? '',

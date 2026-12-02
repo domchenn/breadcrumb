@@ -1,46 +1,53 @@
 /**
- * Make a trail (the + in the tab bar), or edit one of yours (/make?id=…): name,
- * description, category, who can see it, and 2–8 stops (search Apple's places or add
- * your own by name; how you get there, one optional crumb, reorder, remove). Save
- * draft or Publish (POST / PUT /v1/trails, save_trail()'s rules); editing also offers
- * Unpublish and Delete. Same data and rules as the website (features/make/draft.ts).
- * Plain on purpose until the new designs arrive. Signed out, it asks you to log in.
+ * Make a trail (the + in the tab bar), or edit one of yours (/make?id=…), as on the
+ * prototype Make board. Full-screen Apple map: tap a + place (Apple's cafés, parks,
+ * museums… around the middle of the map) or search above to add it; tap a numbered stop
+ * to take it off. The "New trail" sheet lists the stops in order with Apple's real
+ * walking time between them (never straight lines), move up and remove. Next opens the
+ * finish sheet (name and category guessed from the stops, who can see it, details,
+ * Save draft / Publish), then a "Your trail is live" screen. Same data and rules as
+ * before (features/make/draft.ts, POST / PUT /v1/trails). Signed out, it asks you to log in.
  */
-import { useEffect, useState, type ReactNode } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ActivityIndicator, Alert, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import type { TrailVisibility } from '@breadcrumb/contracts'
+import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated'
+import MapView, { Polyline, type Region } from 'react-native-maps'
+import { ChevronUp, MapPin, Check, Plus, Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
-import { Button } from '@/components/Button'
-import { Chip } from '@/components/Chip'
 import { StateView } from '@/components/StateView'
-import { TextField } from '@/components/TextField'
+import { DetailsSheet } from '@/features/make/DetailsSheet'
 import {
-  CATEGORY_OPTIONS,
-  MAX_CUSTOM_CATEGORY,
   MAX_STOPS,
-  TRAVEL_OPTIONS,
-  VISIBILITY_OPTIONS,
-  canPublish,
   draftFromTrail,
   editLosses,
   emptyDraft,
-  publishChecklist,
+  plannedMinutes,
   stopKey,
-  suggestedMinutes,
   toSavePayload,
   type StopDraft,
   type TrailDraft,
 } from '@/features/make/draft'
+import { FinishSheet } from '@/features/make/FinishSheet'
+import { MadeScreen, type Made } from '@/features/make/MadeScreen'
+import { PlaceMarker } from '@/features/make/PlaceMarker'
+import { guessCategory, guessName, kindLabel } from '@/features/make/placeKinds'
+import { useNearbyPlaces } from '@/features/make/useNearbyPlaces'
 import { usePlaceSearch, type FoundPlace } from '@/features/make/usePlaceSearch'
+import { LEG_ICONS } from '@/features/trail/TrailStops'
 import { api } from '@/lib/api'
+import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
-import { formatMinutes } from '@/lib/trailFormat'
-import { colors, fonts, radius, text } from '@/theme/tokens'
+import { formatMinutes, TRAVEL_LABELS } from '@/lib/trailFormat'
+import { routeMinutes, useStopRoutes } from '@/lib/travelRoutes'
+import { colors, fonts, text } from '@/theme/tokens'
 
 type Editing = { id: string; status: 'draft' | 'published' | 'archived'; losses: string | null }
 type Load = { status: 'loading' } | { status: 'ready'; draft: TrailDraft; editing: Editing | null } | { status: 'error'; message: string }
+
+/** Beacon Hill and Back Bay, zoomed in enough for the + places. */
+const BOSTON: Region = { latitude: 42.354, longitude: -71.072, latitudeDelta: 0.022, longitudeDelta: 0.022 }
 
 /** Your trail as a draft, or why it can't be edited. */
 async function loadForEditing(id: string, userId: string): Promise<Load> {
@@ -74,44 +81,135 @@ export default function MakeScreen() {
 
   if (!session) {
     return (
-      <StateView
-        kind="message"
-        title="Make a trail"
-        body="Log in to make your own trails."
-        action={{ label: 'Log in', onPress: () => router.replace('/sign-in') }}
-      />
+      <Closable>
+        <StateView
+          kind="message"
+          title="Make a trail"
+          body="Log in to make your own trails."
+          action={{ label: 'Log in', onPress: () => router.replace('/sign-in') }}
+        />
+      </Closable>
     )
   }
-  if (!id) return <TrailEditor key={key} initial={emptyDraft()} editing={null} />
+  if (!id) return <TrailMaker key={key} initial={emptyDraft()} editing={null} />
   const current = load?.key === key ? load.value : { status: 'loading' as const }
-  if (current.status === 'loading') return <StateView kind="loading" />
-  if (current.status === 'error') return <StateView kind="message" title="Can’t edit this trail" body={current.message} />
-  return <TrailEditor key={key} initial={current.draft} editing={current.editing} />
+  if (current.status === 'loading') return <Closable><StateView kind="loading" /></Closable>
+  if (current.status === 'error') return <Closable><StateView kind="message" title="Can’t edit this trail" body={current.message} /></Closable>
+  return <TrailMaker key={key} initial={current.draft} editing={current.editing} />
 }
 
-function TrailEditor({ initial, editing }: { initial: TrailDraft; editing: Editing | null }) {
+/** A full-screen state with the board's round close button, since Make has no header. */
+function Closable({ children }: { children: ReactNode }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  return (
+    <View style={styles.flex}>
+      {children}
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={[styles.glass, styles.close, styles.closeFloating, { top: insets.top + 8 }]}>
+        <X size={18} strokeWidth={2.4} color={colors.ink} />
+      </Pressable>
+    </View>
+  )
+}
+
+/** Identifies a place across Apple's answers and your stops. */
+const placeId = (p: { placeName?: string; name?: string; latitude: number | null; longitude: number | null }) =>
+  p.latitude === null || p.longitude === null ? null : `${p.placeName ?? p.name}|${p.latitude.toFixed(5)}|${p.longitude.toFixed(5)}`
+
+/** A region that fits the stops (for editing), or Boston. */
+function regionFor(stops: StopDraft[]): Region {
+  const pts = stops.filter((s) => s.latitude !== null && s.longitude !== null)
+  if (pts.length === 0) return BOSTON
+  const lats = pts.map((s) => s.latitude!)
+  const lngs = pts.map((s) => s.longitude!)
+  const span = (a: number[]) => Math.max(0.012, (Math.max(...a) - Math.min(...a)) * 1.8)
+  return {
+    latitude: (Math.max(...lats) + Math.min(...lats)) / 2 - span(lats) * 0.15, // room for the sheet
+    longitude: (Math.max(...lngs) + Math.min(...lngs)) / 2,
+    latitudeDelta: span(lats),
+    longitudeDelta: span(lngs),
+  }
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editing | null }) {
+  const router = useRouter()
+  const insets = useSafeAreaInsets()
+  const map = useRef<MapView>(null)
   const [draft, setDraft] = useState(initial)
-  const [busy, setBusy] = useState<'draft' | 'publish' | 'unpublish' | 'delete' | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [region, setRegion] = useState<Region>(() => regionFor(initial.stops))
   const [query, setQuery] = useState('')
-  const search = usePlaceSearch(query)
+  const [focused, setFocused] = useState(false)
+  const [step, setStep] = useState<'stops' | 'finish' | 'made'>('stops')
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [busy, setBusy] = useState<'draft' | 'published' | 'unpublish' | 'delete' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [made, setMade] = useState<Made | null>(null)
+  const nearby = useNearbyPlaces(region)
+  const search = usePlaceSearch(query, region)
+  const trimmed = query.trim()
+
+  // Real routes between the stops (Apple), keyed by the stop they arrive at.
+  const routes = useStopRoutes(
+    draft.stops.map((s, i) => ({ id: s.key, latitude: s.latitude, longitude: s.longitude, travelModeToStop: i === 0 ? null : s.travelMode })),
+  )
+  const legs = draft.stops.slice(1).map((s) => ({ mode: s.travelMode, route: routes[s.key] }))
+  // Walking time only when every leg is walked and Apple has routed it; otherwise we don't know.
+  const walkMinutes =
+    legs.length > 0 && legs.every((l) => l.mode === 'walk' && l.route)
+      ? legs.reduce((n, l) => n + Math.max(1, Math.ceil(l.route!.seconds / 60)), 0)
+      : null
+  const minutes = plannedMinutes(draft.stops.length, walkMinutes)
+  const count = draft.stops.length
+  const summary =
+    count === 0
+      ? 'No stops yet'
+      : count === 1
+        ? '1 stop'
+        : [plural(count, 'stop'), walkMinutes !== null ? `${walkMinutes} min walking` : null, minutes ? `about ${formatMinutes(minutes)}` : null]
+            .filter(Boolean)
+            .join(' · ')
+
+  const guessedCategory = guessCategory(draft.stops)
+  const category = draft.category ?? guessedCategory
+  const name = draft.title || guessName(draft.stops, category)
+
+  const added = useMemo(() => new Map(draft.stops.map((s, i) => [placeId(s), i] as const).filter(([k]) => k !== null)), [draft.stops])
+  const numberOf = (p: FoundPlace) => {
+    const i = added.get(placeId(p))
+    return i === undefined ? null : i + 1
+  }
+
+  // + places on the map: what's around, plus what you searched for, once each.
+  const candidates = useMemo(() => {
+    const seen = new Set<string>()
+    return [...nearby, ...(search.places ?? [])].filter((p) => {
+      const id = placeId(p)!
+      if (seen.has(id) || added.has(id)) return false
+      seen.add(id)
+      return true
+    })
+  }, [nearby, search.places, added])
 
   const update = (patch: Partial<TrailDraft>) => setDraft((d) => ({ ...d, ...patch }))
   const updateStop = (index: number, patch: Partial<StopDraft>) =>
     setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? { ...s, ...patch } : s)) }))
-  const moveStop = (index: number, by: -1 | 1) =>
+  const moveUp = (index: number) =>
     setDraft((d) => {
+      if (index === 0) return d
       const stops = [...d.stops]
-      const [stop] = stops.splice(index, 1)
-      stops.splice(index + by, 0, stop!)
+      ;[stops[index - 1], stops[index]] = [stops[index]!, stops[index - 1]!]
       return { ...d, stops }
     })
-  const removeStop = (index: number) => setDraft((d) => ({ ...d, stops: d.stops.filter((_, i) => i !== index) }))
+  const removeAt = (index: number) => setDraft((d) => ({ ...d, stops: d.stops.filter((_, i) => i !== index) }))
 
-  function addStop(place: { name: string; address?: string; latitude?: number; longitude?: number; neighborhood?: string | null }) {
-    if (draft.stops.length >= MAX_STOPS) return
+  function addPlace(place: { name: string; address?: string; latitude?: number; longitude?: number; neighborhood?: string | null; kind?: string | null }) {
+    if (draft.stops.length >= MAX_STOPS) {
+      Alert.alert(`${MAX_STOPS} stops is the most`, 'Take one off to add another.')
+      return
+    }
+    tapLight()
     setDraft((d) => ({
       ...d,
       stops: [
@@ -124,6 +222,7 @@ function TrailEditor({ initial, editing }: { initial: TrailDraft; editing: Editi
           latitude: place.latitude ?? null,
           longitude: place.longitude ?? null,
           neighborhood: place.neighborhood ?? null,
+          kind: place.kind ?? null,
           estimatedCost: null,
           travelMode: 'walk',
           crumb: '',
@@ -131,30 +230,55 @@ function TrailEditor({ initial, editing }: { initial: TrailDraft; editing: Editi
       ],
     }))
     setQuery('')
+    // Bring a searched place into view if it's off the map.
+    if (place.latitude !== undefined && place.longitude !== undefined) {
+      const off = Math.abs(place.latitude - region.latitude) > region.latitudeDelta / 2 || Math.abs(place.longitude - region.longitude) > region.longitudeDelta / 2
+      if (off) map.current?.animateToRegion({ ...region, latitude: place.latitude, longitude: place.longitude }, 350)
+    }
   }
 
-  const published = editing?.status === 'published'
+  function toggle(place: FoundPlace) {
+    const i = added.get(placeId(place))
+    if (i === undefined) addPlace(place)
+    else {
+      tapLight()
+      removeAt(i)
+    }
+  }
+
+  function blur() {
+    Keyboard.dismiss()
+    setFocused(false)
+  }
+
+  function cancel() {
+    const changed = draft !== initial
+    if (!changed || step === 'made') return router.back()
+    Alert.alert(editing ? 'Discard your changes?' : 'Discard this trail?', undefined, [
+      { text: 'Keep editing', style: 'cancel' },
+      { text: 'Discard', style: 'destructive', onPress: () => router.back() },
+    ])
+  }
+
   const isEditing = editing !== null
-  const ready = canPublish(draft)
-  const minutes = draft.durationMinutes ?? suggestedMinutes(draft.stops.length)
+  const published = editing?.status === 'published'
 
   async function save(status: 'draft' | 'published') {
     if (!api) return
-    if (status === 'draft' && draft.title.trim() === '') {
-      setError('Give it a name first, even a rough one.')
-      return
-    }
-    setBusy(status === 'draft' ? 'draft' : 'publish')
+    if (status === 'published' && !category) return setError('Pick a category first.')
+    if (status === 'published' && category === 'other' && draft.customCategory.trim() === '') return setError('Name your category first.')
+    setBusy(status)
     setError(null)
     try {
-      const body = toSavePayload(draft, status)
+      const body = toSavePayload({ ...draft, title: name.trim() || 'My trail', category, durationMinutes: minutes }, status)
       const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(body)
-      router.back()
-      // A new trail opens its page; an edited one goes back to wherever you were (it reloads).
-      if (!isEditing) router.push(`/trail/${saved.id}`)
+      tapSuccess()
+      setMade({ id: saved.id, status, visibility: draft.visibility, updated: published && status === 'published' })
+      setStep('made')
     } catch (err) {
       // save_trail()'s own messages (e.g. "Add at least 2 stops") come through the API.
       setError(err instanceof Error && err.message ? err.message : 'Couldn’t save. Check your connection and try again.')
+    } finally {
       setBusy(null)
     }
   }
@@ -173,9 +297,10 @@ function TrailEditor({ initial, editing }: { initial: TrailDraft; editing: Editi
     setBusy('unpublish')
     try {
       await api.unpublishTrail(editing.id)
+      setDetailsOpen(false)
       router.back()
     } catch {
-      setError('Couldn’t unpublish. Check your connection and try again.')
+      Alert.alert('Couldn’t unpublish', 'Check your connection and try again.')
       setBusy(null)
     }
   }
@@ -192,9 +317,10 @@ function TrailEditor({ initial, editing }: { initial: TrailDraft; editing: Editi
           setBusy('delete')
           try {
             await api.deleteTrail(editing.id)
+            setDetailsOpen(false)
             router.dismissAll()
           } catch {
-            setError('Couldn’t delete the trail. Check your connection and try again.')
+            Alert.alert('Couldn’t delete the trail', 'Check your connection and try again.')
             setBusy(null)
           }
         },
@@ -202,194 +328,328 @@ function TrailEditor({ initial, editing }: { initial: TrailDraft; editing: Editi
     ])
   }
 
+  // The list under the search box: what's around the map's middle, or what you typed.
+  const center = { latitude: region.latitude, longitude: region.longitude }
+  const listed = trimmed.length >= 2 ? (search.places ?? []) : [...nearby].sort((a, b) => dist(a, center) - dist(b, center))
+  const can = count >= 2
+
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Stack.Screen options={{ title: isEditing ? 'Edit trail' : 'Make a trail' }} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 40 + insets.bottom }]} keyboardShouldPersistTaps="handled">
-        <TextField label="Name" value={draft.title} onChangeText={(title) => update({ title })} placeholder="Sunday café hop" maxLength={120} />
-        <TextField
-          label="Description (optional)"
-          value={draft.description}
-          onChangeText={(description) => update({ description })}
-          placeholder="What makes it worth doing?"
-          multiline
-          maxLength={5000}
-          style={styles.multiline}
-        />
+    <View style={styles.flex}>
+      <MapView
+        ref={map}
+        style={StyleSheet.absoluteFill}
+        initialRegion={region}
+        onRegionChangeComplete={setRegion}
+        onPress={blur}
+        showsUserLocation
+        showsPointsOfInterests={false}
+        showsCompass={false}
+        pitchEnabled={false}
+        toolbarEnabled={false}
+      >
+        {draft.stops.map((s) => {
+          const route = routes[s.key]
+          return route ? (
+            <Fragment key={`route-${s.key}`}>
+              <Polyline coordinates={route.coordinates} strokeColor={colors.white} strokeWidth={8} lineCap="round" lineJoin="round" />
+              <Polyline coordinates={route.coordinates} strokeColor={colors.crumb} strokeWidth={4} lineCap="round" lineJoin="round" lineDashPattern={[0, 8]} />
+            </Fragment>
+          ) : null
+        })}
+        {candidates.map((p) => (
+          <PlaceMarker key={`${placeId(p)}-add`} name={p.name} latitude={p.latitude} longitude={p.longitude} number={null} onPress={() => toggle(p)} />
+        ))}
+        {draft.stops.map((s, i) =>
+          s.latitude !== null && s.longitude !== null ? (
+            <PlaceMarker key={`${placeId(s)}-${i + 1}`} name={s.placeName} latitude={s.latitude} longitude={s.longitude} number={i + 1} onPress={() => removeAt(i)} />
+          ) : null,
+        )}
+      </MapView>
 
-        <Section title="Category">
-          <View style={styles.chips}>
-            {CATEGORY_OPTIONS.map((c) => (
-              <Chip key={c.value} label={c.label} on={draft.category === c.value} onPress={() => update({ category: c.value })} />
-            ))}
-          </View>
-          {draft.category === 'other' ? (
-            <TextField
-              label="Your category"
-              value={draft.customCategory}
-              onChangeText={(customCategory) => update({ customCategory })}
-              maxLength={MAX_CUSTOM_CATEGORY}
+      <View style={[styles.top, { top: insets.top + 8 }]}>
+        <View style={styles.searchRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={cancel} style={[styles.glass, styles.close]}>
+            <X size={18} strokeWidth={2.4} color={colors.ink} />
+          </Pressable>
+          <View style={[styles.glass, styles.search]}>
+            <Search size={19} strokeWidth={2} color={colors.ink2} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              onFocus={() => setFocused(true)}
+              placeholder="Add a place"
+              placeholderTextColor={colors.muted}
+              accessibilityLabel="Search for a place to add"
+              returnKeyType="search"
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              style={styles.searchInput}
             />
-          ) : null}
-        </Section>
-
-        <Section title="Who can see it">
-          <View style={styles.chips}>
-            {VISIBILITY_OPTIONS.map((v) => (
-              <Chip key={v.value} label={v.label} on={draft.visibility === v.value} onPress={() => update({ visibility: v.value as TrailVisibility })} />
-            ))}
           </View>
-          <AppText variant="meta">{VISIBILITY_OPTIONS.find((v) => v.value === draft.visibility)?.hint}</AppText>
-        </Section>
+        </View>
 
-        <Section title={`Stops (${draft.stops.length} of ${MAX_STOPS})`}>
-          {draft.stops.map((stop, i) => (
-            <StopEditor
-              key={stop.key}
-              stop={stop}
-              index={i}
-              count={draft.stops.length}
-              onChange={(patch) => updateStop(i, patch)}
-              onMove={(by) => moveStop(i, by)}
-              onRemove={() => removeStop(i)}
-            />
-          ))}
-          {draft.stops.length < MAX_STOPS ? (
-            <View style={styles.addStop}>
-              <TextField
-                label={draft.stops.length === 0 ? 'Add your first stop' : 'Add another stop'}
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Search for a place"
-                autoCorrect={false}
-                returnKeyType="search"
-              />
-              {search.searching ? <ActivityIndicator color={colors.crumbStrong} style={styles.spinner} /> : null}
-              {(search.places ?? []).map((place: FoundPlace, i) => (
-                <Pressable
-                  key={`${place.name}-${place.latitude}-${i}`}
-                  accessibilityRole="button"
-                  onPress={() => addStop(place)}
-                  style={({ pressed }) => [styles.result, pressed && styles.pressed]}
-                >
-                  <AppText style={styles.resultName}>{place.name}</AppText>
-                  {place.address ? <AppText variant="meta">{place.address}</AppText> : null}
-                </Pressable>
-              ))}
-              {query.trim().length >= 2 ? (
-                <Pressable accessibilityRole="button" onPress={() => addStop({ name: query.trim() })} style={({ pressed }) => [styles.result, pressed && styles.pressed]}>
-                  <AppText style={styles.resultName}>Add “{query.trim()}” as your own place</AppText>
-                  <AppText variant="meta">No address or map pin</AppText>
+        {focused ? (
+          <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOut.duration(150)} style={styles.results}>
+            <ScrollView keyboardShouldPersistTaps="handled" style={styles.resultsScroll}>
+              <AppText style={styles.resultsTitle}>{trimmed.length >= 2 ? 'RESULTS' : 'NEARBY'}</AppText>
+              {listed.map((p) => {
+                const n = numberOf(p)
+                const line = [kindLabel(p.kind), p.neighborhood].filter(Boolean).join(' · ') || p.address
+                return (
+                  <Pressable
+                    key={placeId(p)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${n !== null ? 'Remove' : 'Add'} ${p.name}`}
+                    onPress={() => toggle(p)}
+                    style={({ pressed }) => [styles.result, pressed && styles.pressed]}
+                  >
+                    <View style={styles.resultIcon}>
+                      <MapPin size={18} strokeWidth={2} color={colors.muted} />
+                    </View>
+                    <View style={styles.resultText}>
+                      <AppText style={styles.resultName} numberOfLines={1}>
+                        {p.name}
+                      </AppText>
+                      {line ? (
+                        <AppText style={styles.resultMeta} numberOfLines={1}>
+                          {line}
+                        </AppText>
+                      ) : null}
+                    </View>
+                    <View style={[styles.toggle, n !== null && styles.toggleOn]}>
+                      {n !== null ? <Check size={15} strokeWidth={3} color={colors.white} /> : <Plus size={12} strokeWidth={3} color={colors.ink} />}
+                    </View>
+                  </Pressable>
+                )
+              })}
+              {search.searching ? <ActivityIndicator color={colors.muted} style={styles.spinner} /> : null}
+              {trimmed.length >= 2 && !search.searching && listed.length === 0 ? (
+                <AppText style={styles.noResults}>No places match “{trimmed}”.</AppText>
+              ) : null}
+              {trimmed.length < 2 && listed.length === 0 ? (
+                <AppText style={styles.noResults}>
+                  {region.latitudeDelta > 0.05 ? 'Zoom in on the map to see places nearby, or type a name.' : 'Type a place, café or park.'}
+                </AppText>
+              ) : null}
+              {trimmed.length >= 2 ? (
+                <Pressable accessibilityRole="button" onPress={() => addPlace({ name: trimmed })} style={({ pressed }) => [styles.result, pressed && styles.pressed]}>
+                  <View style={styles.resultIcon}>
+                    <Plus size={16} strokeWidth={2.4} color={colors.muted} />
+                  </View>
+                  <View style={styles.resultText}>
+                    <AppText style={styles.resultName} numberOfLines={1}>
+                      Add “{trimmed}” as your own place
+                    </AppText>
+                    <AppText style={styles.resultMeta}>No address or map pin</AppText>
+                  </View>
                 </Pressable>
               ) : null}
-            </View>
-          ) : null}
-        </Section>
-
-        {minutes !== null ? <AppText variant="meta">About {formatMinutes(minutes)} in all (a rough guess from the number of stops).</AppText> : null}
-
-        <Section title="Ready to publish">
-          {publishChecklist(draft).map((item) => (
-            <AppText key={item.key} style={item.done ? styles.done : styles.todo}>
-              {item.done ? '✓' : '○'} {item.label}
-            </AppText>
-          ))}
-        </Section>
-
-        {error ? <AppText style={styles.error}>{error}</AppText> : null}
-        <View style={styles.actions}>
-          <Button
-            label={published ? 'Update trail' : 'Publish'}
-            disabled={!ready || busy !== null}
-            busy={busy === 'publish'}
-            onPress={() => confirmSave('published')}
-          />
-          {!published ? (
-            <Button label="Save draft" variant="secondary" disabled={busy !== null} busy={busy === 'draft'} onPress={() => confirmSave('draft')} />
-          ) : null}
-          {published ? (
-            <Button label="Unpublish (back to draft)" variant="secondary" disabled={busy !== null} busy={busy === 'unpublish'} onPress={() => void unpublish()} />
-          ) : null}
-          {isEditing ? <Button label="Delete trail" variant="ghost" disabled={busy !== null} busy={busy === 'delete'} onPress={confirmDelete} /> : null}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
-  )
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <AppText variant="label">{title}</AppText>
-      {children}
-    </View>
-  )
-}
-
-function StopEditor({
-  stop,
-  index,
-  count,
-  onChange,
-  onMove,
-  onRemove,
-}: {
-  stop: StopDraft
-  index: number
-  count: number
-  onChange: (patch: Partial<StopDraft>) => void
-  onMove: (by: -1 | 1) => void
-  onRemove: () => void
-}) {
-  return (
-    <View style={styles.stop}>
-      <View style={styles.stopHead}>
-        <AppText style={styles.stopNumber}>{index + 1}</AppText>
-        <View style={styles.flex}>
-          <AppText style={styles.resultName}>{stop.placeName}</AppText>
-          <AppText variant="meta">{stop.address || (stop.latitude === null ? 'Your own place (no map pin)' : '')}</AppText>
-        </View>
+            </ScrollView>
+          </Animated.View>
+        ) : null}
       </View>
-      {index > 0 ? (
-        <View style={styles.chips}>
-          {TRAVEL_OPTIONS.map((t) => (
-            <Chip key={t.value} label={t.label} on={stop.travelMode === t.value} onPress={() => onChange({ travelMode: t.value })} />
-          ))}
+
+      <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} accessibilityLabel="Your stops">
+        <View style={styles.handle} />
+        <View style={styles.sheetHead}>
+          <AppText style={styles.sheetTitle} accessibilityRole="header">
+            {isEditing ? 'Edit trail' : 'New trail'}
+          </AppText>
+          <AppText style={styles.sheetSummary} numberOfLines={1}>
+            {summary}
+          </AppText>
         </View>
+        {count === 0 ? (
+          <AppText style={styles.empty}>
+            Tap the{' '}
+            <View style={styles.inlinePlus}>
+              <Plus size={12} strokeWidth={3} color={colors.ink} />
+            </View>{' '}
+            places on the map or search above. Add them in the order you’d walk.
+          </AppText>
+        ) : null}
+        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+          {draft.stops.map((s, i) => {
+            const next = draft.stops[i + 1]
+            const route = next ? routes[next.key] : undefined
+            const LegIcon = next ? LEG_ICONS[next.travelMode] : null
+            const leg = !next ? null : route && next.travelMode === 'walk' ? routeMinutes(route, 'walk') : next.travelMode !== 'walk' ? TRAVEL_LABELS[next.travelMode] : null
+            const line = [kindLabel(s.kind), s.neighborhood].filter(Boolean).join(' · ') || s.address || (s.latitude === null ? 'Your own place' : '')
+            return (
+              <Animated.View key={s.key} entering={FadeIn.duration(250)} layout={LinearTransition.springify().damping(20)}>
+                <View style={styles.stop}>
+                  <View style={styles.stopNumber}>
+                    <AppText style={styles.stopNumberText}>{i + 1}</AppText>
+                  </View>
+                  <View style={styles.resultText}>
+                    <AppText style={styles.stopName} numberOfLines={1}>
+                      {s.placeName}
+                    </AppText>
+                    {line ? (
+                      <AppText style={styles.resultMeta} numberOfLines={1}>
+                        {line}
+                      </AppText>
+                    ) : null}
+                  </View>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Move up" disabled={i === 0} onPress={() => moveUp(i)} hitSlop={4} style={styles.iconButton}>
+                    <ChevronUp size={17} strokeWidth={2.4} color={i === 0 ? colors.lineStrong : colors.ink2} />
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${s.placeName}`} onPress={() => removeAt(i)} hitSlop={4} style={[styles.iconButton, styles.remove]}>
+                    <X size={14} strokeWidth={2.6} color={colors.ink2} />
+                  </Pressable>
+                </View>
+                {leg && LegIcon ? (
+                  <View style={styles.leg}>
+                    <LegIcon size={13} strokeWidth={2} color={colors.muted} />
+                    <AppText style={styles.legText}>{leg}</AppText>
+                  </View>
+                ) : null}
+              </Animated.View>
+            )
+          })}
+        </ScrollView>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !can }}
+          onPress={() => {
+            if (!can) return
+            tapLight()
+            blur()
+            setError(null)
+            setStep('finish')
+          }}
+          style={[styles.next, can && styles.nextOn]}
+        >
+          <AppText style={[styles.nextText, can && styles.nextTextOn]}>
+            {count === 0 ? 'Add at least 2 places' : count === 1 ? 'Add one more place' : 'Next'}
+          </AppText>
+        </Pressable>
+      </View>
+
+      {step === 'finish' ? (
+        <FinishSheet
+          draft={draft}
+          name={name}
+          category={category}
+          summary={summary}
+          published={published}
+          busy={busy === 'draft' || busy === 'published' ? busy : null}
+          error={error}
+          onName={(title) => update({ title })}
+          onCategory={(c) => update({ category: c })}
+          onCustomCategory={(customCategory) => update({ customCategory })}
+          onVisibility={(visibility) => update({ visibility })}
+          onDetails={() => setDetailsOpen(true)}
+          onSaveDraft={() => confirmSave('draft')}
+          onPublish={() => confirmSave('published')}
+          onBack={() => setStep('stops')}
+        />
       ) : null}
-      <TextField
-        label="Crumb (optional): something to do here"
-        value={stop.crumb}
-        onChangeText={(crumb) => onChange({ crumb })}
-        placeholder="Try the cannoli"
-        maxLength={200}
+
+      {step === 'made' && made ? (
+        <MadeScreen
+          made={made}
+          name={name}
+          summary={summary}
+          onMyTrails={() => {
+            router.back()
+            router.navigate('/saved')
+          }}
+          onDone={() => router.back()}
+        />
+      ) : null}
+
+      <DetailsSheet
+        open={detailsOpen}
+        draft={draft}
+        editing={editing?.status ?? null}
+        busy={busy !== null}
+        onClose={() => setDetailsOpen(false)}
+        onDescription={(description) => update({ description })}
+        onStop={updateStop}
+        onCost={(cost) => update({ cost })}
+        onUnpublish={() => void unpublish()}
+        onDelete={confirmDelete}
       />
-      <View style={styles.stopActions}>
-        <Button label="Up" variant="ghost" disabled={index === 0} onPress={() => onMove(-1)} />
-        <Button label="Down" variant="ghost" disabled={index === count - 1} onPress={() => onMove(1)} />
-        <Button label="Remove" variant="ghost" onPress={onRemove} />
-      </View>
     </View>
   )
 }
+
+/** Rough distance for sorting (degrees; fine across a few blocks). */
+const dist = (a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) =>
+  (a.latitude - b.latitude) ** 2 + ((a.longitude - b.longitude) * 0.74) ** 2
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  content: { padding: 16, gap: 20 },
-  multiline: { minHeight: 80, textAlignVertical: 'top', paddingTop: 12 },
-  section: { gap: 10 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  addStop: { gap: 6 },
-  spinner: { alignSelf: 'flex-start' },
-  result: { paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.small, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  pressed: { backgroundColor: colors.sand },
-  resultName: { fontFamily: fonts.semibold, fontSize: text.md, color: colors.ink },
-  stop: { gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  stopHead: { flexDirection: 'row', gap: 10 },
-  stopNumber: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.crumbStrong, width: 20 },
-  stopActions: { flexDirection: 'row', justifyContent: 'flex-end' },
-  done: { fontFamily: fonts.medium, fontSize: text.base, color: colors.green },
-  todo: { fontFamily: fonts.medium, fontSize: text.base, color: colors.muted },
-  error: { color: colors.crumbDeep, fontSize: text.sm },
-  actions: { gap: 10 },
+  flex: { flex: 1, backgroundColor: colors.sand },
+  glass: {
+    backgroundColor: 'rgba(250,249,246,0.94)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.85)',
+    shadowColor: colors.ink,
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  close: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  closeFloating: { position: 'absolute', left: 12 },
+  top: { position: 'absolute', left: 12, right: 12, gap: 8, zIndex: 5 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 14, borderRadius: 999 },
+  searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: text.md, color: colors.ink },
+  results: {
+    borderRadius: 18,
+    backgroundColor: colors.white,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 12 },
+  },
+  resultsScroll: { maxHeight: 360, paddingVertical: 6 },
+  resultsTitle: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 4, fontFamily: fonts.bold, fontSize: text.xs, letterSpacing: 0.5, color: colors.muted },
+  result: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  pressed: { backgroundColor: colors.paper },
+  resultIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  resultText: { flex: 1, minWidth: 0, gap: 2 },
+  resultName: { fontFamily: fonts.semibold, fontSize: text.base, color: colors.ink },
+  resultMeta: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
+  toggle: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
+  toggleOn: { backgroundColor: colors.ink },
+  spinner: { paddingVertical: 12 },
+  noResults: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14, fontFamily: fonts.regular, fontSize: 14, color: colors.ink2 },
+  sheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 4,
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    paddingTop: 8,
+    paddingHorizontal: 18,
+    gap: 10,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.14,
+    shadowRadius: 17,
+    shadowOffset: { width: 0, height: -10 },
+  },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 5, backgroundColor: colors.lineStrong },
+  sheetHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  sheetTitle: { fontFamily: fonts.extrabold, fontSize: 20, letterSpacing: -0.4, color: colors.ink },
+  sheetSummary: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: text.sm, color: colors.muted },
+  empty: { paddingTop: 6, paddingBottom: 4, fontFamily: fonts.regular, fontSize: text.base, lineHeight: 22, color: colors.ink2 },
+  inlinePlus: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: 4 }] },
+  list: { maxHeight: 236, flexGrow: 0 },
+  stop: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
+  stopNumber: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: colors.crumb, alignItems: 'center', justifyContent: 'center' },
+  stopNumberText: { fontFamily: fonts.extrabold, fontSize: text.xs, color: colors.ink },
+  stopName: { fontFamily: fonts.bold, fontSize: text.md, color: colors.ink },
+  iconButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  remove: { backgroundColor: colors.sand },
+  leg: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 38, paddingVertical: 2 },
+  legText: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.muted },
+  next: { height: 54, borderRadius: 999, backgroundColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  nextOn: { backgroundColor: colors.ink },
+  nextText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.muted },
+  nextTextOn: { color: colors.white },
 })

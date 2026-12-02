@@ -2,13 +2,15 @@
  * Set up your profile (prototype Onboarding board, step 7): your initials, Name, and
  * @username (required: 3–30 lowercase letters, numbers or underscores; a taken one is
  * refused), through the API (PUT /v1/me/profile), then on to Find your friends. New
- * accounts land here from the welcome or the root layout. It doubles as Edit profile
- * (with a header and a bio, up to 500 characters), which goes back when saved. The
+ * accounts land here from the welcome or the root layout; Name is required (a name made
+ * from the email doesn't count) and "Not you? Log out" means it's never a dead end. It
+ * doubles as Edit profile (its own top bar with Cancel, and a bio up to 500 characters),
+ * which goes back when saved. The
  * board's photo upload and birthday aren't here yet (no upload or birthday is stored).
  */
 import { useState } from 'react'
-import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
-import { Stack, useRouter } from 'expo-router'
+import { Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
+import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppText } from '@/components/AppText'
 import { StateView } from '@/components/StateView'
@@ -21,16 +23,18 @@ const USERNAME = /^[a-z0-9_]{3,30}$/
 
 export default function OnboardingScreen() {
   const { session, profile, profileLoading } = useSession()
+  // A name the database made from the email ("cchendominic") isn't your name: start empty.
+  const emailName = session?.user.email?.split('@')[0]?.toLowerCase() ?? null
+  const savedName = profile?.displayName ?? ''
+  const startName = !profile?.username && savedName.toLowerCase() === emailName ? '' : savedName
   if (!session || !api) return <StateView kind="message" title="Log in first" body="Log in to set up your profile." />
   if (profileLoading) return <StateView kind="loading" />
   // Keyed by account so the fields start from that account's saved values.
-  return (
-    <ProfileForm key={session.user.id} initialUsername={profile?.username ?? ''} initialName={profile?.displayName ?? ''} initialBio={profile?.bio ?? ''} />
-  )
+  return <ProfileForm key={session.user.id} initialUsername={profile?.username ?? ''} initialName={startName} initialBio={profile?.bio ?? ''} />
 }
 
 function ProfileForm({ initialUsername, initialName, initialBio }: { initialUsername: string; initialName: string; initialBio: string }) {
-  const { refreshProfile } = useSession()
+  const { refreshProfile, signOut } = useSession()
   const router = useRouter()
   const [username, setUsername] = useState(initialUsername)
   const [displayName, setDisplayName] = useState(initialName)
@@ -43,6 +47,7 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
 
   async function save() {
     const name = username.trim().toLowerCase()
+    if (!editing && displayName.trim() === '') return setFormError('Add your name, so friends know it’s you.')
     if (!USERNAME.test(name)) return setUsernameError('Use 3–30 lowercase letters, numbers or underscores.')
     if (displayName.trim().length > 80) return setFormError('Use a display name of 80 characters or fewer.')
     if (bio.trim().length > 500) return setFormError('Keep your bio to 500 characters or fewer.')
@@ -72,9 +77,23 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
     .slice(0, 2)
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior="padding">
-      <Stack.Screen options={{ headerShown: editing, title: 'Edit profile' }} />
-      <ScrollView contentContainerStyle={[styles.screen, { paddingTop: editing ? 20 : insets.top + 42 }]} keyboardShouldPersistTaps="handled">
+    <View style={styles.flex}>
+      {editing ? (
+        <View style={[styles.bar, { paddingTop: insets.top }]}>
+          <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={8} style={styles.barSide}>
+            <AppText style={styles.cancel}>Cancel</AppText>
+          </Pressable>
+          <AppText style={styles.barTitle} accessibilityRole="header">
+            Edit profile
+          </AppText>
+          <View style={styles.barSide} />
+        </View>
+      ) : null}
+      <ScrollView
+        contentContainerStyle={[styles.screen, { paddingTop: editing ? 20 : insets.top + 42 }]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         {editing ? null : <StepTitle title="Set up your profile" line="This is how friends will find you." />}
         <View style={styles.avatar} accessibilityElementsHidden>
           <AppText style={styles.initials}>{initials || '?'}</AppText>
@@ -85,8 +104,7 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
           onChangeText={setDisplayName}
           autoComplete="name"
           maxLength={80}
-          placeholder="Maya Chen"
-          hint="Optional."
+          placeholder="Your name"
           error={editing ? null : formError}
         />
         <Field
@@ -98,8 +116,10 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
           autoCorrect={false}
           autoComplete="username"
           maxLength={30}
-          placeholder="maya_c"
+          placeholder="username"
           hint="3–30 lowercase letters, numbers or underscores."
+          returnKeyType="done"
+          onSubmitEditing={() => void save()}
           error={usernameError}
         />
         {editing ? (
@@ -117,10 +137,18 @@ function ProfileForm({ initialUsername, initialName, initialBio }: { initialUser
       </ScrollView>
       <BottomButton
         label={busy ? 'Saving…' : editing ? 'Save changes' : 'Continue'}
-        enabled={!busy && username.trim().length > 0}
+        enabled={!busy && username.trim().length > 0 && (editing || displayName.trim().length > 0)}
         onPress={() => void save()}
+        below={
+          editing ? null : (
+            // Never a dead end: a new account can always back out.
+            <Pressable accessibilityRole="button" onPress={() => void signOut()} hitSlop={8} style={styles.logOut}>
+              <AppText style={styles.logOutText}>Not you? Log out</AppText>
+            </Pressable>
+          )
+        }
       />
-    </KeyboardAvoidingView>
+    </View>
   )
 }
 
@@ -158,6 +186,12 @@ function Field({
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: colors.line },
+  barSide: { width: 70, height: 44, justifyContent: 'center' },
+  barTitle: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink },
+  cancel: { fontFamily: fonts.semibold, fontSize: text.md, color: colors.ink2 },
+  logOut: { alignSelf: 'center', paddingVertical: 4 },
+  logOutText: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.muted },
   screen: { paddingHorizontal: 20, paddingBottom: 140, gap: 16 },
   avatar: {
     alignSelf: 'center',

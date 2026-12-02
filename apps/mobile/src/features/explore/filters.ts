@@ -1,13 +1,16 @@
 /**
- * Explore's filters and search, matching the website (apps/web/src/features/explore/
- * filters.ts and api.ts): category, neighborhood, cost, length and Open late go to
- * GET /v1/trails; the search box filters the loaded trails on the phone by title,
- * description, neighborhood and stop names, as the website does. Used by ForYouFeed.
+ * Explore's sort, filters and search (the redesign's filter sheet): sort by Newest or
+ * Trending; category, neighborhood, cost, length and Late night go to GET /v1/trails;
+ * the search box filters the loaded trails on the phone by title, description,
+ * neighborhood and stop names, as the website does. Used by DiscoverFeed and FilterSheet.
  */
 import type { Category, FeedTrail, TrailListFilters } from '@breadcrumb/contracts'
-import { CATEGORY_OPTIONS } from '@/features/make/draft'
+import { categoryLabel } from '@/lib/trailFormat'
+
+export type Sort = 'newest' | 'trending'
 
 export type Filters = {
+  sort: Sort
   category: Category | null
   neighborhood: string | null
   /** An index into COST_OPTIONS, or null for any cost. */
@@ -16,16 +19,23 @@ export type Filters = {
   late: boolean
 }
 
-export const NO_FILTERS: Filters = { category: null, neighborhood: null, cost: null, maxMinutes: null, late: false }
+export const NO_FILTERS: Filters = { sort: 'newest', category: null, neighborhood: null, cost: null, maxMinutes: null, late: false }
 
-/** The website's categories, with "Other" for the custom ones. */
-export const CATEGORY_CHOICES = CATEGORY_OPTIONS.map((o) => ({ value: o.value, label: o.value === 'other' ? 'Other' : o.label }))
+export const SORT_OPTIONS: { value: Sort; label: string }[] = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'trending', label: 'Trending' },
+]
 
-export const COST_OPTIONS: { label: string; min?: number; max?: number }[] = [
+const CATEGORIES: Category[] = ['food_drink', 'outdoors', 'arts_culture', 'shopping', 'attractions', 'affordable', 'other']
+
+/** The short category names the cards use (Food, Outdoors, Arts…). */
+export const CATEGORY_CHOICES = CATEGORIES.map((value) => ({ value, label: categoryLabel(value) ?? value }))
+
+export const COST_OPTIONS: { label: string; max: number }[] = [
   { label: 'Free', max: 0 },
   { label: 'Under $10', max: 10 },
-  { label: 'Under $25', max: 25 },
-  { label: '$25+', min: 25 },
+  { label: 'Under $20', max: 20 },
+  { label: 'Under $40', max: 40 },
 ]
 
 export const LENGTH_OPTIONS = [
@@ -35,19 +45,20 @@ export const LENGTH_OPTIONS = [
 ]
 
 export function toApiFilters(f: Filters): TrailListFilters {
-  const cost = f.cost === null ? undefined : COST_OPTIONS[f.cost]
   return {
     category: f.category ?? undefined,
     neighborhood: f.neighborhood ?? undefined,
-    minCost: cost?.min,
-    maxCost: cost?.max,
+    maxCost: f.cost === null ? undefined : COST_OPTIONS[f.cost]?.max,
     maxMinutes: f.maxMinutes ?? undefined,
     lateNight: f.late || undefined,
   }
 }
 
+/** How many filters are on (Trending counts, so the Filters button shows its dot). */
 export function activeFilterCount(f: Filters): number {
-  return [f.category, f.neighborhood, f.cost, f.maxMinutes].filter((v) => v !== null).length + (f.late ? 1 : 0)
+  return (
+    [f.category, f.neighborhood, f.cost, f.maxMinutes].filter((v) => v !== null).length + (f.late ? 1 : 0) + (f.sort === 'newest' ? 0 : 1)
+  )
 }
 
 /** The website's search: title, description, neighborhood or a stop name contains the text. */

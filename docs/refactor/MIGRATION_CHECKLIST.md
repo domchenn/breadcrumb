@@ -164,7 +164,7 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     - Checks: mobile lint (token drift), typecheck and the `expo export` iOS build.
   - Account required, Google sign-in, white pages (owner, 2026-12-02): in review (PR from feat/account-and-google; builds on fix/onboarding-phone-feedback).
     - Signed out, only the welcome and Log in exist (Stack.Protected in the root layout); logging out or deleting your account lands on the welcome. The welcome's "Not now" is gone; trails picked there are saved once you're in.
-    - Continue with Google on the welcome's account sheet (with "Use email instead") and on Log in. Needs the Google provider set up in Supabase (DECISIONS, 2026-12-02) and a new native build (expo-web-browser). A Google account's name fills in Set up your profile.
+    - Continue with Google on the welcome's account sheet (with "Use email instead") and on Log in. Reuses each Supabase project's existing Google provider; needs `breadcrumb://auth-callback` in Redirect URLs (DECISIONS, 2026-12-02) and a new native build (expo-web-browser). A Google account's name fills in Set up your profile.
     - Screen and header backgrounds are white (theme/navigation, StateView).
     - Next: find friends from your contacts (ask for contacts on Find your friends; match on the server without storing them).
   - Then: Nearby (Closest, Near the T), M24 and Sign in with Apple.

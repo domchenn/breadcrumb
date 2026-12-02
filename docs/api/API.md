@@ -603,10 +603,11 @@ A trail as listed on a profile tab or in `GET /v1/me/trails`:
 {
   "id": "…", "title": "Harbor sunset loop", "category": "outdoors", "customCategory": null,
   "scheduledAt": null, "estimatedCost": 25, "durationMinutes": 180, "neighborhood": "Seaport",
-  "trailStatus": "published", "completedAt": null, "myRating": null
+  "trailStatus": "published", "visibility": "public", "completedAt": null, "myRating": null
 }
 ```
 - `trailStatus` is a `SidequestStatus`. `draft` only appears on your own made trails.
+- `visibility` is who can see the trail (`public`, `friends` or `close_friends`). Added 2026-12-01; older API versions leave it out.
 - `myRating` is your overall rating, filled in on finished trails you rated.
 
 ### SavedTrail

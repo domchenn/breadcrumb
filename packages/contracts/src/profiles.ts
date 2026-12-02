@@ -5,7 +5,7 @@
  * Profile fields keep the web's snake_case (they come straight from `profiles`).
  */
 import { z } from 'zod'
-import { Category, SidequestStatus } from './values.js'
+import { Category, SidequestStatus, TrailVisibility } from './values.js'
 
 const Uuid = z.uuid()
 const Timestamp = z.string().describe('ISO 8601 timestamp')
@@ -62,6 +62,8 @@ export const ProfileTrail = z.object({
   neighborhood: z.string().nullable(),
   /** sidequests.status: 'draft' only ever appears on your own Made tab. */
   trailStatus: SidequestStatus,
+  /** Who can see it (public, friends, close friends). Missing from older API versions. */
+  visibility: TrailVisibility.optional(),
   completedAt: Timestamp.nullable(),
   /** Your overall rating (mean of the four scores), on Finished trails you rated. */
   myRating: z.number().min(1).max(5).nullable(),

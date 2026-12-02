@@ -141,6 +141,10 @@ describe.each(viewers)('viewer: %s', (viewer) => {
     }[viewer]
     expect(sorted(viaApi.map((t) => t.id))).toEqual(sorted(expected))
     expect(() => ProfileTrailList.parse({ trails: viaApi })).not.toThrow()
+    // Each trail says who can see it.
+    const friendsOnly = viaApi.find((t) => t.id === made.friends)
+    if (friendsOnly) expect(friendsOnly.visibility).toBe('friends')
+    expect(viaApi.find((t) => t.id === made.published)?.visibility).toBe('public')
   })
 
   it("stats count what this viewer may see; finished count is the owner's alone", async () => {

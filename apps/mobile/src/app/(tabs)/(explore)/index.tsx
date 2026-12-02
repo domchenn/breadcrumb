@@ -1,17 +1,19 @@
 /**
- * Explore (prototype Explore board), on white. The header has the "breadcrumb" wordmark
- * (it animates to "Boston" once the feed scrolls, components/HeaderSwap) with Search and Filters (Discover only,
- * with a dot when any filter or Trending is on; it opens FilterSheet), then Discover |
- * Following tabs with a sliding underline; swipe sideways between them. Search opens a
- * box under the header that narrows Discover on the phone. A dark Map pill floats above
- * the tab bar and slides up the map (ExploreMap), which shares the search and filters.
- * Works signed out, like the website.
+ * Explore (prototype Explore board), on white. The header floats over the feed: solid
+ * white at the top, frosted once cards scroll under it. It has the "breadcrumb" wordmark
+ * (it animates to "Boston" once the feed scrolls, components/HeaderSwap) with Search and
+ * Filters (Discover only, with a dot when any filter or Trending is on; it opens
+ * FilterSheet), then Discover | Following tabs with a sliding underline; swipe sideways
+ * between them. Search opens a box under the header that narrows Discover on the phone.
+ * A dark Map pill floats above the tab bar and slides up the map (ExploreMap), which
+ * shares the search and filters.
  */
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Animated as RNAnimated, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { BlurView } from 'expo-blur'
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ListFilter, Map as MapIcon, MapPin, Search, X } from 'lucide-react-native'
+import { ListFilter, Map as MapIcon, Navigation, Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { HeaderSwap } from '@/components/HeaderSwap'
 import { PressableScale } from '@/components/PressableScale'
@@ -58,6 +60,7 @@ export default function ExploreScreen() {
   const [query, setQuery] = useState('')
   const [mapOpen, setMapOpen] = useState(false)
   const [scrolled, setScrolled] = useState([false, false])
+  const [barHeight, setBarHeight] = useState(0)
   const neighborhoods = useNeighborhoods()
   const pager = useRef<ComponentRef<typeof ScrollView>>(null)
   const [pagerX] = useState(() => new RNAnimated.Value(0))
@@ -87,7 +90,9 @@ export default function ExploreScreen() {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.bar, { paddingTop: insets.top }]}>
+      {/* Floats over the feed: solid white at the top, frosted once cards scroll under it (the board's 86% white with a blur). */}
+      <View style={[styles.bar, { paddingTop: insets.top }]} onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}>
+        <BarBackground frosted={collapsed} />
         <View style={styles.titleRow}>
           <HeaderSwap
             collapsed={collapsed}
@@ -100,7 +105,8 @@ export default function ExploreScreen() {
             }
             small={
               <View style={styles.city}>
-                <MapPin size={16} strokeWidth={2.25} color={colors.ink} />
+                {/* A filled location arrow pointing up-left, in the brand orange. */}
+                <Navigation size={15} strokeWidth={2} color={colors.crumb} fill={colors.crumb} style={styles.cityIcon} />
                 <AppText style={styles.cityText}>Boston</AppText>
               </View>
             }
@@ -176,10 +182,10 @@ export default function ExploreScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ width }}>
-          <DiscoverFeed filters={filters} query={query} onClearFilters={() => setFilters(NO_FILTERS)} onScrolled={setScrolledOn(0)} />
+          <DiscoverFeed filters={filters} query={query} onClearFilters={() => setFilters(NO_FILTERS)} onScrolled={setScrolledOn(0)} topInset={barHeight} />
         </View>
         <View style={{ width }}>
-          <FriendsFeed onScrolled={setScrolledOn(1)} />
+          <FriendsFeed onScrolled={setScrolledOn(1)} topInset={barHeight} />
         </View>
       </RNAnimated.ScrollView>
 
@@ -216,6 +222,22 @@ export default function ExploreScreen() {
   )
 }
 
+/** The header's background: white, cross-fading to frosted glass (blur + 86% white) in 200 ms. */
+function BarBackground({ frosted }: { frosted: boolean }) {
+  const solid = useSharedValue(frosted ? 0 : 1)
+  useEffect(() => {
+    solid.set(withTiming(frosted ? 0 : 1, { duration: 200 }))
+  }, [frosted, solid])
+  const fade = useAnimatedStyle(() => ({ opacity: solid.get() }))
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, styles.frost]} />
+      <Animated.View style={[StyleSheet.absoluteFill, styles.solid, fade]} />
+    </View>
+  )
+}
+
 /** The dark Map pill above the tab bar; it fades out while the map is open (the board's 0.25 s). */
 function MapPill({ hidden, bottom, onPress }: { hidden: boolean; bottom: number; onPress: () => void }) {
   const opacity = useSharedValue(hidden ? 0 : 1)
@@ -235,10 +257,13 @@ function MapPill({ hidden, bottom, onPress }: { hidden: boolean; bottom: number;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
-  bar: { backgroundColor: colors.white, zIndex: 2 },
+  bar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
+  frost: { backgroundColor: 'rgba(255,255,255,0.86)' },
+  solid: { backgroundColor: colors.white },
   titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6 },
   wordmark: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -1.1, color: colors.ink },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cityIcon: { transform: [{ rotate: '-90deg' }] },
   cityText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, letterSpacing: -0.2 },
   actions: { flexDirection: 'row' },
   headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

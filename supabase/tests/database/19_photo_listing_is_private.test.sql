@@ -43,10 +43,10 @@ select policies_are('storage', 'objects', array[
   'Users replace their own trail photos',
   'Users delete their own trail photos; admins delete any',
   'Photos are readable by people who can see their trail',
-  'Users add photos to trails they saved, started or finished',
+  'Creators and people with the trail saved, started or finished add photos',
   'Uploaders, the trail''s creator and moderators delete photos',
   'Moderators move older photos into private storage'
-], 'no other storage.objects policies (the public read is gone; admins added by let_admins_remove_photo_files; private bucket by add_private_photo_storage)');
+], 'no other storage.objects policies (the public read is gone; admins added by let_admins_remove_photo_files; private bucket by add_private_photo_storage; its insert policy renamed by let_creators_add_photos_to_their_trails)');
 
 select * from finish();
 rollback;

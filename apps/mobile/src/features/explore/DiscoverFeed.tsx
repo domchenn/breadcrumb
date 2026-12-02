@@ -20,12 +20,15 @@ export function DiscoverFeed({
   query,
   onClearFilters,
   onScrolled,
+  topInset = 0,
 }: {
   filters: Filters
   query: string
   onClearFilters: () => void
   /** Whether the list has scrolled past its top (Explore's header shrinks). */
   onScrolled?: (scrolled: boolean) => void
+  /** Room for Explore's header, which floats over the list so cards scroll under it. */
+  topInset?: number
 }) {
   const router = useRouter()
   const { session } = useSession()
@@ -67,10 +70,13 @@ export function DiscoverFeed({
         </Animated.View>
       )}
       ItemSeparatorComponent={Gap}
-      contentContainerStyle={styles.list}
+      contentContainerStyle={[styles.list, { paddingTop: 10 + topInset }]}
+      scrollIndicatorInsets={{ top: topInset }}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.crumbStrong} />}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.crumbStrong} progressViewOffset={topInset} />
+      }
       ListEmptyComponent={
         state.status === 'loading' ? (
           <View style={styles.loading}>

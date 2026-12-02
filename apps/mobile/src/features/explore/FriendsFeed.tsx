@@ -31,7 +31,14 @@ function shortName(person: TrailCreator): string {
 const VERBS: Record<ActivityItem['kind'], string> = { made: 'made a new trail,', finished: 'finished' }
 
 /** `onScrolled` says whether the list has scrolled past its top (Explore's header shrinks). */
-export function FriendsFeed({ onScrolled }: { onScrolled?: (scrolled: boolean) => void }) {
+export function FriendsFeed({
+  onScrolled,
+  topInset = 0,
+}: {
+  onScrolled?: (scrolled: boolean) => void
+  /** Room for Explore's header, which floats over the list so cards scroll under it. */
+  topInset?: number
+}) {
   const router = useRouter()
   const { session, loading } = useSession()
   const userId = session?.user.id ?? null
@@ -54,15 +61,23 @@ export function FriendsFeed({ onScrolled }: { onScrolled?: (scrolled: boolean) =
     }, [load]),
   )
 
-  if (loading) return <StateView kind="loading" />
+  if (loading) {
+    return (
+      <View style={[styles.flex, { paddingTop: topInset }]}>
+        <StateView kind="loading" />
+      </View>
+    )
+  }
   if (!userId) {
     return (
-      <StateView
-        kind="message"
-        title="See what friends are up to"
-        body="Log in to see the trails your friends make and finish."
-        action={{ label: 'Log in', onPress: () => router.push('/sign-in') }}
-      />
+      <View style={[styles.flex, { paddingTop: topInset }]}>
+        <StateView
+          kind="message"
+          title="See what friends are up to"
+          body="Log in to see the trails your friends make and finish."
+          action={{ label: 'Log in', onPress: () => router.push('/sign-in') }}
+        />
+      </View>
     )
   }
 
@@ -76,9 +91,11 @@ export function FriendsFeed({ onScrolled }: { onScrolled?: (scrolled: boolean) =
     <ScrollView
       scrollEventThrottle={32}
       onScroll={(e) => onScrolled?.(e.nativeEvent.contentOffset.y > 24)}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: 14 + topInset }]}
+      scrollIndicatorInsets={{ top: topInset }}
       refreshControl={
         <RefreshControl
+          progressViewOffset={topInset}
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true)
@@ -190,7 +207,8 @@ function ActivityRow({ item, trail }: { item: ActivityItem; trail: TrailCard }) 
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 14, paddingBottom: 140 },
+  flex: { flex: 1 },
+  content: { paddingBottom: 140 },
   side: { paddingHorizontal: 16 },
   find: {
     height: 44,

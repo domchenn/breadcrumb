@@ -242,7 +242,7 @@ export default function WelcomeScreen() {
               onPress={() => void locate()}
               style={[styles.location, located && styles.locationOn]}
             >
-              <Navigation size={20} strokeWidth={2.2} color={colors.blue} />
+              <Navigation size={19} strokeWidth={2} color={colors.crumb} fill={colors.crumb} style={styles.arrow} />
               <View style={styles.locationText}>
                 <AppText style={styles.locationTitle}>{located ? `You’re near ${near}` : near === 'busy' ? 'Finding you…' : 'Use my location'}</AppText>
                 <AppText style={styles.locationSub}>
@@ -262,7 +262,13 @@ export default function WelcomeScreen() {
                       onPress={() => update({ hoods: toggle(taste.hoods, h) })}
                       lead={
                         located && h === near ? (
-                          <Navigation size={13} strokeWidth={2.4} color={taste.hoods.includes(h) ? colors.white : colors.blue} />
+                          <Navigation
+                            size={13}
+                            strokeWidth={2.4}
+                            color={taste.hoods.includes(h) ? colors.white : colors.crumb}
+                            fill={taste.hoods.includes(h) ? colors.white : colors.crumb}
+                            style={styles.arrow}
+                          />
                         ) : undefined
                       }
                     />
@@ -356,7 +362,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  locationOn: { borderColor: colors.blue },
+  locationOn: { borderColor: colors.crumb },
+  /** Lucide's arrow points up-right; the board's points up-left. */
+  arrow: { transform: [{ rotate: '-90deg' }] },
   locationText: { flex: 1, gap: 1 },
   locationTitle: {
     fontFamily: fonts.bold,

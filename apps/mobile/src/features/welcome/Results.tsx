@@ -36,6 +36,18 @@ import { BottomButton } from './parts'
 import type { Pick } from './taste'
 
 const RING = 52
+
+/** The account sheet floats this far from the screen's sides and bottom (the board's 8). */
+const SHEET_INSET = 8
+
+/**
+ * Bottom corners that follow the iPhone's own rounded screen corners at SHEET_INSET from
+ * them, like iOS's floating sheets (the top corners stay at the board's 34). iOS doesn't tell apps the screen's corner radius, so this
+ * uses Apple's known sizes: about 62 pt on the 402 pt and wider Pro phones, 55 pt before.
+ */
+function concentricRadius(screenWidth: number): number {
+  return (screenWidth >= 402 ? 62 : 55) - SHEET_INSET
+}
 const AROUND = 2 * Math.PI * RING
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle)
@@ -253,6 +265,7 @@ export function AccountSheet({
   onClose: () => void
 }) {
   const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
   const thumbs = picks.slice(0, 3)
   return (
     <View style={[StyleSheet.absoluteFill, styles.layer]}>
@@ -260,10 +273,18 @@ export function AccountSheet({
         <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.flex} />
       </Animated.View>
       <Animated.View
-        entering={SlideInDown.springify().damping(20)}
+        entering={SlideInDown.duration(350).easing(Easing.bezier(0.2, 0.8, 0.2, 1))}
         accessibilityViewIsModal
         accessibilityLabel={signIn ? 'Log in' : 'Create account'}
-        style={[styles.sheet, { bottom: Math.max(8, insets.bottom - 18) }]}
+        style={[
+          styles.sheet,
+          // The bottom corners follow the screen's; the top ones keep the board's 34.
+          {
+            borderBottomLeftRadius: concentricRadius(width),
+            borderBottomRightRadius: concentricRadius(width),
+            paddingBottom: 22 + Math.max(0, insets.bottom - 20),
+          },
+        ]}
       >
         {!signIn && thumbs.length > 0 ? (
           <View style={styles.thumbs}>
@@ -439,12 +460,13 @@ const styles = StyleSheet.create({
   scrim: { backgroundColor: 'rgba(17,15,13,0.42)' },
   sheet: {
     position: 'absolute',
-    left: 8,
-    right: 8,
+    left: SHEET_INSET,
+    right: SHEET_INSET,
+    bottom: SHEET_INSET,
     paddingTop: 26,
     paddingHorizontal: 22,
-    paddingBottom: 22,
-    borderRadius: 34,
+    borderTopLeftRadius: 34,
+    borderTopRightRadius: 34,
     backgroundColor: colors.white,
     gap: 8,
   },

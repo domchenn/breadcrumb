@@ -6,7 +6,7 @@
  * stops. Used by src/app/make.tsx, which owns the draft and saving.
  */
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
-import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated'
+import Animated, { Easing, FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronRight } from 'lucide-react-native'
 import type { Category, TrailVisibility } from '@breadcrumb/contracts'
@@ -77,7 +77,7 @@ export function FinishSheet({
       </Animated.View>
       <KeyboardAvoidingView behavior="padding" style={styles.bottom} pointerEvents="box-none">
         <Animated.View
-          entering={SlideInDown.springify().damping(22)}
+          entering={SlideInDown.duration(350).easing(Easing.bezier(0.2, 0.8, 0.2, 1))}
           exiting={SlideOutDown}
           accessibilityViewIsModal
           accessibilityLabel="Finish your trail"

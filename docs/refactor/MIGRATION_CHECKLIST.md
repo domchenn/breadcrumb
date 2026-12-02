@@ -58,7 +58,7 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
       - cards: swipe them and the map glides to that pin; tap the selected card to open the trail;
       - the full list.
     - Left out until the data or location work exists: friend faces on pins ("Priya did this"), the "Allston · 1" bubble for trails off screen, number clusters, and Closest.
-  - Redesign, My Trails (replaces Saved): in review (PR from feat/my-trails-redesign). It follows the "My Trails · Prototype Functional" board on one off-white background.
+  - Redesign, My Trails (replaces Saved): merged ([PR #178](https://github.com/domchenn/breadcrumb/pull/178)). It follows the "My Trails · Prototype Functional" board on one off-white background.
     - "My Trails" title, Search your trails, and In progress · Saved · Finished · Created chips with counts.
     - The right side of each row depends on the chip:
       - In progress: a ring with your stop from this phone; tapping opens the active trail.
@@ -68,7 +68,21 @@ Breadcrumb is now an iOS app. The website becomes a landing page that sends peop
     - Search covers all your trails (title, category, neighborhood, first and last stop) and marks what matched.
     - The tab is now labelled My Trails; its route stays /saved.
     - API: `ProfileTrail.visibility` (optional, additive) for the Created badges. Until it's deployed, published trails show "Published".
-  - Next: You, then Nearby.
+  - The + on its own round button beside the tab bar (like Oura): in review ([PR #179](https://github.com/domchenn/breadcrumb/pull/179)).
+  - Redesign, You: in review (PR from feat/you-redesign). It follows the "You · Prototype Functional" board on one off-white background.
+    - The header has "You" with Share and Settings, your photo or initial, name, @username, and your bio (or "Add a bio").
+    - Crumbs · followers · following; the counts open the lists.
+    - Edit profile (now with a bio) and Share profile (your breadcrumb.boston/u/ link).
+    - Tabs:
+      - Crumbs: your trail photos in a three-column grid, with a viewer ("Crumb 3 of 9", caption, stop · date, From the trail, Newer / Older);
+      - Trails: what you published, with a note that drafts stay in My Trails;
+      - Badges: "N of 6 earned" tiles from the website's badge rules.
+    - API (additive):
+      - `GET /v1/me/photos`: your photos on trails you can still see, with trail and stop;
+      - `PUT /v1/me/profile` takes an optional `bio` (up to 500); `GET` returns it.
+      - Unit tests, plus a photos integration test.
+    - Left out (not stored or tracked yet): home neighborhood, join date, profile photo upload, typed tips, per-trail save / finish counts, and the design's Night owl / Bookworm badges.
+  - Next: Nearby (Closest, Near the T), then M24 and Sign in with Apple.
 - [ ] M22 — Website becomes the landing page: `/` is the landing page from docs/mockups/breadcrumb-landing with Download on the App Store buttons (no sign-up or log-in). Keep `/privacy`, `/terms`, a support/contact page (App Store Connect needs a support URL), the page that email confirmation and password-reset links open, `/admin/reports` until moderation moves elsewhere, and `/trails/:id` share links as a preview (title, stops, link preview image) with Open in the app / Get Breadcrumb. Depends on the App Store listing URL (M27). Was "Next.js scaffold": dropped, the website no longer needs it.
 - [ ] M23 — Retire the website's app screens (Explore, trail pages beyond the share preview, active trail, Make, Saved, profiles, log in) once the app is on the App Store, with redirects to the landing page; remove the web code and dependencies they leave unused. Depends M22, M27. Until then the website keeps working unchanged for existing users. Was "Next.js SEO and web parity": dropped.
 

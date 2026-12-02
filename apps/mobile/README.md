@@ -51,7 +51,7 @@ From the repo root, the usual commands include the app:
 
 ## What's in the app so far
 
-- **Tabs:** **Explore · Map · + · My Trails · You** (Apple's tab bar; **+** opens Make a trail).
+- **Tabs:** **Explore · Map · My Trails · You** in Apple's tab bar, with the **+** (Make a trail) on its own round button at the end (iOS 26.1+).
 - **Explore** (the redesign):
   - **Discover:** a trail card per trail, with its photos (or the real map and "No photos yet"), the creator, the stats and its stops opening to show the crumbs, plus a bookmark.
   - Search (the magnifier) and a Filters sheet: sort by Newest or Trending; category, neighborhood, cost, length and Late night.
@@ -64,7 +64,7 @@ From the repo root, the usual commands include the app:
   - profiles, follow and unfollow, follower and following lists, Find people;
   - Private account and Close friends;
   - Report and Block, and Blocked people.
-- **You:** stats, badges (milestones, weekly streak, T lines and neighborhoods explored), your trails, and Settings (Edit profile, privacy, legal links, Log out, Delete account).
+- **You** (the redesign): your photo, name, @username and bio; crumbs · followers · following; Edit profile (now with a bio) and Share profile. Tabs: Crumbs (your trail photos, with a viewer), Trails (what you published) and Badges. Settings has privacy, legal links, Log out and Delete account.
 - **Log in / Create account** with email and password. New accounts pick a username next.
 - **The login session is stored encrypted on the phone,** as Supabase's Expo guide recommends: the key is in the iPhone Keychain (expo-secure-store), and the encrypted session is in AsyncStorage. Everything else goes through the API, which gets the signed-in user's access token.
 - **Shared building blocks** in `src/components`: `AppText` (the type scale), `Button`, `TextField`, `StateView` (loading, empty and error states), `TrailRow`, `TrailThumb`, `PersonRow`, `Chip`, `IconButton`, `PhotoStrip`, `TrailMap` and `TabStack` (the stack inside each tab). The tab bar is Apple's own (`expo-router/native-tabs`). Use them instead of styling screens directly, so restyling later stays a small change.

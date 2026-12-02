@@ -2,7 +2,7 @@
  * Photos contract (M16a): a trail's public photos (GET /v1/trails/:trailId/photos,
  * sign-in optional), adding one (POST, the image itself as the request body, with an
  * optional caption and stop in the query) and deleting your own
- * (DELETE /v1/photos/:photoId). The API re-encodes every upload as a clean JPEG with
+ * (DELETE /v1/photos/:photoId), and your own photos across trails (GET /v1/me/photos). The API re-encodes every upload as a clean JPEG with
  * no location or camera data. Same data as the web's lib/api/photos.ts.
  */
 import { z } from 'zod'
@@ -23,6 +23,18 @@ export type TrailPhoto = z.infer<typeof TrailPhoto>
 
 /** Newest first. */
 export const TrailPhotoList = z.object({ photos: z.array(TrailPhoto) })
+
+/** One of your own photos (GET /v1/me/photos), with the trail and stop it was taken at. */
+export const MyPhoto = TrailPhoto.extend({
+  trail: z.object({ id: Uuid, title: z.string() }),
+  /** The stop's place name, if it was added at a stop. */
+  stopName: z.string().nullable(),
+})
+export type MyPhoto = z.infer<typeof MyPhoto>
+
+/** GET /v1/me/photos: your photos on trails you can still see, newest first (the You tab's Crumbs). */
+export const MyPhotoList = z.object({ photos: z.array(MyPhoto) })
+export type MyPhotoList = z.infer<typeof MyPhotoList>
 export type TrailPhotoList = z.infer<typeof TrailPhotoList>
 
 /** POST /v1/trails/:trailId/photos query. The stop must be on this trail. */

@@ -7,7 +7,8 @@
  * you haven't saved or started is 403 and stores nothing; a stop from another trail
  * is 422 and the file is removed again; a non-image is 415. Listing equals the web's
  * query for each viewer (friends-only photos stay hidden). Only the uploader can
- * delete, and the file goes with the row. Throwaway data, localhost only.
+ * delete, and the file goes with the row. Your photos list only your own, with trail and
+ * stop. Throwaway data, localhost only.
  */
 import { randomUUID } from 'node:crypto'
 import { ForbiddenException, NotFoundException, UnprocessableEntityException, UnsupportedMediaTypeException } from '@nestjs/common'
@@ -180,6 +181,17 @@ describe('listing', () => {
     ])
     expect((await service.list(trail.open, null)).find((p) => p.id === legacy)?.url).toBe('https://example.test/old.jpg')
     await sql(`delete from public.quest_photos where id = $1`, [legacy])
+  })
+
+  it('your photos list only your own, each with its trail and stop', async () => {
+    const mine = await service.mine(users.friend)
+    const rows = (await sql(`select id from public.quest_photos where user_id = $1`, [id.friend])).rows.map((r) => r.id)
+    expect(mine.length).toBeGreaterThan(0)
+    expect(mine.every((p) => rows.includes(p.id) && p.uploader?.id === id.friend)).toBe(true)
+    const atStop = mine.find((p) => p.stopId === stop.open)
+    expect(atStop).toMatchObject({ trail: { id: trail.open } })
+    expect(atStop?.stopName).toEqual(expect.any(String))
+    expect((await service.mine(users.stranger)).some((p) => rows.includes(p.id))).toBe(false)
   })
 })
 

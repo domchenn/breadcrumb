@@ -9,12 +9,13 @@
  *   storage policy: only with the trail saved, started or finished), then recorded in
  *   quest_photos (same rule in RLS; the stop must be on that trail). If recording
  *   fails, the stored file is removed again;
- * - deleting: only your own photo (RLS), then its file.
+ * - deleting: only your own photo (RLS), then its file;
+ * - your photos: everything you uploaded, on trails you can still see, with the trail and stop.
  * Links are always made here, never taken from the client.
  */
 import { ForbiddenException, Injectable, Logger, NotFoundException, UnprocessableEntityException } from '@nestjs/common'
 import { randomUUID } from 'node:crypto'
-import type { TrailCreator, TrailPhoto } from '@breadcrumb/contracts'
+import type { MyPhoto, TrailCreator, TrailPhoto } from '@breadcrumb/contracts'
 import type { AuthUser } from '../auth/auth-user.js'
 import { SupabaseClients } from '../supabase/supabase-clients.js'
 import { cleanImage } from './image-cleaner.js'
@@ -52,6 +53,24 @@ export class PhotosService {
     return data.flatMap((row) => {
       const url = links.get(row)
       return url ? [this.toPhoto(row, url)] : []
+    })
+  }
+
+  /** Your own photos, newest first, each with its trail and stop. Trails now hidden from you are left out. */
+  async mine(user: AuthUser): Promise<MyPhoto[]> {
+    const db = this.clients.forUser(user)
+    const { data, error } = await db
+      .from('quest_photos')
+      .select(`${COLUMNS}, trail:sidequests(id, title), stop:sidequest_stops(place_name)`)
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .returns<(Row & { trail: { id: string; title: string } | null; stop: { place_name: string } | null })[]>()
+    if (error) fail(error)
+    const visible = data.filter((row) => row.trail !== null)
+    const links = await photoLinks(db, visible)
+    return visible.flatMap((row) => {
+      const url = links.get(row)
+      return url ? [{ ...this.toPhoto(row, url), trail: row.trail!, stopName: row.stop?.place_name ?? null }] : []
     })
   }
 

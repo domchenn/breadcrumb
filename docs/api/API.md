@@ -212,6 +212,11 @@ The message from `save_trail()` is passed through.
 - `422`: the stop isn't on this trail.
 - `404`: the trail is no longer available.
 
+#### `GET /v1/me/photos` — Your photos
+Sign-in required. Every photo you added, on trails you can still see, newest first (the app's You → Crumbs).
+
+`200` → `{ "photos": MyPhoto[] }`: a [`TrailPhoto`](#trailphoto) plus `trail` (`{ id, title }`) and `stopName` (the stop's place name, or `null`).
+
 #### `DELETE /v1/photos/:photoId` — Delete photo
 **Auth:** required. Deletes one of your own photos and its stored file.
 
@@ -360,19 +365,19 @@ A `DELETE` when you have no rating succeeds and returns `{ "rating": null }`.
 
 #### `GET /v1/me/profile` — Get my profile fields
 #### `PUT /v1/me/profile` — Update my profile fields
-**Auth:** required. Your username and display name, as edited on the onboarding page. Both routes return `200`:
+**Auth:** required. Your username, display name and bio, as edited on the onboarding page and the app's Edit profile. Both routes return `200`:
 
 ```json
-{ "username": "gio", "displayName": "Gio" }
+{ "username": "gio", "displayName": "Gio", "bio": "Will walk anywhere for dumplings." }
 ```
 
-Either field may be `null` in a `GET` response.
+Any field may be `null` in a `GET` response. Older API versions leave out `bio`.
 
 **Body (`PUT`):**
 ```json
-{ "username": "gio", "displayName": "Gio" }
+{ "username": "gio", "displayName": "Gio", "bio": "Will walk anywhere for dumplings." }
 ```
-Both fields are required. `username` must be 3–30 characters from `a-z`, `0-9`, `_`. `displayName` is a string of at most 80 characters; a blank one is stored as `null`.
+`username` and `displayName` are required. `username` must be 3–30 characters from `a-z`, `0-9`, `_`. `displayName` is a string of at most 80 characters; a blank one is stored as `null`. `bio` is optional, at most 500 characters: a blank one is stored as `null`, and leaving it out keeps the current bio.
 
 **Errors:**
 - `409`: the username is taken (`PUT` only).

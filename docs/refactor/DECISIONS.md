@@ -300,3 +300,12 @@ Status: owner requests after trying Make in the simulator.
 - **Motion:** no springs anywhere. Presses, switches, list moves and sheets use short eased timings (`motion.settle`, the board's `cubic-bezier(0.2, 0.8, 0.2, 1)`), so nothing overshoots.
 - **Search:** Make's place search uses Apple's autocomplete (MKLocalSearchCompleter in modules/apple-directions) for many suggestions as you type, then looks up the tapped one. Only the typed text and the map area go to Apple. Older builds fall back to one-shot search.
 - **Creator photos:** a trail's creator can add photos to their own trail at its stops, even a draft they haven't saved or started. New migration `let_creators_add_photos_to_their_trails` widens the two insert policies (storage `photos` bucket and `quest_photos`) by "or you made this trail", with pgTAP coverage; the API's pre-check matches. In Make, each stop has up to 4 photos (shrunk to clean JPEGs on the phone), uploaded right after saving. The migration has to be applied to staging, then production, by the database owner through the usual review.
+
+## 2026-12-03 — Find friends from your contacts
+
+Status: owner request ("ask to access contacts to see other friends on Breadcrumb"); built to standard practice (owner's privacy rule).
+
+- **How:** Find your friends explains itself, then asks iOS for contacts access. The app reads only email addresses, hashes each one on the phone (SHA-256 of the trimmed, lower-case address) and sends only the hashes (POST /v1/me/contact-matches, at most 1000 a call). `public.match_contacts` returns members whose email matches. Names, phone numbers and addresses never leave the phone, and nothing from the contacts is stored on the server.
+- **Matching by email, not phone:** sign-in doesn't collect phone numbers (owner, 2026-12-02), so email is what members and contacts share.
+- **Findable by default, with an opt-out:** `profiles.findable_by_contacts` (on by default), switched in Settings → "Let friends find me from their contacts". Blocked people never find each other; you never find yourself.
+- **Known limits:** a hash of a guessable email can confirm that address is a member (true of every contact-matching feature); the call needs sign-in and is capped at 1000 hashes. Rate limits come with M24. The privacy policy should mention contact matching before launch.

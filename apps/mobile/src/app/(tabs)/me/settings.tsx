@@ -3,7 +3,9 @@
  * onboarding screen), Log out, the privacy policy and terms (on the website), and
  * Delete account (DELETE /v1/me, after two confirmations): removes the account and
  * everything linked to it, as the website does. Privacy: the private-account switch
- * (PUT /v1/me/privacy), Close friends and Blocked people.
+ * (PUT /v1/me/privacy), "Let friends find me from their contacts" (PUT
+ * /v1/me/contact-finding; on by default), Close friends and Blocked people. Logging out
+ * or deleting the account lands on the welcome (the root layout switches by itself).
  */
 import { useEffect, useState } from 'react'
 import { Alert, Linking, ScrollView, StyleSheet, Switch, View } from 'react-native'
@@ -23,12 +25,19 @@ export default function SettingsScreen() {
   // Whether your account is private (null while loading).
   const [isPrivate, setIsPrivate] = useState<{ userId: string; value: boolean } | null>(null)
   const privateNow = userId && isPrivate?.userId === userId ? isPrivate.value : null
+  // Whether people can find you from their contacts (null while loading).
+  const [findable, setFindable] = useState<{ userId: string; value: boolean } | null>(null)
+  const findableNow = userId && findable?.userId === userId ? findable.value : null
 
   useEffect(() => {
     if (!api || !userId) return
     let cancelled = false
     api.getProfile(userId).then(
       (profile) => !cancelled && profile && setIsPrivate({ userId, value: profile.is_private }),
+      () => undefined,
+    )
+    api.getContactFinding().then(
+      (value) => !cancelled && setFindable({ userId, value }),
       () => undefined,
     )
     return () => {
@@ -47,6 +56,17 @@ export default function SettingsScreen() {
     }
   }
 
+  async function changeFindable(value: boolean) {
+    if (!api || !userId) return
+    setFindable({ userId, value })
+    try {
+      await api.setContactFinding(value)
+    } catch {
+      setFindable({ userId, value: !value })
+      Alert.alert('That didn’t go through', 'Check your connection and try again.')
+    }
+  }
+
   async function deleteAccount() {
     if (!api) return
     setDeleting(true)
@@ -59,7 +79,6 @@ export default function SettingsScreen() {
     }
     // The account is gone; clear the session on the phone (its token no longer works anyway).
     await signOut().catch(() => undefined)
-    router.back()
     Alert.alert('Your account is deleted', 'Your trails, progress, photos and reviews are gone.')
   }
 
@@ -97,10 +116,7 @@ export default function SettingsScreen() {
         <Button
           label="Log out"
           variant="ghost"
-          onPress={async () => {
-            await signOut()
-            router.back()
-          }}
+          onPress={() => void signOut()}
         />
       </View>
 
@@ -124,6 +140,19 @@ export default function SettingsScreen() {
               onValueChange={(v) => void changePrivate(v)}
               trackColor={{ true: colors.crumbStrong, false: colors.lineStrong }}
               accessibilityLabel="Private account"
+            />
+          </View>
+          <View style={styles.switchRow}>
+            <View style={styles.flex}>
+              <AppText style={styles.value}>Let friends find me from their contacts</AppText>
+              <AppText style={styles.hint}>People who have your email in their contacts see you under Find your friends.</AppText>
+            </View>
+            <Switch
+              value={findableNow ?? true}
+              disabled={findableNow === null}
+              onValueChange={(v) => void changeFindable(v)}
+              trackColor={{ true: colors.crumbStrong, false: colors.lineStrong }}
+              accessibilityLabel="Let friends find me from their contacts"
             />
           </View>
           <Button label="Close friends" variant="ghost" onPress={() => router.push('/me/close-friends')} />

@@ -41,7 +41,13 @@
           "locationWhenInUsePermission": "Breadcrumb shows where you are on the map while you use it, so you can find trails and stops near you. Your location stays on your phone."
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Breadcrumb checks which of your contacts are already on Breadcrumb so you can follow them. Email addresses are scrambled on your phone before they're checked, and your contacts are never stored."
+        }
+      ]
     ],
     "android": {
       "package": "boston.breadcrumb.app"

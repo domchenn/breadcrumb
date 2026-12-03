@@ -83,3 +83,44 @@ describe('routing', () => {
     expect((await get('/v1/me/friends-also-saved')).json()).toEqual({ saves: [{ trailId: B, friend: PERSON }] })
   })
 })
+
+describe('find friends from contacts', () => {
+  const send = (method: 'POST' | 'PUT', url: string, payload: object, signedIn = true) =>
+    app.inject({ method, url, payload, headers: signedIn ? { authorization: `Bearer ${token}` } : {} })
+  const HASH = 'a'.repeat(64)
+
+  it('needs sign-in', async () => {
+    expect((await send('POST', '/v1/me/contact-matches', { hashes: [HASH] }, false)).statusCode).toBe(401)
+    expect((await get('/v1/me/contact-finding', false)).statusCode).toBe(401)
+    expect((await send('PUT', '/v1/me/contact-finding', { findable: false }, false)).statusCode).toBe(401)
+  })
+
+  it('takes 1–1000 SHA-256 hex hashes and returns the matching people', async () => {
+    const match = vi.spyOn(service, 'matchContacts').mockResolvedValue([PERSON])
+    const res = await send('POST', '/v1/me/contact-matches', { hashes: [HASH] })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ people: [PERSON] })
+    expect(match).toHaveBeenCalledWith([HASH], me)
+  })
+
+  it.each([
+    ['no hashes', { hashes: [] }],
+    ['an email instead of a hash', { hashes: ['sam@example.com'] }],
+    ['upper-case hex', { hashes: ['A'.repeat(64)] }],
+    ['more than 1000', { hashes: Array.from({ length: 1001 }, () => HASH) }],
+    ['extra fields', { hashes: [HASH], emails: ['x'] }],
+  ])('refuses %s', async (_, payload) => {
+    const match = vi.spyOn(service, 'matchContacts')
+    expect((await send('POST', '/v1/me/contact-matches', payload)).statusCode).toBe(400)
+    expect(match).not.toHaveBeenCalled()
+  })
+
+  it('reads and sets whether contacts can find you', async () => {
+    vi.spyOn(service, 'contactFinding').mockResolvedValue(true)
+    const set = vi.spyOn(service, 'setContactFinding').mockResolvedValue(false)
+    expect((await get('/v1/me/contact-finding')).json()).toEqual({ findable: true })
+    expect((await send('PUT', '/v1/me/contact-finding', { findable: false })).json()).toEqual({ findable: false })
+    expect(set).toHaveBeenCalledWith(false, me)
+    expect((await send('PUT', '/v1/me/contact-finding', { findable: 'no' })).statusCode).toBe(400)
+  })
+})

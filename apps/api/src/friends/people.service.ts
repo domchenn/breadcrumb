@@ -138,6 +138,32 @@ export class PeopleService {
    * follow you, then people who made published trails, then recent members. Each has
    * a username (for a profile link).
    */
+  /** Members whose email hashes to one of these (the database's match_contacts; nothing is stored). */
+  async matchContacts(hashes: string[], user: AuthUser): Promise<TrailCreator[]> {
+    const { data, error } = await this.clients.forUser(user).rpc('match_contacts', { p_hashes: [...new Set(hashes)] })
+    if (error) fail(error)
+    return (data ?? []) as TrailCreator[]
+  }
+
+  /** Whether people with your email in their contacts can find you. */
+  async contactFinding(user: AuthUser): Promise<boolean> {
+    const { data, error } = await this.clients
+      .forUser(user)
+      .from('profiles')
+      .select('findable_by_contacts')
+      .eq('id', user.id)
+      .returns<{ findable_by_contacts: boolean }[]>()
+      .maybeSingle()
+    if (error) fail(error)
+    return data?.findable_by_contacts ?? true
+  }
+
+  async setContactFinding(findable: boolean, user: AuthUser): Promise<boolean> {
+    const { error } = await this.clients.forUser(user).from('profiles').update({ findable_by_contacts: findable }).eq('id', user.id)
+    if (error) fail(error)
+    return findable
+  }
+
   async suggestions(limit: number, user: AuthUser): Promise<TrailCreator[]> {
     const db = this.clients.forUser(user)
     const [makers, follows, followers, recent] = await Promise.all([

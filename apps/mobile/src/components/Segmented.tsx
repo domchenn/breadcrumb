@@ -1,12 +1,12 @@
 /**
  * A segmented switch like iOS's: equal segments on a sand track, with a white thumb that
- * slides to the chosen one (a spring; instant with Reduce Motion). Used for Explore's
+ * slides to the chosen one (eased, no bounce; instant with Reduce Motion). Used for Explore's
  * Discover / Friends and the filter sheet's Sort. Each segment is a tab for VoiceOver,
  * and changing it gives a light haptic.
  */
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { tapLight } from '@/lib/haptics'
 import { colors, fonts, motion, text } from '@/theme/tokens'
 import { AppText } from './AppText'
@@ -31,7 +31,7 @@ export function Segmented<T extends string>({
   const segment = trackWidth > 0 ? (trackWidth - PAD * 2) / options.length : 0
 
   useEffect(() => {
-    position.set(reduceMotion ? index : withSpring(index, motion.spring))
+    position.set(reduceMotion ? index : withTiming(index, { duration: motion.settle, easing: Easing.out(Easing.cubic) }))
   }, [index, position, reduceMotion])
 
   const thumb = useAnimatedStyle(() => ({ width: segment, transform: [{ translateX: position.get() * segment }] }))

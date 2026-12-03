@@ -70,9 +70,7 @@ function Card({ trail, index }: { trail: FeedTrail; index: number }) {
   return (
     // The entrance animates its own transform, so the fan's tilt sits on the view inside.
     <Animated.View
-      entering={FadeInDown.delay(120 + index * 110)
-        .springify()
-        .damping(16)}
+      entering={FadeInDown.delay(120 + index * 110).duration(500).easing(Easing.bezier(0.2, 0.8, 0.2, 1))}
       style={styles.cardSlot}
     >
       <View style={[styles.cardShadow, FAN[index]]}>

@@ -54,6 +54,8 @@ export type StopDraft = {
   travelMode: TravelMode
   /** The small task at this stop ('' = none). */
   crumb: string
+  /** Your photos for this stop, as small clean JPEG files on the phone; uploaded after saving (app only). */
+  photos: string[]
 }
 
 export type TrailDraft = {
@@ -180,6 +182,7 @@ export function draftFromTrail(trail: TrailDetail, library: StopLibrary['stops']
       estimatedCost: stop.estimatedCost,
       travelMode: stop.travelModeToStop ?? 'walk',
       crumb: stop.crumbs[0]?.label ?? '',
+      photos: [],
     })),
   }
 }

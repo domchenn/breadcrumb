@@ -2,19 +2,21 @@
  * Make a trail (the + in the tab bar), or edit one of yours (/make?id=…), as on the
  * prototype Make board. Full-screen Apple map: search above to add a place (before you
  * type, the list suggests Apple's cafés, parks, museums… near the middle of the map); the
- * map shows only your stops, numbered (owner, 2026-12-02: no + pins). Tap one to take it off. The "New trail" sheet lists the stops in order with Apple's real
+ * map shows only your stops, numbered (owner, 2026-12-02: no + pins). Tap one to take it off.
+ * Each stop in the sheet has a photo button: your own photos of the place (up to 4),
+ * uploaded to the trail at that stop right after it's saved. The "New trail" sheet lists the stops in order with Apple's real
  * walking time between them (never straight lines), move up and remove. Next opens the
  * finish sheet (name and category guessed from the stops, who can see it, details,
  * Save draft / Publish), then a "Your trail is live" screen. Same data and rules as
  * before (features/make/draft.ts, POST / PUT /v1/trails).
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ActivityIndicator, Alert, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, Image, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated'
 import MapView, { Polyline, type Region } from 'react-native-maps'
-import { ChevronUp, MapPin, Check, Plus, Search, X } from 'lucide-react-native'
+import { ChevronUp, ImagePlus, MapPin, Check, Plus, Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { StateView } from '@/components/StateView'
 import { DetailsSheet } from '@/features/make/DetailsSheet'
@@ -34,8 +36,10 @@ import { MadeScreen, type Made } from '@/features/make/MadeScreen'
 import { PlaceMarker } from '@/features/make/PlaceMarker'
 import { guessCategory, guessName, kindLabel } from '@/features/make/placeKinds'
 import { useNearbyPlaces } from '@/features/make/useNearbyPlaces'
-import { usePlaceSearch, type FoundPlace } from '@/features/make/usePlaceSearch'
+import { usePlaceSearch, type SearchRow } from '@/features/make/usePlaceSearch'
 import { LEG_ICONS } from '@/features/trail/TrailStops'
+import { choosePhotoSource } from '@/components/PhotoStrip'
+import { pickPhoto } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
@@ -146,6 +150,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   const [busy, setBusy] = useState<'draft' | 'published' | 'unpublish' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [made, setMade] = useState<Made | null>(null)
+  /** The search row being looked up after a tap. */
+  const [resolving, setResolving] = useState<string | null>(null)
   const nearby = useNearbyPlaces(region)
   const search = usePlaceSearch(query, region)
   const trimmed = query.trim()
@@ -176,10 +182,6 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   const name = draft.title || guessName(draft.stops, category)
 
   const added = useMemo(() => new Map(draft.stops.map((s, i) => [placeId(s), i] as const).filter(([k]) => k !== null)), [draft.stops])
-  const numberOf = (p: FoundPlace) => {
-    const i = added.get(placeId(p))
-    return i === undefined ? null : i + 1
-  }
 
   const update = (patch: Partial<TrailDraft>) => setDraft((d) => ({ ...d, ...patch }))
   const updateStop = (index: number, patch: Partial<StopDraft>) =>
@@ -215,6 +217,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           estimatedCost: null,
           travelMode: 'walk',
           crumb: '',
+          photos: [],
         },
       ],
     }))
@@ -223,15 +226,6 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     if (place.latitude !== undefined && place.longitude !== undefined) {
       const off = Math.abs(place.latitude - region.latitude) > region.latitudeDelta / 2 || Math.abs(place.longitude - region.longitude) > region.longitudeDelta / 2
       if (off) map.current?.animateToRegion({ ...region, latitude: place.latitude, longitude: place.longitude }, 350)
-    }
-  }
-
-  function toggle(place: FoundPlace) {
-    const i = added.get(placeId(place))
-    if (i === undefined) addPlace(place)
-    else {
-      tapLight()
-      removeAt(i)
     }
   }
 
@@ -261,6 +255,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     try {
       const body = toSavePayload({ ...draft, title: name.trim() || 'My trail', category, durationMinutes: minutes }, status)
       const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(body)
+      const failed = await uploadStopPhotos(saved.id, draft.stops)
+      if (failed > 0) Alert.alert('Some photos didn’t upload', `${failed} ${failed === 1 ? 'photo' : 'photos'} didn’t make it. Add them from the trail page.`)
       tapSuccess()
       setMade({ id: saved.id, status, visibility: draft.visibility, updated: published && status === 'published' })
       setStep('made')
@@ -270,6 +266,18 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     } finally {
       setBusy(null)
     }
+  }
+
+  /** Adds a photo to a stop: camera or library, shrunk to a clean JPEG on the phone. */
+  function addStopPhoto(index: number) {
+    choosePhotoSource(async (source) => {
+      const uri = await pickPhoto(source).catch(() => null)
+      if (uri === 'denied') {
+        Alert.alert(source === 'camera' ? 'Camera is off' : 'Photos are off', `Allow ${source === 'camera' ? 'camera' : 'photo'} access in Settings to add photos.`)
+        return
+      }
+      if (uri) setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? { ...s, photos: [...s.photos, uri].slice(0, MAX_STOP_PHOTOS) } : s)) }))
+    }, draft.stops[index]?.placeName)
   }
 
   function confirmSave(status: 'draft' | 'published') {
@@ -319,7 +327,30 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 
   // The list under the search box: what's around the map's middle, or what you typed.
   const center = { latitude: region.latitude, longitude: region.longitude }
-  const listed = trimmed.length >= 2 ? (search.places ?? []) : [...nearby].sort((a, b) => dist(a, center) - dist(b, center))
+  const listed: SearchRow[] =
+    trimmed.length >= 2
+      ? (search.rows ?? [])
+      : [...nearby]
+          .sort((a, b) => dist(a, center) - dist(b, center))
+          .map((p) => ({ key: placeId(p)!, title: p.name, subtitle: [kindLabel(p.kind), p.neighborhood].filter(Boolean).join(' · ') || p.address, place: p }))
+  /** The stop a row already is (same place, or same name for a suggestion not yet looked up). */
+  const stopIndexOf = (row: SearchRow) => {
+    const i = row.place ? added.get(placeId(row.place)) : undefined
+    return i ?? draft.stops.findIndex((st) => st.placeName === row.title)
+  }
+
+  async function pick(row: SearchRow) {
+    const i = stopIndexOf(row)
+    if (i >= 0) {
+      tapLight()
+      return removeAt(i)
+    }
+    setResolving(row.key)
+    const place = await search.resolve(row)
+    setResolving(null)
+    if (place) addPlace(place)
+    else Alert.alert('Couldn’t find that place', 'Try another result, or add it as your own place.')
+  }
   const can = count >= 2
 
   return (
@@ -378,15 +409,15 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOut.duration(150)} style={styles.results}>
             <ScrollView keyboardShouldPersistTaps="handled" style={styles.resultsScroll}>
               <AppText style={styles.resultsTitle}>{trimmed.length >= 2 ? 'RESULTS' : 'NEARBY'}</AppText>
-              {listed.map((p) => {
-                const n = numberOf(p)
-                const line = [kindLabel(p.kind), p.neighborhood].filter(Boolean).join(' · ') || p.address
+              {listed.map((row) => {
+                const i = stopIndexOf(row)
                 return (
                   <Pressable
-                    key={placeId(p)}
+                    key={row.key}
                     accessibilityRole="button"
-                    accessibilityLabel={`${n !== null ? 'Remove' : 'Add'} ${p.name}`}
-                    onPress={() => toggle(p)}
+                    accessibilityLabel={`${i >= 0 ? 'Remove' : 'Add'} ${row.title}`}
+                    disabled={resolving !== null}
+                    onPress={() => void pick(row)}
                     style={({ pressed }) => [styles.result, pressed && styles.pressed]}
                   >
                     <View style={styles.resultIcon}>
@@ -394,17 +425,21 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
                     </View>
                     <View style={styles.resultText}>
                       <AppText style={styles.resultName} numberOfLines={1}>
-                        {p.name}
+                        {row.title}
                       </AppText>
-                      {line ? (
+                      {row.subtitle ? (
                         <AppText style={styles.resultMeta} numberOfLines={1}>
-                          {line}
+                          {row.subtitle}
                         </AppText>
                       ) : null}
                     </View>
-                    <View style={[styles.toggle, n !== null && styles.toggleOn]}>
-                      {n !== null ? <Check size={15} strokeWidth={3} color={colors.white} /> : <Plus size={12} strokeWidth={3} color={colors.ink} />}
-                    </View>
+                    {resolving === row.key ? (
+                      <ActivityIndicator color={colors.muted} style={styles.toggle} />
+                    ) : (
+                      <View style={[styles.toggle, i >= 0 && styles.toggleOn]}>
+                        {i >= 0 ? <Check size={15} strokeWidth={3} color={colors.white} /> : <Plus size={12} strokeWidth={3} color={colors.ink} />}
+                      </View>
+                    )}
                   </Pressable>
                 )
               })}
@@ -456,7 +491,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
             const leg = !next ? null : route && next.travelMode === 'walk' ? routeMinutes(route, 'walk') : next.travelMode !== 'walk' ? TRAVEL_LABELS[next.travelMode] : null
             const line = [kindLabel(s.kind), s.neighborhood].filter(Boolean).join(' · ') || s.address || (s.latitude === null ? 'Your own place' : '')
             return (
-              <Animated.View key={s.key} entering={FadeIn.duration(250)} layout={LinearTransition.springify().damping(20)}>
+              <Animated.View key={s.key} entering={FadeIn.duration(250)} layout={LinearTransition.duration(220)}>
                 <View style={styles.stop}>
                   <View style={styles.stopNumber}>
                     <AppText style={styles.stopNumberText}>{i + 1}</AppText>
@@ -471,6 +506,27 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
                       </AppText>
                     ) : null}
                   </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={s.photos.length > 0 ? `${s.photos.length} photos for ${s.placeName}. Add another` : `Add a photo of ${s.placeName}`}
+                    disabled={s.photos.length >= MAX_STOP_PHOTOS}
+                    onPress={() => addStopPhoto(i)}
+                    hitSlop={4}
+                    style={styles.iconButton}
+                  >
+                    {s.photos[0] ? (
+                      <View>
+                        <Image source={{ uri: s.photos[0] }} style={styles.stopThumb} accessibilityIgnoresInvertColors />
+                        {s.photos.length > 1 ? (
+                          <View style={styles.thumbCount}>
+                            <AppText style={styles.thumbCountText}>{s.photos.length}</AppText>
+                          </View>
+                        ) : null}
+                      </View>
+                    ) : (
+                      <ImagePlus size={18} strokeWidth={2.1} color={colors.ink2} />
+                    )}
+                  </Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel="Move up" disabled={i === 0} onPress={() => moveUp(i)} hitSlop={4} style={styles.iconButton}>
                     <ChevronUp size={17} strokeWidth={2.4} color={i === 0 ? colors.lineStrong : colors.ink2} />
                   </Pressable>
@@ -548,11 +604,39 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
         onDescription={(description) => update({ description })}
         onStop={updateStop}
         onCost={(cost) => update({ cost })}
+        onAddPhoto={addStopPhoto}
         onUnpublish={() => void unpublish()}
         onDelete={confirmDelete}
       />
     </View>
   )
+}
+
+/** Photos a creator can add to one stop while making a trail. */
+const MAX_STOP_PHOTOS = 4
+
+/**
+ * Uploads each stop's photos to the saved trail (the stops come back in the same order),
+ * captioned "At <place>" like photos added on a trail. Returns how many failed.
+ */
+async function uploadStopPhotos(trailId: string, stops: StopDraft[]): Promise<number> {
+  if (!api || !stops.some((s) => s.photos.length > 0)) return 0
+  const client = api
+  const saved = await client.getTrail(trailId).catch(() => null)
+  if (!saved) return stops.reduce((n, s) => n + s.photos.length, 0)
+  let failed = 0
+  for (const [i, stop] of stops.entries()) {
+    const stopId = saved.stops[i]?.id
+    for (const uri of stop.photos) {
+      try {
+        const image = await (await fetch(uri)).blob()
+        await client.addTrailPhoto(trailId, image, stopId ? { stopId, caption: `At ${stop.placeName}`.slice(0, 300) } : {})
+      } catch {
+        failed++
+      }
+    }
+  }
+  return failed
 }
 
 /** Rough distance for sorting (degrees; fine across a few blocks). */
@@ -625,6 +709,20 @@ const styles = StyleSheet.create({
   stopName: { fontFamily: fonts.bold, fontSize: text.md, color: colors.ink },
   iconButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   remove: { backgroundColor: colors.sand },
+  stopThumb: { width: 30, height: 30, borderRadius: 8, backgroundColor: colors.sand },
+  thumbCount: {
+    position: 'absolute',
+    right: -5,
+    top: -5,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 3,
+    borderRadius: 8,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumbCountText: { fontFamily: fonts.bold, fontSize: 10, color: colors.white },
   leg: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 38, paddingVertical: 2 },
   legText: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.muted },
   next: { height: 54, borderRadius: 999, backgroundColor: colors.line, alignItems: 'center', justifyContent: 'center' },

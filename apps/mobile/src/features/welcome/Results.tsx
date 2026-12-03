@@ -104,7 +104,7 @@ export function Building({ pct, lines }: { pct: number; lines: string[] }) {
             <View key={line} style={styles.lineRow}>
               <View style={styles.lineDot}>
                 {done ? (
-                  <Animated.View entering={ZoomIn.springify().damping(14)} style={[StyleSheet.absoluteFill, styles.lineDotOn]}>
+                  <Animated.View entering={ZoomIn.duration(200)} style={[StyleSheet.absoluteFill, styles.lineDotOn]}>
                     <Check size={12} strokeWidth={3} color={colors.white} />
                   </Animated.View>
                 ) : null}

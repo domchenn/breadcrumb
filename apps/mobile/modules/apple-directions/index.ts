@@ -26,7 +26,14 @@ export type FoundPlace = {
   kind?: string | null
 }
 
+/** One Apple Maps-style suggestion while typing (a place or an address). */
+export type PlaceSuggestion = { title: string; subtitle: string }
+
 type AppleDirectionsNative = {
+  /** Up to 15 suggestions for a half-typed query near the given point. Missing on older builds. */
+  suggestPlaces?(query: string, nearLatitude: number, nearLongitude: number): Promise<PlaceSuggestion[]>
+  /** The place behind one of the last suggestions, or null. Missing on older builds. */
+  resolveSuggestion?(title: string, subtitle: string): Promise<FoundPlace | null>
   /** Up to 15 places matching `query` near the given point. */
   searchPlaces(query: string, nearLatitude: number, nearLongitude: number): Promise<FoundPlace[]>
   /** Up to 25 cafés, parks, museums and other stop-worthy places within `radius` meters. Missing on older builds. */

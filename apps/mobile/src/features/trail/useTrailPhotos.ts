@@ -18,8 +18,8 @@ import { api, statusOf } from '@/lib/api'
 /** Longest side of an uploaded photo, as the API stores it. */
 const MAX_SIDE = 1600
 
-/** Asks for the camera or the library, then returns a small clean JPEG's file URI, or null if cancelled. */
-async function pickPhoto(source: PhotoSource): Promise<string | null | 'denied'> {
+/** Asks for the camera or the library, then returns a small clean JPEG's file URI, or null if cancelled. Also used by Make a trail. */
+export async function pickPhoto(source: PhotoSource): Promise<string | null | 'denied'> {
   const permission =
     source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync()
   if (!permission.granted) return 'denied'

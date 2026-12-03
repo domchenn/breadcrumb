@@ -139,6 +139,12 @@ describe('uploading', () => {
     expect(await objectsOf('stranger')).toEqual([])
   })
 
+  it('the trail’s creator can add photos at its stops without saving or starting it', async () => {
+    const photo = await service.add(trail.open, phone, { caption: 'At the first stop', stopId: stop.open }, users.creator)
+    expect(photo).toMatchObject({ stopId: stop.open, uploader: { id: id.creator } })
+    expect((await objectsOf('creator')).length).toBe(1)
+  })
+
   it('a stop from another trail is 422 and the file is removed again', async () => {
     const before = await objectsOf('friend')
     await expect(service.add(trail.open, phone, { stopId: stop.other }, users.friend)).rejects.toBeInstanceOf(UnprocessableEntityException)

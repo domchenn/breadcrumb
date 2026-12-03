@@ -76,13 +76,15 @@ export const cardShadow = {
 } as const
 
 /**
- * Motion: one press scale and one spring for everything tappable, so the app moves the
- * same way everywhere. Durations are in milliseconds and kept short. Reduce Motion is
+ * Motion: one press scale and one eased timing for everything that moves, so the app
+ * moves the same way everywhere. No springs: nothing overshoots or bounces (owner,
+ * 2026-12-02). Durations are in milliseconds and kept short. Reduce Motion is
  * respected by the components that use these (see components/PressableScale).
  */
 export const motion = {
   pressScale: 0.97,
-  spring: { damping: 20, stiffness: 300, mass: 0.6 },
+  /** Presses and switches: quick, eased out, no overshoot. */
+  settle: 200,
   fast: 160,
   base: 240,
 } as const

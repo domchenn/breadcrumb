@@ -14,7 +14,8 @@ select plan(10);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111122', 'uploader22@test.dev'),
-  ('22222222-2222-2222-2222-222222222222', 'mod22@test.dev');
+  ('22222222-2222-2222-2222-222222222222', 'mod22@test.dev'),
+  ('33333333-3333-3333-3333-333333333322', 'stranger22@test.dev');
 update public.profiles set is_admin = true where id = '22222222-2222-2222-2222-222222222222';
 insert into public.sidequests (id, creator_id, title, status) values
   ('a0000000-0000-0000-0000-000000000221', '11111111-1111-1111-1111-111111111122', 'Old', 'published'),
@@ -23,9 +24,11 @@ insert into public.quest_photos (id, user_id, sidequest_id, photo_url) values
   ('b0000000-0000-0000-0000-000000000221', '11111111-1111-1111-1111-111111111122', 'a0000000-0000-0000-0000-000000000221', 'https://x/old.jpg');
 
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub": "11111111-1111-1111-1111-111111111122", "role": "authenticated"}', true);
+-- Someone who didn't make the trail (its creator may add photos since
+-- let_creators_add_photos_to_their_trails).
+select set_config('request.jwt.claims', '{"sub": "33333333-3333-3333-3333-333333333322", "role": "authenticated"}', true);
 select throws_ok(
-  $$insert into storage.objects (bucket_id, name, owner_id) values ('photos', 'a0000000-0000-0000-0000-000000000221/a.jpg', '11111111-1111-1111-1111-111111111122')$$,
+  $$insert into storage.objects (bucket_id, name, owner_id) values ('photos', 'a0000000-0000-0000-0000-000000000221/a.jpg', '33333333-3333-3333-3333-333333333322')$$,
   '42501', null, 'a non-moderator without progress can’t add a file');
 select throws_ok($$select public.admin_move_photo('b0000000-0000-0000-0000-000000000221', 'a0000000-0000-0000-0000-000000000221/a.jpg')$$,
   '42501', null, 'a non-moderator can’t move a photo');

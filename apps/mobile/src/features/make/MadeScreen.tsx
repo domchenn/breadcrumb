@@ -26,7 +26,7 @@ export function MadeScreen({ made, name, summary, onMyTrails, onDone }: { made: 
   const insets = useSafeAreaInsets()
   return (
     <Animated.View entering={FadeIn.duration(250)} accessibilityViewIsModal style={[StyleSheet.absoluteFill, styles.screen, { paddingBottom: insets.bottom }]}>
-      <Animated.View entering={ZoomIn.springify().damping(12).delay(80)} style={styles.check}>
+      <Animated.View entering={ZoomIn.duration(260).delay(80)} style={styles.check}>
         <Check size={36} strokeWidth={3} color={colors.white} />
       </Animated.View>
       <AppText style={styles.title} accessibilityRole="header">

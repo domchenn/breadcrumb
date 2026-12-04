@@ -30,10 +30,31 @@ const PHOTO_TTL_MS = 30 * 60_000
 const FLIP_MS = 600
 
 const photoCache = new Map<string, { at: number; photos: Promise<TrailPhoto[]> }>()
+/** Cards on screen, told to load again when a trail's photos change. */
+const photoListeners = new Set<(trailId: string) => void>()
 
-/** A trail's photos (newest first), shared across cards and cached for a while. */
+/**
+ * Forget a trail's cached photos and reload them on every card showing it (feed, map,
+ * My Trails, You). Call after its photos, order or thumbnail change.
+ */
+export function refreshCardPhotos(trailId: string): void {
+  photoCache.delete(trailId)
+  for (const listener of photoListeners) listener(trailId)
+}
+
+/** A trail's photos (thumbnail first; see the API's photo list), shared across cards and cached for a while. */
 export function useCardPhotos(trailId: string): TrailPhoto[] | null {
   const [photos, setPhotos] = useState<{ id: string; list: TrailPhoto[] } | null>(null)
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    const listener = (changed: string) => changed === trailId && setVersion((v) => v + 1)
+    photoListeners.add(listener)
+    return () => {
+      photoListeners.delete(listener)
+    }
+  }, [trailId])
+
   useEffect(() => {
     if (!api) return
     const client = api
@@ -47,7 +68,7 @@ export function useCardPhotos(trailId: string): TrailPhoto[] | null {
     return () => {
       cancelled = true
     }
-  }, [trailId])
+  }, [trailId, version])
   return photos?.id === trailId ? photos.list : null
 }
 

@@ -164,14 +164,14 @@ describe('listing', () => {
     const user = p ? users[p] : null
     for (const t of [trail.open, trail.friendsOnly]) {
       const { data } = await direct(user).from('quest_photos').select('id').eq('sidequest_id', t).order('created_at', { ascending: false })
-      expect((await service.list(t, user)).map((x) => x.id)).toEqual((data ?? []).map((r) => r.id))
+      expect((await service.list(t, user)).photos.map((x) => x.id)).toEqual((data ?? []).map((r) => r.id))
     }
   })
 
   it('friends-only photos are hidden from people who can’t see the trail, even by direct link', async () => {
-    expect((await service.list(trail.friendsOnly, users.creator)).length).toBeGreaterThan(0)
-    expect(await service.list(trail.friendsOnly, users.stranger)).toEqual([])
-    expect(await service.list(trail.friendsOnly, null)).toEqual([])
+    expect((await service.list(trail.friendsOnly, users.creator)).photos.length).toBeGreaterThan(0)
+    expect((await service.list(trail.friendsOnly, users.stranger)).photos).toEqual([])
+    expect((await service.list(trail.friendsOnly, null)).photos).toEqual([])
     const [file] = await filesIn(trail.friendsOnly)
     const signed = await direct(users.stranger).storage.from('photos').createSignedUrl(file!, 60)
     expect(signed.data?.signedUrl ?? null).toBeNull()
@@ -185,7 +185,7 @@ describe('listing', () => {
       id.friend,
       trail.open,
     ])
-    expect((await service.list(trail.open, null)).find((p) => p.id === legacy)?.url).toBe('https://example.test/old.jpg')
+    expect((await service.list(trail.open, null)).photos.find((p) => p.id === legacy)?.url).toBe('https://example.test/old.jpg')
     await sql(`delete from public.quest_photos where id = $1`, [legacy])
   })
 
@@ -198,6 +198,33 @@ describe('listing', () => {
     expect(atStop).toMatchObject({ trail: { id: trail.open } })
     expect(atStop?.stopName).toEqual(expect.any(String))
     expect((await service.mine(users.stranger)).some((p) => rows.includes(p.id))).toBe(false)
+  })
+})
+
+describe('thumbnail and order', () => {
+  it('the creator picks the thumbnail, it lists first for everyone, and only they can change it', async () => {
+    const photo = await service.add(trail.open, phone, {}, users.creator)
+    expect(await service.setCover(trail.open, photo.id, users.creator)).toBe(photo.id)
+    const listed = await service.list(trail.open, null)
+    expect(listed.coverPhotoId).toBe(photo.id)
+    expect(listed.photos[0]?.id).toBe(photo.id)
+    await expect(service.setCover(trail.open, null, users.friend)).rejects.toBeInstanceOf(ForbiddenException)
+    await service.setCover(trail.open, null, users.creator)
+    expect((await service.list(trail.open, null)).coverPhotoId).toBeNull()
+  })
+
+  it('the thumbnail must be one of that trail’s photos', async () => {
+    const elsewhere = await service.add(trail.friendsOnly, phone, {}, users.friend)
+    await expect(service.setCover(trail.open, elsewhere.id, users.creator)).rejects.toBeInstanceOf(UnprocessableEntityException)
+  })
+
+  it('uploaders put their own photos in order, and only their own', async () => {
+    const first = await service.add(trail.open, phone, {}, users.friend)
+    const second = await service.add(trail.open, phone, {}, users.friend)
+    expect(await service.setOrder(trail.open, [second.id, first.id], users.friend)).toBe(2)
+    expect(await service.setOrder(trail.open, [first.id], users.creator)).toBe(0)
+    const ids = (await service.list(trail.open, users.friend)).photos.map((p) => p.id)
+    expect(ids.indexOf(second.id)).toBeLessThan(ids.indexOf(first.id))
   })
 })
 

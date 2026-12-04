@@ -18,15 +18,8 @@ import { api, statusOf } from '@/lib/api'
 /** Longest side of an uploaded photo, as the API stores it. */
 const MAX_SIDE = 1600
 
-/** Asks for the camera or the library, then returns a small clean JPEG's file URI, or null if cancelled. Also used by Make a trail. */
-export async function pickPhoto(source: PhotoSource): Promise<string | null | 'denied'> {
-  const permission =
-    source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync()
-  if (!permission.granted) return 'denied'
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, exif: false }
-  const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options)
-  const asset = result.canceled ? null : result.assets[0]
-  if (!asset) return null
+/** A picked photo shrunk to MAX_SIDE as a fresh JPEG (no location or camera data). */
+async function shrink(asset: ImagePicker.ImagePickerAsset): Promise<string> {
   const context = ImageManipulator.manipulate(asset.uri)
   if (Math.max(asset.width, asset.height) > MAX_SIDE) {
     context.resize(asset.width >= asset.height ? { width: MAX_SIDE } : { height: MAX_SIDE })
@@ -34,6 +27,32 @@ export async function pickPhoto(source: PhotoSource): Promise<string | null | 'd
   const image = await context.renderAsync()
   const saved = await image.saveAsync({ compress: 0.82, format: SaveFormat.JPEG })
   return saved.uri
+}
+
+/**
+ * Asks for the camera or the library, then returns small clean JPEGs' file URIs (empty if
+ * cancelled). From the library you can pick up to `limit` at once, in the order tapped;
+ * the camera takes one. Used by Make a trail.
+ */
+export async function pickPhotos(source: PhotoSource, limit: number): Promise<string[] | 'denied'> {
+  const permission =
+    source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync()
+  if (!permission.granted) return 'denied'
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ['images'],
+    quality: 1,
+    exif: false,
+    ...(source === 'library' && limit > 1 ? { allowsMultipleSelection: true, selectionLimit: limit, orderedSelection: true } : {}),
+  }
+  const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options)
+  if (result.canceled) return []
+  return Promise.all(result.assets.slice(0, limit).map(shrink))
+}
+
+/** One photo (camera or library), as pickPhotos; null if cancelled. Used by the trail page. */
+export async function pickPhoto(source: PhotoSource): Promise<string | null | 'denied'> {
+  const picked = await pickPhotos(source, 1)
+  return picked === 'denied' ? 'denied' : (picked[0] ?? null)
 }
 
 export function useTrailPhotos(trailId: string, userId: string | null) {

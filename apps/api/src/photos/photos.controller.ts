@@ -4,7 +4,7 @@
  * itself, Content-Type image/*, at most 5 MB; ?caption= and ?stopId= optional) and
  * DELETE /v1/photos/:photoId (your own only). Uploads come back as a clean JPEG.
  */
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Post, Query, UnsupportedMediaTypeException } from '@nestjs/common'
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, UnsupportedMediaTypeException } from '@nestjs/common'
 import {
   ApiBearerAuth,
   ApiConsumes,
@@ -17,7 +17,18 @@ import {
   ApiUnauthorizedResponse,
   ApiUnsupportedMediaTypeResponse,
 } from '@nestjs/swagger'
-import { AddPhotoQuery, MyPhotoList, PhotoAdded, PhotoDeleted, PhotoParams, TrailPhotoList, TrailProgressParams } from '@breadcrumb/contracts'
+import {
+  AddPhotoQuery,
+  MyPhotoList,
+  PhotoAdded,
+  PhotoDeleted,
+  PhotoOrderBody,
+  PhotoOrderSaved,
+  PhotoParams,
+  TrailCover,
+  TrailPhotoList,
+  TrailProgressParams,
+} from '@breadcrumb/contracts'
 import { z } from 'zod'
 import type { AuthUser } from '../auth/auth-user.js'
 import { CurrentUser, OptionalAuth } from '../auth/decorators.js'
@@ -32,6 +43,9 @@ type OnePhoto = z.infer<typeof PhotoParams>
 type Photos = z.infer<typeof TrailPhotoList>
 type Added = z.infer<typeof PhotoAdded>
 type Deleted = z.infer<typeof PhotoDeleted>
+type Cover = z.infer<typeof TrailCover>
+type OrderBody = z.infer<typeof PhotoOrderBody>
+type OrderSaved = z.infer<typeof PhotoOrderSaved>
 
 @ApiTags('photos')
 @ApiBearerAuth()
@@ -43,7 +57,7 @@ export class PhotosController {
   @OptionalAuth()
   @ApiOkResponse({ schema: openApiSchema(TrailPhotoList) })
   async list(@Param(new ZodValidationPipe(TrailProgressParams)) params: TrailParams, @CurrentUser() user: AuthUser | null): Promise<Photos> {
-    return { photos: await this.photos.list(params.trailId, user) }
+    return this.photos.list(params.trailId, user)
   }
 
   @Get('me/photos')
@@ -71,6 +85,28 @@ export class PhotosController {
     if (!Buffer.isBuffer(body)) throw new UnsupportedMediaTypeException(UNSUPPORTED)
     if (body.length === 0) throw new BadRequestException('Send the photo as the request body.')
     return { photo: await this.photos.add(params.trailId, body, query, user) }
+  }
+
+  @Put('trails/:trailId/cover')
+  @ApiOkResponse({ schema: openApiSchema(TrailCover) })
+  @ApiUnauthorizedResponse({ description: 'Sign in required' })
+  async setCover(
+    @Param(new ZodValidationPipe(TrailProgressParams)) params: TrailParams,
+    @Body(new ZodValidationPipe(TrailCover)) body: Cover,
+    @CurrentUser() user: AuthUser,
+  ): Promise<Cover> {
+    return { photoId: await this.photos.setCover(params.trailId, body.photoId, user) }
+  }
+
+  @Put('trails/:trailId/photo-order')
+  @ApiOkResponse({ schema: openApiSchema(PhotoOrderSaved) })
+  @ApiUnauthorizedResponse({ description: 'Sign in required' })
+  async setOrder(
+    @Param(new ZodValidationPipe(TrailProgressParams)) params: TrailParams,
+    @Body(new ZodValidationPipe(PhotoOrderBody)) body: OrderBody,
+    @CurrentUser() user: AuthUser,
+  ): Promise<OrderSaved> {
+    return { ordered: await this.photos.setOrder(params.trailId, body.photoIds, user) }
   }
 
   @Delete('photos/:photoId')

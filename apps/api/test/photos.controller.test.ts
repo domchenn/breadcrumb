@@ -7,7 +7,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ForbiddenException } from '@nestjs/common'
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
-import { PhotosService } from '../src/photos/photos.service.js'
+import { PhotosService, orderPhotos } from '../src/photos/photos.service.js'
 import { startFakeSupabase, USER_ID, type FakeSupabase } from './support/fake-supabase.js'
 import { startTestApp } from './support/test-app.js'
 
@@ -50,9 +50,9 @@ const me = expect.objectContaining({ id: USER_ID })
 
 describe('reading', () => {
   it('lists a trail’s photos signed out', async () => {
-    const list = vi.spyOn(service, 'list').mockResolvedValue([PHOTO])
+    const list = vi.spyOn(service, 'list').mockResolvedValue({ photos: [PHOTO], coverPhotoId: null })
     const res = await app.inject({ method: 'GET', url: `/v1/trails/${TRAIL}/photos` })
-    expect(res.json()).toEqual({ photos: [PHOTO] })
+    expect(res.json()).toEqual({ photos: [PHOTO], coverPhotoId: null })
     expect(list).toHaveBeenCalledWith(TRAIL, null)
   })
 })
@@ -121,5 +121,41 @@ describe('deleting', () => {
     const res = await app.inject({ method: 'DELETE', url: `/v1/photos/${PHOTO.id}`, headers: { authorization: `Bearer ${token}` } })
     expect(res.json()).toEqual({ id: PHOTO.id, deleted: true })
     expect(remove).toHaveBeenCalledWith(PHOTO.id, me)
+  })
+})
+
+describe('thumbnail and order', () => {
+  const put = (url: string, payload: object, signedIn = true) =>
+    app.inject({ method: 'PUT', url, payload, headers: signedIn ? { authorization: `Bearer ${token}` } : {} })
+
+  it('need sign-in', async () => {
+    expect((await put(`/v1/trails/${TRAIL}/cover`, { photoId: null }, false)).statusCode).toBe(401)
+    expect((await put(`/v1/trails/${TRAIL}/photo-order`, { photoIds: [] }, false)).statusCode).toBe(401)
+  })
+
+  it('sets or clears the thumbnail', async () => {
+    const set = vi.spyOn(service, 'setCover').mockImplementation(async (_t, id) => id)
+    expect((await put(`/v1/trails/${TRAIL}/cover`, { photoId: PHOTO.id })).json()).toEqual({ photoId: PHOTO.id })
+    expect((await put(`/v1/trails/${TRAIL}/cover`, { photoId: null })).json()).toEqual({ photoId: null })
+    expect(set).toHaveBeenNthCalledWith(1, TRAIL, PHOTO.id, me)
+    expect((await put(`/v1/trails/${TRAIL}/cover`, { photoId: 'nope' })).statusCode).toBe(400)
+  })
+
+  it('saves your order', async () => {
+    const order = vi.spyOn(service, 'setOrder').mockResolvedValue(1)
+    expect((await put(`/v1/trails/${TRAIL}/photo-order`, { photoIds: [PHOTO.id] })).json()).toEqual({ ordered: 1 })
+    expect(order).toHaveBeenCalledWith(TRAIL, [PHOTO.id], me)
+    expect((await put(`/v1/trails/${TRAIL}/photo-order`, { photoIds: ['x'] })).statusCode).toBe(400)
+  })
+
+  it('orders the thumbnail first, then chosen positions, then newest', () => {
+    const rows = [
+      { id: 'a', position: null, created_at: '2026-12-01' },
+      { id: 'b', position: 1, created_at: '2026-11-01' },
+      { id: 'c', position: 0, created_at: '2026-10-01' },
+      { id: 'd', position: null, created_at: '2026-12-03' },
+    ]
+    expect(orderPhotos(rows, null).map((r) => r.id)).toEqual(['c', 'b', 'd', 'a'])
+    expect(orderPhotos(rows, 'a').map((r) => r.id)).toEqual(['a', 'c', 'b', 'd'])
   })
 })

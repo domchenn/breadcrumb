@@ -41,7 +41,7 @@ import { useNearbyPlaces } from '@/features/make/useNearbyPlaces'
 import { usePlaceSearch, type SearchRow } from '@/features/make/usePlaceSearch'
 import { LEG_ICONS } from '@/features/trail/TrailStops'
 import { choosePhotoSource } from '@/components/PhotoStrip'
-import { pickPhoto } from '@/features/trail/useTrailPhotos'
+import { pickPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
@@ -49,7 +49,14 @@ import { formatMinutes, TRAVEL_LABELS } from '@/lib/trailFormat'
 import { routeMinutes, useStopRoutes } from '@/lib/travelRoutes'
 import { colors, fonts, text } from '@/theme/tokens'
 
-type Editing = { id: string; status: 'draft' | 'published' | 'archived'; losses: string | null }
+type Editing = {
+  id: string
+  status: 'draft' | 'published' | 'archived'
+  losses: string | null
+  /** Your photos already on the trail when editing started, and its thumbnail then. */
+  savedPhotoIds: string[]
+  coverPhotoId: string | null
+}
 type Load = { status: 'loading' } | { status: 'ready'; draft: TrailDraft; editing: Editing | null } | { status: 'error'; message: string }
 
 /** Beacon Hill and Back Bay, zoomed in enough for the + places. */
@@ -61,8 +68,21 @@ async function loadForEditing(id: string, userId: string): Promise<Load> {
   try {
     const trail = await api.getTrail(id)
     if (!trail || trail.creator?.id !== userId) return { status: 'error', message: 'This trail isn’t yours, or it no longer exists.' }
-    const library = await api.getStopLibrary(id)
-    return { status: 'ready', draft: draftFromTrail(trail, library), editing: { id, status: trail.status, losses: editLosses(trail) } }
+    const [library, photoSet] = await Promise.all([api.getStopLibrary(id), api.getTrailPhotoSet(id).catch(() => ({ photos: [], coverPhotoId: null }))])
+    const draft = draftFromTrail(trail, library)
+    // Your photos at each stop (already in your order), so you can rearrange, remove and add.
+    const mine = photoSet.photos.filter((p) => p.uploader?.id === userId && p.stopId)
+    draft.stops = draft.stops.map((stop) => ({
+      ...stop,
+      photos: mine.filter((p) => p.stopId === stop.key).map((p) => ({ key: `saved:${p.id}`, uri: p.url, savedId: p.id })),
+    }))
+    const cover = photoSet.coverPhotoId
+    if (cover && mine.some((p) => p.id === cover)) draft.coverKey = `saved:${cover}`
+    return {
+      status: 'ready',
+      draft,
+      editing: { id, status: trail.status, losses: editLosses(trail), savedPhotoIds: mine.map((p) => p.id), coverPhotoId: cover },
+    }
   } catch {
     return { status: 'error', message: 'We couldn’t reach Breadcrumb. Check your connection and try again.' }
   }
@@ -259,8 +279,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     try {
       const body = toSavePayload({ ...draft, title: name.trim() || 'My trail', category, durationMinutes: minutes }, status)
       const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(body)
-      const failed = await uploadStopPhotos(saved.id, draft.stops)
-      if (failed > 0) Alert.alert('Some photos didn’t upload', `${failed} ${failed === 1 ? 'photo' : 'photos'} didn’t make it. Add them from the trail page.`)
+      const failed = await syncStopPhotos(saved.id, draft, editing?.savedPhotoIds ?? [])
+      if (failed > 0) Alert.alert('Some photo changes didn’t save', 'Your trail is saved. Open it again to check its photos.')
       tapSuccess()
       setMade({ id: saved.id, status, visibility: draft.visibility, updated: published && status === 'published' })
       setStep('made')
@@ -275,12 +295,17 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   /** Adds a photo to a stop: camera or library, shrunk to a clean JPEG on the phone. */
   function addStopPhoto(index: number) {
     choosePhotoSource(async (source) => {
-      const uri = await pickPhoto(source).catch(() => null)
-      if (uri === 'denied') {
+      const room = MAX_STOP_PHOTOS - (draft.stops[index]?.photos.length ?? 0)
+      if (room <= 0) return
+      const uris = await pickPhotos(source, room).catch(() => [] as string[])
+      if (uris === 'denied') {
         Alert.alert(source === 'camera' ? 'Camera is off' : 'Photos are off', `Allow ${source === 'camera' ? 'camera' : 'photo'} access in Settings to add photos.`)
         return
       }
-      if (uri) setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? { ...s, photos: [...s.photos, uri].slice(0, MAX_STOP_PHOTOS) } : s)) }))
+      const added = uris.map((uri) => ({ key: `new:${stopKey()}`, uri, savedId: null }))
+      if (added.length > 0) {
+        setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? { ...s, photos: [...s.photos, ...added].slice(0, MAX_STOP_PHOTOS) } : s)) }))
+      }
     }, draft.stops[index]?.placeName)
   }
 
@@ -520,7 +545,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
                   >
                     {s.photos[0] ? (
                       <View>
-                        <Image source={{ uri: s.photos[0] }} style={styles.stopThumb} accessibilityIgnoresInvertColors />
+                        <Image source={{ uri: s.photos[0].uri }} style={styles.stopThumb} accessibilityIgnoresInvertColors />
                         {s.photos.length > 1 ? (
                           <View style={styles.thumbCount}>
                             <AppText style={styles.thumbCountText}>{s.photos.length}</AppText>
@@ -608,6 +633,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
             placeName={stop?.placeName ?? ''}
             photos={stop?.photos ?? []}
             max={MAX_STOP_PHOTOS}
+            coverKey={draft.coverKey}
+            onCover={(coverKey) => update({ coverKey })}
             onChange={(photos) => updateStop(index, { photos })}
             onAdd={() => addStopPhoto(index)}
             onClose={() => setPhotoStop(null)}
@@ -636,26 +663,45 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 const MAX_STOP_PHOTOS = 4
 
 /**
- * Uploads each stop's photos to the saved trail (the stops come back in the same order),
- * captioned "At <place>" like photos added on a trail. Returns how many failed.
+ * Brings the trail's photos in line with the editor after saving: deletes your photos you
+ * removed, uploads new ones at their stops (the stops come back in the same order;
+ * captioned "At <place>" like photos added on a trail), saves your order (stop by stop,
+ * first to last) and sets the thumbnail if you picked one. Returns how many steps failed.
  */
-async function uploadStopPhotos(trailId: string, stops: StopDraft[]): Promise<number> {
-  if (!api || !stops.some((s) => s.photos.length > 0)) return 0
+async function syncStopPhotos(trailId: string, draft: TrailDraft, savedBefore: string[]): Promise<number> {
+  if (!api) return 0
   const client = api
-  const saved = await client.getTrail(trailId).catch(() => null)
-  if (!saved) return stops.reduce((n, s) => n + s.photos.length, 0)
+  const kept = new Set(draft.stops.flatMap((s) => s.photos.flatMap((p) => (p.savedId ? [p.savedId] : []))))
+  const removed = savedBefore.filter((id) => !kept.has(id))
+  const hasNew = draft.stops.some((s) => s.photos.some((p) => !p.savedId))
+  if (removed.length === 0 && !hasNew && !draft.coverKey && savedBefore.length === 0) return 0
   let failed = 0
-  for (const [i, stop] of stops.entries()) {
-    const stopId = saved.stops[i]?.id
-    for (const uri of stop.photos) {
+  for (const id of removed) await client.deletePhoto(id).catch(() => failed++)
+
+  const saved = hasNew ? await client.getTrail(trailId).catch(() => null) : null
+  if (hasNew && !saved) return failed + draft.stops.reduce((n, s) => n + s.photos.filter((p) => !p.savedId).length, 0)
+  /** Photo key → its id on the trail, for ordering and the thumbnail. */
+  const ids = new Map<string, string>()
+  for (const [i, stop] of draft.stops.entries()) {
+    for (const photo of stop.photos) {
+      if (photo.savedId) {
+        ids.set(photo.key, photo.savedId)
+        continue
+      }
+      const stopId = saved?.stops[i]?.id
       try {
-        const image = await (await fetch(uri)).blob()
-        await client.addTrailPhoto(trailId, image, stopId ? { stopId, caption: `At ${stop.placeName}`.slice(0, 300) } : {})
+        const image = await (await fetch(photo.uri)).blob()
+        const added = await client.addTrailPhoto(trailId, image, stopId ? { stopId, caption: `At ${stop.placeName}`.slice(0, 300) } : {})
+        ids.set(photo.key, added.id)
       } catch {
         failed++
       }
     }
   }
+  const order = draft.stops.flatMap((s) => s.photos.flatMap((p) => (ids.has(p.key) ? [ids.get(p.key)!] : [])))
+  if (order.length > 0) await client.setPhotoOrder(trailId, order).catch(() => failed++)
+  const cover = draft.coverKey ? ids.get(draft.coverKey) : undefined
+  if (cover) await client.setTrailCover(trailId, cover).catch(() => failed++)
   return failed
 }
 

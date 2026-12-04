@@ -100,14 +100,14 @@ export function DetailsSheet({
                 </View>
               ) : null}
               <View style={styles.photos}>
-                {stop.photos.map((uri) => (
-                  <View key={uri}>
-                    <Image source={{ uri }} style={styles.photo} accessibilityIgnoresInvertColors />
+                {stop.photos.map((photo) => (
+                  <View key={photo.key}>
+                    <Image source={{ uri: photo.uri }} style={styles.photo} accessibilityIgnoresInvertColors />
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Remove this photo"
                       hitSlop={6}
-                      onPress={() => onStop(i, { photos: stop.photos.filter((p) => p !== uri) })}
+                      onPress={() => onStop(i, { photos: stop.photos.filter((p) => p.key !== photo.key) })}
                       style={styles.photoRemove}
                     >
                       <X size={12} strokeWidth={3} color={colors.white} />

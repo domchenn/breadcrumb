@@ -31,6 +31,8 @@ import {
   FriendsActivity,
   PersonIdList,
   PersonList,
+  ContactFinding,
+  type ContactMatchBody,
   Privacy,
   Relationship,
   TrailCardList,
@@ -291,6 +293,22 @@ export function createApiClient(options: ApiClientOptions) {
       const query = new URLSearchParams({ q })
       if (limit !== undefined) query.set('limit', String(limit))
       return (await get(`/v1/people?${query}`, PersonList)).people
+    },
+
+    /** Members whose email is among these hashed contacts (see ContactMatchBody). Requires sign-in. */
+    async matchContacts(hashes: string[]) {
+      const body: ContactMatchBody = { hashes }
+      return (await send('POST', '/v1/me/contact-matches', PersonList, false, body))!.people
+    },
+
+    /** Whether people can find you from their contacts. Requires sign-in. */
+    async getContactFinding() {
+      return (await get('/v1/me/contact-finding', ContactFinding))!.findable
+    },
+
+    /** Turn finding you from contacts on or off. Requires sign-in. */
+    async setContactFinding(findable: boolean) {
+      return (await send('PUT', '/v1/me/contact-finding', ContactFinding, false, { findable }))!.findable
     },
 
     /** People the caller might follow. Requires sign-in. */

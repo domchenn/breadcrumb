@@ -111,6 +111,20 @@ export const PeopleSearchQuery = z
   .strict()
 export type PeopleSearchQuery = z.infer<typeof PeopleSearchQuery>
 
+/**
+ * POST /v1/me/contact-matches body: SHA-256 hashes (64 lower-case hex characters) of the
+ * email addresses in your contacts, each trimmed and lower-cased before hashing, made on
+ * the phone. 1–1000 per call. The answer is a PersonList; nothing is stored.
+ */
+export const ContactMatchBody = z
+  .object({ hashes: z.array(z.string().regex(/^[0-9a-f]{64}$/)).min(1).max(1000) })
+  .strict()
+export type ContactMatchBody = z.infer<typeof ContactMatchBody>
+
+/** GET / PUT /v1/me/contact-finding: whether people with your email in their contacts can find you (on by default). */
+export const ContactFinding = z.object({ findable: z.boolean() }).strict()
+export type ContactFinding = z.infer<typeof ContactFinding>
+
 /** GET /v1/me/suggested-people?limit= (1–20, default 6). */
 export const SuggestionsQuery = z.object({ limit: z.coerce.number().int().min(1).max(20).optional() }).strict()
 export type SuggestionsQuery = z.infer<typeof SuggestionsQuery>

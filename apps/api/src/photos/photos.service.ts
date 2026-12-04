@@ -102,12 +102,15 @@ export class PhotosService {
     return results.reduce((n, r) => n + (r.data?.length ?? 0), 0)
   }
 
-  /** Your own photos, newest first, each with its trail and stop. Trails now hidden from you are left out. */
+  /**
+   * Your own photos, newest first, each with its trail and stop. Trails now hidden from you are left out.
+   * The trail link is named: sidequests.cover_photo_id is a second link between the two tables.
+   */
   async mine(user: AuthUser): Promise<MyPhoto[]> {
     const db = this.clients.forUser(user)
     const { data, error } = await db
       .from('quest_photos')
-      .select(`${COLUMNS}, trail:sidequests(id, title), stop:sidequest_stops(place_name)`)
+      .select(`${COLUMNS}, trail:sidequests!quest_photos_sidequest_id_fkey(id, title), stop:sidequest_stops(place_name)`)
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .returns<(Row & { trail: { id: string; title: string } | null; stop: { place_name: string } | null })[]>()

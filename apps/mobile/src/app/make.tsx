@@ -4,7 +4,8 @@
  * type, the list suggests Apple's cafés, parks, museums… near the middle of the map); the
  * map shows only your stops, numbered (owner, 2026-12-02: no + pins). Tap one to take it off.
  * Each stop in the sheet has a photo button: your own photos of the place (up to 4),
- * uploaded to the trail at that stop right after it's saved. The "New trail" sheet lists the stops in order with Apple's real
+ * uploaded to the trail at that stop right after it's saved. With photos, it opens them
+ * (StopPhotosSheet: see them large, remove, choose which is first, add more). The "New trail" sheet lists the stops in order with Apple's real
  * walking time between them (never straight lines), move up and remove. Next opens the
  * finish sheet (name and category guessed from the stops, who can see it, details,
  * Save draft / Publish), then a "Your trail is live" screen. Same data and rules as
@@ -34,6 +35,7 @@ import {
 import { FinishSheet } from '@/features/make/FinishSheet'
 import { MadeScreen, type Made } from '@/features/make/MadeScreen'
 import { PlaceMarker } from '@/features/make/PlaceMarker'
+import { StopPhotosSheet } from '@/features/make/StopPhotosSheet'
 import { guessCategory, guessName, kindLabel } from '@/features/make/placeKinds'
 import { useNearbyPlaces } from '@/features/make/useNearbyPlaces'
 import { usePlaceSearch, type SearchRow } from '@/features/make/usePlaceSearch'
@@ -150,6 +152,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   const [busy, setBusy] = useState<'draft' | 'published' | 'unpublish' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [made, setMade] = useState<Made | null>(null)
+  /** The stop (key) whose photos are open in StopPhotosSheet. */
+  const [photoStop, setPhotoStop] = useState<string | null>(null)
   /** The search row being looked up after a tap. */
   const [resolving, setResolving] = useState<string | null>(null)
   const nearby = useNearbyPlaces(region)
@@ -508,9 +512,9 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={s.photos.length > 0 ? `${s.photos.length} photos for ${s.placeName}. Add another` : `Add a photo of ${s.placeName}`}
-                    disabled={s.photos.length >= MAX_STOP_PHOTOS}
-                    onPress={() => addStopPhoto(i)}
+                    accessibilityLabel={s.photos.length > 0 ? `${s.photos.length} photos for ${s.placeName}. See and edit them` : `Add a photo of ${s.placeName}`}
+                    // With photos, open them (see, remove, choose the first); without, add one.
+                    onPress={() => (s.photos.length > 0 ? setPhotoStop(s.key) : addStopPhoto(i))}
                     hitSlop={4}
                     style={styles.iconButton}
                   >
@@ -594,6 +598,22 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           onDone={() => router.back()}
         />
       ) : null}
+
+      {(() => {
+        const index = draft.stops.findIndex((st) => st.key === photoStop)
+        const stop = draft.stops[index]
+        return (
+          <StopPhotosSheet
+            open={stop !== undefined}
+            placeName={stop?.placeName ?? ''}
+            photos={stop?.photos ?? []}
+            max={MAX_STOP_PHOTOS}
+            onChange={(photos) => updateStop(index, { photos })}
+            onAdd={() => addStopPhoto(index)}
+            onClose={() => setPhotoStop(null)}
+          />
+        )
+      })()}
 
       <DetailsSheet
         open={detailsOpen}

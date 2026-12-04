@@ -110,7 +110,7 @@ describe('moving older photos', () => {
     expect(await object('trail-photos', oldPath)).toBeUndefined()
     expect((await object('photos', moved.storage_path))?.owner_id).toBe(id.uploader)
 
-    const [listed] = (await photos.list(trail, users.moderator)).filter((p) => p.id === photo.stored)
+    const [listed] = (await photos.list(trail, users.moderator)).photos.filter((p) => p.id === photo.stored)
     const bytes = Buffer.from(await (await fetch(listed!.url)).arrayBuffer())
     const meta = await sharp(bytes).metadata()
     expect(meta.exif).toBeUndefined()

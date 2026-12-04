@@ -1,13 +1,15 @@
 /**
- * One stop's photos while you make a trail: large, swipe between them, with Remove and
- * Show first (the first photo is the one people see first), and Add photo while there's
- * room (up to `max`). Opened by tapping a stop's photo in Make's "New trail" sheet. The
- * photos are still on the phone at this point; Make uploads them after saving.
+ * One stop's photos while you make or edit a trail: large, swipe between them, with
+ * Remove, Show first (first at this stop), Use as thumbnail (the trail's picture in the
+ * feed and on its page) and Add photos while there's room (up to `max`, several at once
+ * from the library). Opened by tapping a stop's photo in Make's "New trail" sheet. New
+ * photos are on the phone until Make saves; saved ones are changed when Make saves.
  */
 import { useState } from 'react'
 import { FlatList, Image, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ArrowUpToLine, ImagePlus, Trash2 } from 'lucide-react-native'
+import { ArrowUpToLine, ImagePlus, Star, Trash2 } from 'lucide-react-native'
+import type { StopPhoto } from '@/features/make/draft'
 import { AppText } from '@/components/AppText'
 import { PressableScale } from '@/components/PressableScale'
 import { colors, fonts, text } from '@/theme/tokens'
@@ -17,15 +19,20 @@ export function StopPhotosSheet({
   placeName,
   photos,
   max,
+  coverKey,
+  onCover,
   onChange,
   onAdd,
   onClose,
 }: {
   open: boolean
   placeName: string
-  photos: string[]
+  photos: StopPhoto[]
   max: number
-  onChange: (photos: string[]) => void
+  /** The photo picked as the trail's thumbnail (any stop), or null. */
+  coverKey: string | null
+  onCover: (key: string) => void
+  onChange: (photos: StopPhoto[]) => void
   onAdd: () => void
   onClose: () => void
 }) {
@@ -52,9 +59,9 @@ export function StopPhotosSheet({
         {photos.length > 0 ? (
           <>
             <FlatList
-              key={photos.join('|')}
+              key={photos.map((p) => p.key).join('|')}
               data={photos}
-              keyExtractor={(uri) => uri}
+              keyExtractor={(p) => p.key}
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
@@ -64,14 +71,24 @@ export function StopPhotosSheet({
               renderItem={({ item, index }) => (
                 <View style={{ width, alignItems: 'center' }}>
                   <Image
-                    source={{ uri: item }}
+                    source={{ uri: item.uri }}
                     style={[styles.big, { width: side, height: side * 1.25 }]}
                     resizeMode="cover"
                     accessibilityLabel={`Photo ${index + 1} of ${photos.length}`}
                   />
-                  {index === 0 ? (
-                    <View style={styles.firstTag}>
-                      <AppText style={styles.firstTagText}>Shown first</AppText>
+                  {item.key === coverKey || index === 0 ? (
+                    <View style={styles.tags}>
+                      {item.key === coverKey ? (
+                        <View style={[styles.tag, styles.coverTag]}>
+                          <Star size={11} strokeWidth={0} color={colors.white} fill={colors.white} />
+                          <AppText style={[styles.tagText, styles.coverTagText]}>Thumbnail</AppText>
+                        </View>
+                      ) : null}
+                      {index === 0 && photos.length > 1 ? (
+                        <View style={styles.tag}>
+                          <AppText style={styles.tagText}>First at this stop</AppText>
+                        </View>
+                      ) : null}
                     </View>
                   ) : null}
                 </View>
@@ -79,18 +96,24 @@ export function StopPhotosSheet({
             />
             {photos.length > 1 ? (
               <View style={styles.dots} accessibilityElementsHidden>
-                {photos.map((uri, i) => (
-                  <View key={uri} style={[styles.dot, i === current && styles.dotOn]} />
+                {photos.map((p, i) => (
+                  <View key={p.key} style={[styles.dot, i === current && styles.dotOn]} />
                 ))}
               </View>
             ) : null}
 
             <View style={styles.actions}>
+              {photo && photo.key !== coverKey ? (
+                <PressableScale accessibilityRole="button" onPress={() => onCover(photo.key)} style={styles.action}>
+                  <Star size={17} strokeWidth={2.2} color={colors.ink} />
+                  <AppText style={styles.actionText}>Use as thumbnail</AppText>
+                </PressableScale>
+              ) : null}
               {current > 0 && photo ? (
                 <PressableScale
                   accessibilityRole="button"
                   onPress={() => {
-                    onChange([photo, ...photos.filter((p) => p !== photo)])
+                    onChange([photo, ...photos.filter((p) => p.key !== photo.key)])
                     setPage(0)
                   }}
                   style={styles.action}
@@ -104,7 +127,7 @@ export function StopPhotosSheet({
                   accessibilityRole="button"
                   accessibilityLabel={`Remove photo ${current + 1}`}
                   onPress={() => {
-                    onChange(photos.filter((p) => p !== photo))
+                    onChange(photos.filter((p) => p.key !== photo.key))
                     setPage(Math.max(0, current - 1))
                   }}
                   style={styles.action}
@@ -124,7 +147,7 @@ export function StopPhotosSheet({
         {photos.length < max ? (
           <PressableScale accessibilityRole="button" onPress={onAdd} style={styles.add}>
             <ImagePlus size={19} strokeWidth={2.2} color={colors.white} />
-            <AppText style={styles.addText}>{photos.length === 0 ? 'Add a photo' : `Add photo (${photos.length} of ${max})`}</AppText>
+            <AppText style={styles.addText}>{photos.length === 0 ? 'Add photos' : `Add photos (${photos.length} of ${max})`}</AppText>
           </PressableScale>
         ) : (
           <AppText style={styles.full}>{max} photos is the most for one stop.</AppText>
@@ -141,21 +164,23 @@ const styles = StyleSheet.create({
   title: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink },
   done: { fontFamily: fonts.bold, fontSize: text.md, color: colors.ink },
   big: { borderRadius: 20, backgroundColor: colors.sand },
-  firstTag: {
-    position: 'absolute',
-    left: 34,
-    top: 14,
+  tags: { position: 'absolute', left: 34, top: 14, flexDirection: 'row', gap: 6 },
+  tag: {
     height: 26,
     paddingHorizontal: 10,
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.92)',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
-  firstTagText: { fontFamily: fonts.bold, fontSize: text.xs, color: colors.ink },
+  coverTag: { backgroundColor: colors.crumb },
+  tagText: { fontFamily: fonts.bold, fontSize: text.xs, color: colors.ink },
+  coverTagText: { color: colors.white },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.lineStrong },
   dotOn: { backgroundColor: colors.ink },
-  actions: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingHorizontal: 20 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingHorizontal: 20 },
   action: {
     height: 44,
     paddingHorizontal: 18,

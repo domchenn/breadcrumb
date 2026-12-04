@@ -22,12 +22,29 @@ import { cleanImage } from './image-cleaner.js'
 import { PRIVATE_BUCKET, photoLinks, removePhotoFiles, type PhotoFile } from './photo-files.js'
 
 const COLUMNS =
-  'id, photo_url, storage_path, caption, created_at, stop_id, uploader:profiles!quest_photos_user_id_fkey(id, username, display_name, avatar_url)'
+  'id, photo_url, storage_path, caption, created_at, stop_id, position, uploader:profiles!quest_photos_user_id_fkey(id, username, display_name, avatar_url)'
 /** Progress statuses that may add photos (the quest_photos insert policy). */
 const CAN_ADD = new Set(['saved', 'in_progress', 'completed'])
 const NOT_STARTED = 'Start or save this trail before adding photos.'
 
-type Row = PhotoFile & { id: string; caption: string | null; created_at: string; stop_id: string | null; uploader: TrailCreator | null }
+type Row = PhotoFile & {
+  id: string
+  caption: string | null
+  created_at: string
+  stop_id: string | null
+  position: number | null
+  uploader: TrailCreator | null
+}
+
+/** The thumbnail first, then chosen positions (lower first), then newest first. */
+export function orderPhotos<T extends { id: string; position: number | null; created_at: string }>(rows: T[], coverId: string | null): T[] {
+  return [...rows].sort(
+    (a, b) =>
+      Number(b.id === coverId) - Number(a.id === coverId) ||
+      (a.position ?? Infinity) - (b.position ?? Infinity) ||
+      b.created_at.localeCompare(a.created_at),
+  )
+}
 
 function fail(error: { code?: string; message?: string }): never {
   throw Object.assign(new Error(error.message ?? 'database error'), { code: error.code })
@@ -39,21 +56,50 @@ export class PhotosService {
 
   constructor(private readonly clients: SupabaseClients) {}
 
-  /** A trail's photos the caller can see, newest first, each with a link. */
-  async list(trailId: string, user: AuthUser | null): Promise<TrailPhoto[]> {
+  /** A trail's photos the caller can see, each with a link: the thumbnail first, then chosen order, then newest. */
+  async list(trailId: string, user: AuthUser | null): Promise<{ photos: TrailPhoto[]; coverPhotoId: string | null }> {
     const db = this.clients.forUser(user)
-    const { data, error } = await db
-      .from('quest_photos')
-      .select(COLUMNS)
-      .eq('sidequest_id', trailId)
-      .order('created_at', { ascending: false })
-      .returns<Row[]>()
+    const [{ data, error }, { data: trail }] = await Promise.all([
+      db.from('quest_photos').select(COLUMNS).eq('sidequest_id', trailId).order('created_at', { ascending: false }).returns<Row[]>(),
+      db.from('sidequests').select('cover_photo_id').eq('id', trailId).returns<{ cover_photo_id: string | null }[]>().maybeSingle(),
+    ])
     if (error) fail(error)
-    const links = await photoLinks(db, data)
-    return data.flatMap((row) => {
+    const coverPhotoId = trail?.cover_photo_id ?? null
+    const rows = orderPhotos(data, coverPhotoId)
+    const links = await photoLinks(db, rows)
+    const photos = rows.flatMap((row) => {
       const url = links.get(row)
       return url ? [this.toPhoto(row, url)] : []
     })
+    return { photos, coverPhotoId: photos.some((p) => p.id === coverPhotoId) ? coverPhotoId : null }
+  }
+
+  /** Sets (or clears) a trail's thumbnail. Only its creator can (RLS); the photo must be on that trail (trigger). */
+  async setCover(trailId: string, photoId: string | null, user: AuthUser): Promise<string | null> {
+    const { data, error } = await this.clients
+      .forUser(user)
+      .from('sidequests')
+      .update({ cover_photo_id: photoId })
+      .eq('id', trailId)
+      .select('id')
+      .returns<{ id: string }[]>()
+    if (error?.code === '23514' || error?.code === '23503') throw new UnprocessableEntityException('Pick one of this trail’s photos.')
+    if (error) fail(error)
+    if (data.length === 0) throw new ForbiddenException('Only the trail’s creator can pick its thumbnail.')
+    return photoId
+  }
+
+  /** Puts your own photos on a trail in this order (others are left alone). Returns how many were yours. */
+  async setOrder(trailId: string, photoIds: string[], user: AuthUser): Promise<number> {
+    const db = this.clients.forUser(user)
+    const results = await Promise.all(
+      [...new Set(photoIds)].map((id, position) =>
+        db.from('quest_photos').update({ position }).eq('id', id).eq('sidequest_id', trailId).eq('user_id', user.id).select('id').returns<{ id: string }[]>(),
+      ),
+    )
+    const failed = results.find((r) => r.error)
+    if (failed?.error) fail(failed.error)
+    return results.reduce((n, r) => n + (r.data?.length ?? 0), 0)
   }
 
   /** Your own photos, newest first, each with its trail and stop. Trails now hidden from you are left out. */

@@ -21,8 +21,11 @@ export const TrailPhoto = z.object({
 })
 export type TrailPhoto = z.infer<typeof TrailPhoto>
 
-/** Newest first. */
-export const TrailPhotoList = z.object({ photos: z.array(TrailPhoto) })
+/**
+ * The trail's thumbnail first (its creator's pick, if any), then each uploader's chosen
+ * order, then newest first. `coverPhotoId` is that pick, or null (missing from older APIs).
+ */
+export const TrailPhotoList = z.object({ photos: z.array(TrailPhoto), coverPhotoId: Uuid.nullable().optional() })
 
 /** One of your own photos (GET /v1/me/photos), with the trail and stop it was taken at. */
 export const MyPhoto = TrailPhoto.extend({
@@ -53,6 +56,17 @@ export type PhotoParams = z.infer<typeof PhotoParams>
 /** DELETE /v1/photos/:photoId response. */
 export const PhotoDeleted = z.object({ id: Uuid, deleted: z.literal(true) })
 export type PhotoDeleted = z.infer<typeof PhotoDeleted>
+
+/** PUT /v1/trails/:trailId/cover (the trail's creator): one of its photos as the thumbnail, or null for none. */
+export const TrailCover = z.object({ photoId: Uuid.nullable() }).strict()
+export type TrailCover = z.infer<typeof TrailCover>
+
+/** PUT /v1/trails/:trailId/photo-order: your own photos on that trail, first to last (others keep theirs). */
+export const PhotoOrderBody = z.object({ photoIds: z.array(Uuid).max(50) }).strict()
+export type PhotoOrderBody = z.infer<typeof PhotoOrderBody>
+
+export const PhotoOrderSaved = z.object({ ordered: z.number().int().min(0) })
+export type PhotoOrderSaved = z.infer<typeof PhotoOrderSaved>
 
 /** Image types the upload accepts as its Content-Type (HEIC is refused after decoding). */
 export const PHOTO_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic', 'image/heif'] as const

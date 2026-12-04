@@ -309,3 +309,12 @@ Status: owner request ("ask to access contacts to see other friends on Breadcrum
 - **Matching by email, not phone:** sign-in doesn't collect phone numbers (owner, 2026-12-02), so email is what members and contacts share.
 - **Findable by default, with an opt-out:** `profiles.findable_by_contacts` (on by default), switched in Settings → "Let friends find me from their contacts". Blocked people never find each other; you never find yourself.
 - **Known limits:** a hash of a guessable email can confirm that address is a member (true of every contact-matching feature); the call needs sign-in and is capped at 1000 hashes. Rate limits come with M24. The privacy policy should mention contact matching before launch.
+
+## 2026-12-04 — Trail thumbnails, photo order, and stop photos that survive edits
+
+Status: owner requests after trying Make; one bug found on the way.
+
+- **Thumbnail:** a trail's creator picks its thumbnail (`sidequests.cover_photo_id`, a photo of that trail; deleting the photo clears it). The photo list (GET /v1/trails/:id/photos) returns it first, so every screen that shows "the first photo" (feed cards, trail page, map pins) shows it without other changes. PUT /v1/trails/:id/cover.
+- **Order:** uploaders order their own photos (`quest_photos.position`; PUT /v1/trails/:id/photo-order). The list is: thumbnail, then chosen positions, then newest. Signed-in users' table-wide update rights on quest_photos (from the default grants) are narrowed to `position`, so the new own-photo update policy can't change anything else.
+- **Bug fixed:** save_trail() replaces a trail's stops, and photos' stop link is "on delete set null", so editing a trail detached every stop photo (everyone's). Instead of changing save_trail(), two triggers remember a photo's place (name and position) when its stop is deleted and re-link it when the same place is inserted on that trail. Kept stops keep their photos, even when reordered.
+- **Make:** editing loads your photos at each stop; add several at once from the library; Remove, First at this stop, Use as thumbnail. Saving deletes removed photos, uploads new ones, saves the order and sets the thumbnail.

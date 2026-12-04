@@ -54,9 +54,12 @@ export type StopDraft = {
   travelMode: TravelMode
   /** The small task at this stop ('' = none). */
   crumb: string
-  /** Your photos for this stop, as small clean JPEG files on the phone; uploaded after saving (app only). */
-  photos: string[]
+  /** Your photos for this stop, in order (first is shown first): new ones on the phone, or ones already saved (app only). */
+  photos: StopPhoto[]
 }
+
+/** A stop photo in the editor: new (`savedId` null, a small clean JPEG on the phone, uploaded after saving) or already on the trail. */
+export type StopPhoto = { key: string; uri: string; savedId: string | null }
 
 export type TrailDraft = {
   title: string
@@ -67,6 +70,8 @@ export type TrailDraft = {
   durationMinutes: number | null
   /** Dollars per person; null = the stops' known costs added up (suggestedCost). */
   cost: number | null
+  /** The photo (StopPhoto.key) picked as the trail's thumbnail; null = leave it as it is. App only. */
+  coverKey: string | null
   communityId: string | null
   visibility: TrailVisibility
   stops: StopDraft[]
@@ -79,6 +84,7 @@ export const emptyDraft = (): TrailDraft => ({
   customCategory: '',
   durationMinutes: null,
   cost: null,
+  coverKey: null,
   communityId: null,
   visibility: 'public',
   stops: [],
@@ -167,6 +173,7 @@ export function draftFromTrail(trail: TrailDetail, library: StopLibrary['stops']
     customCategory: trail.customCategory ?? '',
     durationMinutes: trail.estimatedMinutes,
     cost: trail.estimatedCost,
+    coverKey: null,
     communityId: trail.communityId,
     visibility: trail.visibility,
     stops: trail.stops.map((stop, i) => ({

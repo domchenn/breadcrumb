@@ -16,7 +16,7 @@ import {
   type MyTrailsQuery,
 } from './profiles.js'
 import { CrumbState, TickedCrumbs, TrailProgress, type TrailAction } from './progress.js'
-import { MyPhotoList, PhotoAdded, PhotoDeleted, TrailPhotoList, type AddPhotoQuery } from './photos.js'
+import { MyPhotoList, PhotoAdded, PhotoDeleted, PhotoOrderSaved, TrailCover, TrailPhotoList, type AddPhotoQuery } from './photos.js'
 import { AccountDeleted } from './account.js'
 import { MyRatingResponse, type RatingBody } from './ratings.js'
 import { AdminStatus, OlderPhotosMoved, OpenReportList, ReportResolved, ReportSent, type ReportBody } from './reports.js'
@@ -339,6 +339,22 @@ export function createApiClient(options: ApiClientOptions) {
     /** Save the caller's username and display name. Requires sign-in. */
     async updateMyProfile(body: MyProfileBody) {
       return (await send('PUT', '/v1/me/profile', MyProfileFields, false, body))!
+    },
+
+    /** A trail's photos with its thumbnail's id (see TrailPhotoList for the order). */
+    async getTrailPhotoSet(trailId: string) {
+      const list = (await get(`/v1/trails/${encodeURIComponent(trailId)}/photos`, TrailPhotoList))!
+      return { photos: list.photos, coverPhotoId: list.coverPhotoId ?? null }
+    },
+
+    /** Pick a trail's thumbnail (its creator only); null clears it. */
+    async setTrailCover(trailId: string, photoId: string | null) {
+      return (await send('PUT', `/v1/trails/${encodeURIComponent(trailId)}/cover`, TrailCover, false, { photoId }))!.photoId
+    },
+
+    /** Put your own photos on a trail in this order, first to last. */
+    async setPhotoOrder(trailId: string, photoIds: string[]) {
+      return (await send('PUT', `/v1/trails/${encodeURIComponent(trailId)}/photo-order`, PhotoOrderSaved, false, { photoIds }))!.ordered
     },
 
     /** A trail's public photos, newest first. */

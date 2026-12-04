@@ -12,6 +12,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import type { TrailPhoto, TrailStop } from '@breadcrumb/contracts'
 import type { PhotoSource } from '@/components/PhotoStrip'
+import { refreshCardPhotos } from '@/features/explore/FeedCard'
 import { api, statusOf } from '@/lib/api'
 
 
@@ -107,6 +108,7 @@ export function useTrailPhotos(trailId: string, userId: string | null) {
           stop ? { stopId: stop.id, caption: `At ${stop.placeName}`.slice(0, 300) } : {},
         )
         setPhotos((prev) => [photo, ...prev])
+        refreshCardPhotos(trailId)
         return photo
       } catch (err) {
         setError(statusOf(err) === 413 ? 'That photo is too big. Try another one.' : 'Your photo didn’t upload. Check your connection and try again.')
@@ -124,11 +126,12 @@ export function useTrailPhotos(trailId: string, userId: string | null) {
     setPhotos((prev) => prev.filter((p) => p.id !== photo.id))
     try {
       await api.deletePhoto(photo.id)
+      refreshCardPhotos(trailId)
     } catch {
       setPhotos(before)
       setError('Couldn’t delete that photo. Try again.')
     }
-  }, [photos])
+  }, [photos, trailId])
 
   /** Whether a photo is one of yours (you can delete it). */
   const isMine = useCallback((photo: TrailPhoto) => userId !== null && photo.uploader?.id === userId, [userId])

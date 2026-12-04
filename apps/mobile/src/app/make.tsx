@@ -41,6 +41,7 @@ import { useNearbyPlaces } from '@/features/make/useNearbyPlaces'
 import { usePlaceSearch, type SearchRow } from '@/features/make/usePlaceSearch'
 import { LEG_ICONS } from '@/features/trail/TrailStops'
 import { choosePhotoSource } from '@/components/PhotoStrip'
+import { refreshCardPhotos } from '@/features/explore/FeedCard'
 import { pickPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
@@ -280,6 +281,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
       const body = toSavePayload({ ...draft, title: name.trim() || 'My trail', category, durationMinutes: minutes }, status)
       const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(body)
       const failed = await syncStopPhotos(saved.id, draft, editing?.savedPhotoIds ?? [])
+      // Cards across the app show the new thumbnail and photos straight away.
+      refreshCardPhotos(saved.id)
       if (failed > 0) Alert.alert('Some photo changes didn’t save', 'Your trail is saved. Open it again to check its photos.')
       tapSuccess()
       setMade({ id: saved.id, status, visibility: draft.visibility, updated: published && status === 'published' })

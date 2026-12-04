@@ -107,7 +107,8 @@ export function ExploreMap({
 
   if (!mounted) return null
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents={open ? 'box-none' : 'none'}>
+    // Above Explore's floating header (zIndex 2), so the sheet reaches the top with its handle.
+    <View style={[StyleSheet.absoluteFill, styles.layer]} pointerEvents={open ? 'box-none' : 'none'}>
       <Reanimated.View style={[styles.scrim, scrimStyle]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Close map" style={StyleSheet.absoluteFill} onPress={onClose} />
       </Reanimated.View>
@@ -340,6 +341,7 @@ function MapContent({
 }
 
 const styles = StyleSheet.create({
+  layer: { zIndex: 10 },
   fill: { flex: 1 },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(27,25,22,0.30)' },
   sheet: {

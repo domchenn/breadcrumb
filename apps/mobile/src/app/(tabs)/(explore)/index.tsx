@@ -1,15 +1,14 @@
 /**
- * Explore (prototype Explore board), on white. The header floats over the feed: solid
- * white at the top, frosted once cards scroll under it. It has the "breadcrumb" wordmark
- * (it animates to "Boston" once the feed scrolls, components/HeaderSwap) with Search and
- * Filters (Discover only, with a dot when any filter or Trending is on; it opens
- * FilterSheet), then Discover | Following tabs with a sliding underline; swipe sideways
- * between them. Search opens a box under the header that narrows Discover on the phone.
- * A dark Map pill floats above the tab bar and slides up the map (ExploreMap), which
- * shares the search and filters.
+ * Explore (Explore K3 design), on white. The header floats over the page: solid white at
+ * the top, frosted once it scrolls under. It has the "breadcrumb" wordmark (it animates
+ * to the orange arrow and "Boston" once you scroll, components/HeaderSwap), Search (a box
+ * under the header) and Filters (FilterSheet; a dot when any filter is on). Below,
+ * ExploreHome: the icon row (For you, Tonight, … Following) and its sections. A dark Map
+ * pill floats above the tab bar and slides up the map (ExploreMap), which shares the
+ * search and filters.
  */
-import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Animated as RNAnimated, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { BlurView } from 'expo-blur'
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -17,13 +16,11 @@ import { ListFilter, Map as MapIcon, Navigation, Search, X } from 'lucide-react-
 import { AppText } from '@/components/AppText'
 import { HeaderSwap } from '@/components/HeaderSwap'
 import { PressableScale } from '@/components/PressableScale'
-import { DiscoverFeed } from '@/features/explore/DiscoverFeed'
+import { ExploreHome } from '@/features/explore/ExploreHome'
 import { FilterSheet } from '@/features/explore/FilterSheet'
-import { FriendsFeed } from '@/features/explore/FriendsFeed'
 import { activeFilterCount, NO_FILTERS, type Filters } from '@/features/explore/filters'
 import { ExploreMap } from '@/features/map/ExploreMap'
 import { api } from '@/lib/api'
-import { tapLight } from '@/lib/haptics'
 import { colors, fonts, motion, text } from '@/theme/tokens'
 
 /**
@@ -32,7 +29,6 @@ import { colors, fonts, motion, text } from '@/theme/tokens'
  * Taken from the window's insets, because a tab's own bottom inset already includes the bar.
  */
 const TAB_BAR_TOP = (initialWindowMetrics?.insets.bottom ?? 0) + 56
-const UNDERLINE = 44
 
 /** Neighborhoods with a published trail, for the filter sheet (loaded once). */
 function useNeighborhoods(): string[] {
@@ -52,41 +48,20 @@ function useNeighborhoods(): string[] {
 
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets()
-  const { width } = useWindowDimensions()
-  const [page, setPage] = useState(0)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [mapOpen, setMapOpen] = useState(false)
-  const [scrolled, setScrolled] = useState([false, false])
+  const [collapsed, setCollapsed] = useState(false)
   const [barHeight, setBarHeight] = useState(0)
   const neighborhoods = useNeighborhoods()
-  const pager = useRef<ComponentRef<typeof ScrollView>>(null)
-  const [pagerX] = useState(() => new RNAnimated.Value(0))
-  const onDiscover = page === 0
-  const collapsed = scrolled[page] ?? false
   const filtersOn = activeFilterCount(filters) > 0
-
-  const goTo = (next: number) => {
-    if (next !== page) tapLight()
-    pager.current?.scrollTo({ x: next * width, animated: true })
-    setPage(next)
-  }
-  const setScrolledOn = (index: number) => (value: boolean) =>
-    setScrolled((prev) => (prev[index] === value ? prev : prev.map((v, i) => (i === index ? value : v))))
 
   const toggleSearch = () => {
     if (searchOpen) setQuery('')
-    else goTo(0)
     setSearchOpen(!searchOpen)
   }
-
-  const underlineX = pagerX.interpolate({
-    inputRange: [0, width],
-    outputRange: [width / 4 - UNDERLINE / 2, (3 * width) / 4 - UNDERLINE / 2],
-    extrapolate: 'clamp',
-  })
 
   return (
     <View style={styles.screen}>
@@ -96,8 +71,7 @@ export default function ExploreScreen() {
         <View style={styles.titleRow}>
           <HeaderSwap
             collapsed={collapsed}
-            // The buttons on the right (two on Discover) less the 16 pt on the left.
-            balance={(onDiscover ? 88 : 44) + 6 - 16}
+            align="left"
             big={
               <AppText style={styles.wordmark} accessibilityRole="header">
                 breadcrumb
@@ -121,20 +95,18 @@ export default function ExploreScreen() {
             >
               {searchOpen ? <X size={23} strokeWidth={2.1} color={colors.ink} /> : <Search size={23} strokeWidth={2.1} color={colors.ink} />}
             </Pressable>
-            {onDiscover ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={filtersOn ? 'Filters, some on' : 'Filters'}
-                onPress={() => setSheetOpen(true)}
-                hitSlop={4}
-                style={styles.headerButton}
-              >
-                <View>
-                  <ListFilter size={23} strokeWidth={2.1} color={colors.ink} />
-                  {filtersOn ? <View style={styles.dot} /> : null}
-                </View>
-              </Pressable>
-            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={filtersOn ? 'Filters, some on' : 'Filters'}
+              onPress={() => setSheetOpen(true)}
+              hitSlop={4}
+              style={styles.headerButton}
+            >
+              <View>
+                <ListFilter size={23} strokeWidth={2.1} color={colors.ink} />
+                {filtersOn ? <View style={styles.dot} /> : null}
+              </View>
+            </Pressable>
           </View>
         </View>
 
@@ -155,39 +127,10 @@ export default function ExploreScreen() {
           </Animated.View>
         ) : null}
 
-        <View style={[styles.tabs, collapsed && styles.tabsLine]} accessibilityRole="tablist">
-          {(['Discover', 'Following'] as const).map((label, i) => (
-            <Pressable
-              key={label}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: page === i }}
-              onPress={() => goTo(i)}
-              style={styles.tab}
-            >
-              <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>{label}</AppText>
-            </Pressable>
-          ))}
-          <RNAnimated.View style={[styles.underline, { transform: [{ translateX: underlineX }] }]} />
-        </View>
+        {collapsed ? <View style={styles.barLine} /> : null}
       </View>
 
-      <RNAnimated.ScrollView
-        ref={pager}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={RNAnimated.event([{ nativeEvent: { contentOffset: { x: pagerX } } }], { useNativeDriver: true })}
-        onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={{ width }}>
-          <DiscoverFeed filters={filters} query={query} onClearFilters={() => setFilters(NO_FILTERS)} onScrolled={setScrolledOn(0)} topInset={barHeight} />
-        </View>
-        <View style={{ width }}>
-          <FriendsFeed onScrolled={setScrolledOn(1)} topInset={barHeight} />
-        </View>
-      </RNAnimated.ScrollView>
+      <ExploreHome filters={filters} query={query} topInset={barHeight} onScrolled={setCollapsed} />
 
       <MapPill hidden={mapOpen} bottom={TAB_BAR_TOP + 20} onPress={() => setMapOpen(true)} />
 
@@ -196,10 +139,7 @@ export default function ExploreScreen() {
         onClose={() => {
           setMapOpen(false)
           // Keep a search typed on the map visible on the feed it now narrows.
-          if (query && !searchOpen) {
-            goTo(0)
-            setSearchOpen(true)
-          }
+          if (query && !searchOpen) setSearchOpen(true)
         }}
         filters={filters}
         query={query}
@@ -288,12 +228,7 @@ const styles = StyleSheet.create({
     fontSize: text.md,
     color: colors.ink,
   },
-  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: 'transparent' },
-  tabsLine: { borderBottomColor: colors.line },
-  tab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
-  tabText: { fontFamily: fonts.bold, fontSize: text.md, letterSpacing: -0.2, color: colors.muted },
-  tabTextOn: { color: colors.ink },
-  underline: { position: 'absolute', left: 0, bottom: -1, width: UNDERLINE, height: 3, borderRadius: 3, backgroundColor: colors.ink },
+  barLine: { height: 1, backgroundColor: colors.line },
   mapPillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   mapPill: {
     flexDirection: 'row',

@@ -4,7 +4,7 @@
  * neighborhood, cost, length and Late night go to GET /v1/trails; Near the T is
  * checked on the phone against MBTA stations (see trailData);
  * the search box filters the loaded trails on the phone by title, description,
- * neighborhood and stop names, as the website does. Used by DiscoverFeed and FilterSheet.
+ * neighborhood and stop names, as the website does. Used by ExploreHome, the map and FilterSheet.
  */
 import type { Category, FeedTrail, TrailListFilters } from '@breadcrumb/contracts'
 import { categoryLabel } from '@/lib/trailFormat'

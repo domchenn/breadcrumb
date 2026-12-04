@@ -6,7 +6,7 @@
  * made and finished, so the design's saved / rated / started / followed-you rows wait
  * for the API. Signed out it asks you to log in; following nobody, it offers Find friends.
  */
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { UserPlus } from 'lucide-react-native'
@@ -34,8 +34,11 @@ const VERBS: Record<ActivityItem['kind'], string> = { made: 'made a new trail,',
 export function FriendsFeed({
   onScrolled,
   topInset = 0,
+  header,
 }: {
   onScrolled?: (scrolled: boolean) => void
+  /** Shown at the top of the list (Explore's category row). */
+  header?: ReactNode
   /** Room for Explore's header, which floats over the list so cards scroll under it. */
   topInset?: number
 }) {
@@ -64,6 +67,7 @@ export function FriendsFeed({
   if (loading) {
     return (
       <View style={[styles.flex, { paddingTop: topInset }]}>
+        {header}
         <StateView kind="loading" />
       </View>
     )
@@ -106,6 +110,7 @@ export function FriendsFeed({
         />
       }
     >
+      {header}
       <View style={styles.side}>
         <Pressable
           accessibilityRole="button"

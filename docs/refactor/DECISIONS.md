@@ -318,3 +318,11 @@ Status: owner requests after trying Make; one bug found on the way.
 - **Order:** uploaders order their own photos (`quest_photos.position`; PUT /v1/trails/:id/photo-order). The list is: thumbnail, then chosen positions, then newest. Signed-in users' table-wide update rights on quest_photos (from the default grants) are narrowed to `position`, so the new own-photo update policy can't change anything else.
 - **Bug fixed:** save_trail() replaces a trail's stops, and photos' stop link is "on delete set null", so editing a trail detached every stop photo (everyone's). Instead of changing save_trail(), two triggers remember a photo's place (name and position) when its stop is deleted and re-link it when the same place is inserted on that trail. Kept stops keep their photos, even when reordered.
 - **Make:** editing loads your photos at each stop; add several at once from the library; Remove, First at this stop, Use as thumbnail. Saving deletes removed photos, uploads new ones, saves the order and sets the thumbnail.
+
+## 2026-12-04 — Explore becomes a home of sections (Explore K3 design)
+
+Status: owner request ("implement this design layout"; generic icons for now).
+
+- **What:** Explore's Discover / Following tabs and card feed are replaced by a sideways row of icon tiles and sections. For you: Popular around you (2×2), From people you follow, "Can't decide? Let us pick", Quick ones under 2 hours. Other tiles show every trail that fits, two across; Following shows the friends feed. Search and filters show matching trails, two across. The header and map pill stay.
+- **Real data only, so a few substitutions:** the design's Date, Visitors and Solo tiles need a "good for" tag on trails that doesn't exist, so the tiles are Tonight (a stop open late), Quick (≤ 2 hr), Cheap (≤ $15), Outdoors, Food, Arts and Following. "12 min away" is shown as real distance ("0.8 mi away") only when location is already allowed (Explore never asks); otherwise the neighborhood. The avatar stack is the creator (who did a trail isn't public). "Maya's #1" is "Maya's trail" (we don't know anyone's #1). "Popular" means most rated, then best rated.
+- **Follow-up if wanted:** a "good for" choice in Make (date, visitors, solo…) would bring back those tiles.

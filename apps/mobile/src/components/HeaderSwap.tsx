@@ -14,12 +14,15 @@ export function HeaderSwap({
   big,
   small,
   balance = 0,
+  align = 'center',
 }: {
   collapsed: boolean
   big?: ReactNode
   small: ReactNode
   /** How much wider the bar is on the right than the left (its buttons), so the small title centres on the screen. */
   balance?: number
+  /** Where the small title sits: centred on the screen (default) or at the left, where the big one was. */
+  align?: 'center' | 'left'
 }) {
   const reduceMotion = useReducedMotion()
   const p = useSharedValue(collapsed ? 1 : 0)
@@ -44,7 +47,7 @@ export function HeaderSwap({
           {big}
         </Animated.View>
       ) : null}
-      <Animated.View style={[styles.small, { right: -balance }, smallStyle]} pointerEvents="none" accessibilityElementsHidden={!collapsed}>
+      <Animated.View style={[styles.small, align === 'left' ? styles.smallLeft : { right: -balance }, smallStyle]} pointerEvents="none" accessibilityElementsHidden={!collapsed}>
         {small}
       </Animated.View>
     </View>
@@ -52,6 +55,7 @@ export function HeaderSwap({
 }
 
 const styles = StyleSheet.create({
+  smallLeft: { right: 0, alignItems: 'flex-start' },
   row: { flex: 1, alignSelf: 'stretch', justifyContent: 'center' },
   big: { transformOrigin: 'left center' },
   small: {

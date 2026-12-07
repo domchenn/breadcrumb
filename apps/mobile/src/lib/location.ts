@@ -15,3 +15,11 @@ export async function getHere(): Promise<Here | 'denied'> {
   const position = last ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }))
   return { latitude: position.coords.latitude, longitude: position.coords.longitude }
 }
+
+/** Your position only if location is already allowed (never asks); null otherwise. Used by Explore's distances. */
+export async function getHereIfAllowed(): Promise<Here | null> {
+  const permission = await Location.getForegroundPermissionsAsync().catch(() => null)
+  if (!permission?.granted) return null
+  const last = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60_000 }).catch(() => null)
+  return last ? { latitude: last.coords.latitude, longitude: last.coords.longitude } : null
+}

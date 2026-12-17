@@ -175,6 +175,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   const [made, setMade] = useState<Made | null>(null)
   /** The stop (key) whose photos are open in StopPhotosSheet. */
   const [photoStop, setPhotoStop] = useState<string | null>(null)
+  /** Whether the name field holds your own name (typed, or saved before) rather than the guess. */
+  const [named, setNamed] = useState(initial.title !== '')
   /** The search row being looked up after a tap. */
   const [resolving, setResolving] = useState<string | null>(null)
   const nearby = useNearbyPlaces(region)
@@ -204,7 +206,11 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 
   const guessedCategory = guessCategory(draft.stops)
   const category = draft.category ?? guessedCategory
-  const name = draft.title || guessName(draft.stops, category)
+  const guessedName = guessName(draft.stops, category)
+  // Once you've typed in the name (or it was saved before), the field shows only what you
+  // typed, even empty; until then it shows the guess. Saving empty uses the guess.
+  const name = named ? draft.title : guessedName
+  const savedName = draft.title.trim() || guessedName
 
   const added = useMemo(() => new Map(draft.stops.map((s, i) => [placeId(s), i] as const).filter(([k]) => k !== null)), [draft.stops])
 
@@ -278,7 +284,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     setBusy(status)
     setError(null)
     try {
-      const body = toSavePayload({ ...draft, title: name.trim() || 'My trail', category, durationMinutes: minutes }, status)
+      const body = toSavePayload({ ...draft, title: savedName || 'My trail', category, durationMinutes: minutes }, status)
       const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(body)
       const failed = await syncStopPhotos(saved.id, draft, editing?.savedPhotoIds ?? [])
       // Cards across the app show the new thumbnail and photos straight away.
@@ -603,7 +609,10 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           published={published}
           busy={busy === 'draft' || busy === 'published' ? busy : null}
           error={error}
-          onName={(title) => update({ title })}
+          onName={(title) => {
+            setNamed(true)
+            update({ title })
+          }}
           onCategory={(c) => update({ category: c })}
           onCustomCategory={(customCategory) => update({ customCategory })}
           onVisibility={(visibility) => update({ visibility })}
@@ -617,7 +626,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
       {step === 'made' && made ? (
         <MadeScreen
           made={made}
-          name={name}
+          name={savedName}
           summary={summary}
           onMyTrails={() => {
             router.back()

@@ -335,3 +335,17 @@ Status: owner decision ("we've consolidated a lot, so just stick with the breadc
 - **Why a static file:** it is a finished, self-contained page (embedded fonts and photos, its own script and styles); rebuilding it in React would only add drift from the design.
 - **Known gaps, on purpose:** the page uses its own colours rather than theme tokens, says "posts" where the app says "trails", and shows things the app doesn't have yet (lists, building a day around a place, describing a plan). The app is updated to match afterwards. Its people and itineraries are labelled sample content made from real Boston places. Link previews for `/` still come from /api/og (bots are rewritten there in vercel.json).
 
+## 2026-12-23 — The App boards: Home first, real data only
+
+Status: owner request ("implement this design", the canvas's App page). One board per PR, Home first.
+
+- **Type:** the boards set headlines in Familjen Grotesk (SIL Open Font License, `@expo-google-fonts/familjen-grotesk`, the same face as the landing page) and body text in the system font. They are `display` and `system` in theme/tokens.ts. Screens move over as their board is built; the others keep Inter until then.
+- **Home has no map or filters,** as on the board. The map and filter sheet code stays for the boards that use them (Search, Itinerary with map).
+- **What Home shows without data we don't have yet:**
+  - **"Would do it again":** the board's "Sam and Gio did this. Both would do it again." becomes "Sam and Gio did this." (people you follow who finished it). The verdict, and the grey crumb that means "Good", need the board's new one-question rating, which replaces today's four scores and is a schema change for the Rate board.
+  - **Lists:** "on your Boston list" becomes "on your saved trail …", since lists don't exist.
+  - **Locals' ratings:** "18 of 21 would do it again" is left out for the same reason.
+  - **Context:** "with her mom" has no field, so the day line is only the day.
+  - **Cities:** the city picker is left out (Boston only), so "Boston" has no chevron.
+  - **Search:** Search opens a box under the header that narrows the feed until the Search board is built.
+

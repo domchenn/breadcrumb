@@ -61,6 +61,23 @@ export function timeAgo(iso: string, now = Date.now()): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+/**
+ * The App boards' day for a post: "Today", "Yesterday", a weekday this week ("Saturday"),
+ * "Last Sunday" the week before, then a date ("Dec 12"; with the year if it isn't this year).
+ */
+export function dayLabel(iso: string, now = Date.now()): string {
+  const d = new Date(iso)
+  const today = new Date(now)
+  const midnight = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const days = Math.round((midnight(today) - midnight(d)) / 86_400_000)
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long' })
+  if (days < 7) return weekday
+  if (days < 14) return `Last ${weekday}`
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' })
+}
+
 /** Elapsed time on a trail: 754 s → "12:34", 5025 s → "1:23:45". */
 export function formatClock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))

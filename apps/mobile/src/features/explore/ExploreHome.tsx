@@ -2,8 +2,10 @@
  * Explore's home (Explore K3 design): a sideways row of icon tiles (For you, Tonight,
  * Quick, Cheap, Outdoors, Food, Arts, Following), then:
  * - For you: Popular around you (2×2; nearest first when your location is already
- *   allowed, else "Popular in Boston"), From people you follow (trails they made), "Can't
- *   decide? Let us pick" (opens a random trail) and Quick ones, under 2 hours.
+ *   allowed, else "Popular in Boston"), New from people you follow (a list of trails
+ *   they made, newest first, each saying when one of its stops is also on a trail you
+ *   saved, with a bookmark), "Can't decide? Let us pick" (opens a random trail) and
+ *   Quick ones, under 2 hours.
  * - Another tile: every trail that fits, two across (Tonight = a stop open late; Quick =
  *   2 hours or less; Cheap = $15 or less; the rest by category). Following shows the
  *   friends feed.
@@ -20,12 +22,14 @@ import { AppText } from '@/components/AppText'
 import { StateView } from '@/components/StateView'
 import { activeFilterCount, matchesSearch, NO_FILTERS, type Filters } from '@/features/explore/filters'
 import { FriendsFeed } from '@/features/explore/FriendsFeed'
-import { fetchTrails, type TrailsState } from '@/features/explore/trailData'
+import { fetchTrails, useSaving, type TrailsState } from '@/features/explore/trailData'
 import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import { getHereIfAllowed, type Here } from '@/lib/location'
 import { milesBetween } from '@/lib/mbta'
+import { useSession } from '@/lib/session'
 import { colors, fonts, text } from '@/theme/tokens'
+import { FollowedTrailRow } from './FollowedTrailRow'
 import { TrailTile } from './TrailTile'
 
 type Tab = 'for-you' | 'tonight' | 'quick' | 'cheap' | 'outdoors' | 'food' | 'arts' | 'following'
@@ -44,7 +48,9 @@ const TABS: { id: Tab; label: string; icon: LucideIcon; fits?: (t: FeedTrail) =>
 const PAD = 16
 const GAP = 12
 
-type Loaded = { key: string; trails: TrailsState; here: Here | null; made: { trailId: string; person: TrailCreator }[] }
+type Made = { trailId: string; person: TrailCreator; at: string }
+
+type Loaded = { key: string; trails: TrailsState; here: Here | null; made: Made[] }
 
 /** Trails (with the filters), your position if already allowed, and trails people you follow made. */
 async function loadHome(key: string, filters: Filters): Promise<Loaded> {
@@ -53,7 +59,7 @@ async function loadHome(key: string, filters: Filters): Promise<Loaded> {
     getHereIfAllowed(),
     api?.getFriendsActivity(30).catch(() => null) ?? Promise.resolve(null),
   ])
-  const made = (activity?.items ?? []).filter((i) => i.kind === 'made').map((i) => ({ trailId: i.trailId, person: i.person }))
+  const made = (activity?.items ?? []).filter((i) => i.kind === 'made').map((i) => ({ trailId: i.trailId, person: i.person, at: i.at }))
   return { key, trails, here, made }
 }
 
@@ -77,8 +83,10 @@ export function ExploreHome({
   const [tab, setTab] = useState<Tab>('for-you')
   const [state, setState] = useState<{ key: string; value: TrailsState } | null>(null)
   const [here, setHere] = useState<Here | null>(null)
-  const [made, setMade] = useState<{ trailId: string; person: TrailCreator }[]>([])
+  const [made, setMade] = useState<Made[]>([])
   const [refreshing, setRefreshing] = useState(false)
+  const { session } = useSession()
+  const saving = useSaving(session?.user.id ?? null)
   const filtering = activeFilterCount(filters) > 0
   const key = JSON.stringify(filters)
 
@@ -161,10 +169,10 @@ export function ExploreHome({
     </View>
   )
 
-  const rowOf = (list: { trail: FeedTrail; by?: { person: TrailCreator; label: string } }[]) => (
+  const rowOf = (list: FeedTrail[]) => (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      {list.map(({ trail, by }) => (
-        <TrailTile key={trail.id} trail={trail} width={rowTile} miles={milesTo(trail)} by={by} />
+      {list.map((trail) => (
+        <TrailTile key={trail.id} trail={trail} width={rowTile} miles={milesTo(trail)} />
       ))}
     </ScrollView>
   )
@@ -198,13 +206,28 @@ export function ExploreHome({
     const popular = ranked(all.slice().sort(byPopularity).slice(0, 12)).slice(0, 4)
     const byId = new Map(all.map((t) => [t.id, t]))
     const seen = new Set<string>()
-    const fromFollows = made.flatMap(({ trailId, person }) => {
+    const fromFollows = made.flatMap(({ trailId, person, at }) => {
       const trail = byId.get(trailId)
       if (!trail || seen.has(trailId)) return []
       seen.add(trailId)
-      const name = person.display_name?.trim().split(/\s+/)[0] || (person.username ? `@${person.username}` : 'Their')
-      return [{ trail, by: { person, label: `${name}’s trail` } }]
+      return [{ trail, person, at }]
     })
+    // Stops of the trails you saved (not started), by name, with the first such trail's title.
+    const savedStops = new Map<string, { id: string; title: string }>()
+    for (const t of all) {
+      if (saving.statusOf(t.id) !== 'saved') continue
+      for (const p of t.places) {
+        const k = p.name.trim().toLowerCase()
+        if (k && !savedStops.has(k)) savedStops.set(k, { id: t.id, title: t.title })
+      }
+    }
+    const overlapOf = (trail: FeedTrail) => {
+      for (const p of trail.places) {
+        const hit = savedStops.get(p.name.trim().toLowerCase())
+        if (hit && hit.id !== trail.id) return { stop: p.name, savedTitle: hit.title }
+      }
+      return null
+    }
     const quick = all.filter(TABS[2]!.fits!).sort(byPopularity)
     body = (
       <>
@@ -213,8 +236,20 @@ export function ExploreHome({
 
         {fromFollows.length > 0 ? (
           <>
-            <Heading title="From people you follow" sub="Trails they made" onSeeAll={() => setTab('following')} />
-            {rowOf(fromFollows.slice(0, 10))}
+            <Heading title="New from people you follow" onSeeAll={fromFollows.length > 5 ? () => setTab('following') : undefined} />
+            <View style={styles.list}>
+              {fromFollows.slice(0, 5).map(({ trail, person, at }) => (
+                <FollowedTrailRow
+                  key={trail.id}
+                  trail={trail}
+                  person={person}
+                  at={at}
+                  overlap={overlapOf(trail)}
+                  saved={saving.statusOf(trail.id)}
+                  onToggleSave={() => void saving.toggle(trail.id)}
+                />
+              ))}
+            </View>
           </>
         ) : null}
 
@@ -242,7 +277,7 @@ export function ExploreHome({
         {quick.length > 0 ? (
           <>
             <Heading title="Quick ones, under 2 hours" onSeeAll={() => setTab('quick')} />
-            {rowOf(quick.slice(0, 10).map((trail) => ({ trail })))}
+            {rowOf(quick.slice(0, 10))}
           </>
         ) : null}
       </>
@@ -309,6 +344,7 @@ const styles = StyleSheet.create({
   seeAll: { fontFamily: fonts.semibold, fontSize: text.md, color: colors.ink2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: PAD, columnGap: GAP, rowGap: 22 },
   row: { paddingHorizontal: PAD, gap: GAP },
+  list: { gap: 8 },
   pick: {
     flexDirection: 'row',
     alignItems: 'center',

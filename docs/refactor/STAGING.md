@@ -29,6 +29,10 @@ Status: set up and verified 2026-11-25, with the limits below. Staging has its o
 - `npm run db:push` targets the linked project, which is **production**. For staging, the human database owner runs `npx supabase db push --remote=amedzumavcsjcaueldzs --dry-run`, checks the target and list, then runs it without `--dry-run`.
 - Deploy `develop` by hand in the breadcrumb-staging Vercel project (Root Directory `apps/web`), and test on https://breadcrumb-staging-seven.vercel.app. Vercel's per-deployment addresses (`…-dom-s-team3.vercel.app`) need a Vercel login and are rejected by the Maps key by design. Variable changes need a new build.
 - Use only made-up test accounts and data. Never copy production data or keys here.
+- **Test people for development:** `SEED_SERVICE_ROLE_KEY=<staging service-role key> SEED_FOLLOW_ME=<your staging username> npm run seed:staging-people` adds seven made-up accounts (`*_test`, `@example.com` emails, cartoon avatars). Each posts a day at real Boston places, with Wikipedia coordinates and credited Wikimedia Commons photos. They also follow, finish and review each other's days.
+  - It refuses any project but staging, goes through the staging API as each test person, and is safe to re-run.
+  - The key stays in your shell; never put it in a file.
+  - Script: scripts/seed-staging-people.mjs.
 - Free projects pause after about a week of low activity.
 
 ## Staging API (Cloud Run) — 2026-11-26

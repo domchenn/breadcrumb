@@ -326,3 +326,12 @@ Status: owner request ("implement this design layout"; generic icons for now).
 - **What:** Explore's Discover / Following tabs and card feed are replaced by a sideways row of icon tiles and sections. For you: Popular around you (2×2), From people you follow, "Can't decide? Let us pick", Quick ones under 2 hours. Other tiles show every trail that fits, two across; Following shows the friends feed. Search and filters show matching trails, two across. The header and map pill stay.
 - **Real data only, so a few substitutions:** the design's Date, Visitors and Solo tiles need a "good for" tag on trails that doesn't exist, so the tiles are Tonight (a stop open late), Quick (≤ 2 hr), Cheap (≤ $15), Outdoors, Food, Arts and Following. "12 min away" is shown as real distance ("0.8 mi away") only when location is already allowed (Explore never asks); otherwise the neighborhood. The avatar stack is the creator (who did a trail isn't public). "Maya's #1" is "Maya's trail" (we don't know anyone's #1). "Popular" means most rated, then best rated.
 - **Follow-up if wanted:** a "good for" choice in Make (date, visitors, solo…) would bring back those tiles.
+
+## 2026-12-23 — The landing page is the owner's breadcrumb-site.html, used as it is
+
+Status: owner decision ("we've consolidated a lot, so just stick with the breadcrumb-site.html and we'll update the app after").
+
+- **What:** the website's landing page is the owner's single-file breadcrumb-site.html (v15), served unchanged as `/landing.html` from apps/web/public. Signed-out visitors at `/` are sent there; signed-in web users keep Explore at `/` until M23. The React landing (features/landing, from docs/mockups/breadcrumb-landing) is removed.
+- **Why a static file:** it is a finished, self-contained page (embedded fonts and photos, its own script and styles); rebuilding it in React would only add drift from the design.
+- **Known gaps, on purpose:** the page uses its own colours rather than theme tokens, says "posts" where the app says "trails", and shows things the app doesn't have yet (lists, building a day around a place, describing a plan). The app is updated to match afterwards. Its people and itineraries are labelled sample content made from real Boston places. Link previews for `/` still come from /api/og (bots are rewritten there in vercel.json).
+

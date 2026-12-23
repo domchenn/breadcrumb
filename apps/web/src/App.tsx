@@ -35,7 +35,6 @@ const router = createBrowserRouter([
       // Every screen's route already exists and points at its owner's page, so
       // nobody needs to edit this file to start a feature. Owners: docs/TASKS.md.
       { index: true, element: <ExplorePage /> }, // Jason (signed-out visitors get the landing page here)
-      // The landing page's "Start a trail": signed-out visitors log in first (AppLayout), then land on Explore.
       { path: 'explore', element: <Navigate to="/" replace /> },
       { path: 'trails/:id', element: <TrailDetailPage /> }, // Jason
       { path: 'trails/:id/go', element: <ActiveTrailPage /> }, // Gio

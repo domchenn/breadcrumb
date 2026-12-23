@@ -6,9 +6,9 @@
  * header (logo, search toggle) plus the bottom tab bar: Explore · Map · + · Saved ·
  * You (your picture; log out is in your profile's settings). The tab bar is hidden
  * on /trails/:id pages, which have their own sticky Start trail bar.
- * Sign-in gate: signed-out visitors at / get the landing page (features/landing,
- * no shell); otherwise they only get /login, /signup, /privacy, /terms and
- * a shared trail (/trails/:id, read-only with a "Sign up" banner); every other
+ * Sign-in gate: signed-out visitors at / are sent to the landing page, a static
+ * file outside the app (public/landing.html, served as /landing.html); otherwise
+ * they only get /login, /signup, /privacy, /terms and a shared trail (/trails/:id, read-only with a "Sign up" banner); every other
  * page sends them to /login?next=…, and the header shows just the logo. On
  * /map the shell is exactly one screen tall and <main> has no padding, so the map
  * fills everything between the header and the tab bar.
@@ -19,7 +19,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Bookmark, Compass, LogIn, LogOut, MapIcon, Plus, Search, User, X } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { BrandLogo } from '@/components/BrandLogo'
-import { LandingPage } from '@/features/landing/LandingPage'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/lib/useSession'
 
@@ -34,6 +33,14 @@ const SIGNED_OUT_PATHS = new Set(['/login', '/signup', '/privacy', '/terms'])
 /** A shared trail link (not /go, /rate or /edit): readable without an account. */
 const isSharedTrailPath = (pathname: string) => /^\/trails\/[^/]+\/?$/.test(pathname)
 const isSignedOutPath = (pathname: string) => SIGNED_OUT_PATHS.has(pathname) || isSharedTrailPath(pathname)
+
+/** Full page load to the static landing page (public/landing.html); it isn't a React route. */
+function LandingRedirect() {
+  useEffect(() => {
+    window.location.replace('/landing.html')
+  }, [])
+  return null
+}
 
 /** Search trails by name, place or neighborhood; submits to Explore as /?q=… (keeping Explore's filters). */
 function SearchBox({ id, autoFocus, onDone }: { id: string; autoFocus?: boolean; onDone?: () => void }) {
@@ -266,8 +273,8 @@ export function AppLayout() {
   // Hide the app's navigation until we know who's here, and for signed-out visitors.
   const showNav = !loading && !signedOut
 
-  // Signed-out visitors at / get the marketing landing page, without the app shell.
-  if (signedOut && pathname === '/') return <LandingPage />
+  // Signed-out visitors at / get the landing page (a static page, without the app shell).
+  if (signedOut && pathname === '/') return <LandingRedirect />
 
   if (signedOut && !isSignedOutPath(pathname)) {
     const next = pathname + search

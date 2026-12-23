@@ -348,4 +348,13 @@ Status: owner request ("implement this design", the canvas's App page). One boar
   - **Context:** "with her mom" has no field, so the day line is only the day.
   - **Cities:** the city picker is left out (Boston only), so "Boston" has no chevron.
   - **Search:** Search opens a box under the header that narrows the feed until the Search board is built.
+- **The trail page (board "Itinerary and ratings") has no Start trail.**
+  - **Getting there:** you go with Open in Maps, which gives Apple or Google walking directions through every stop in order.
+  - **Finishing:** "I did this" marks the trail finished (starting it first if needed) and opens Rate, because ratings still need a finished trail.
+  - **Removed:** the live run (timer, check-offs, LiveBar, TrailFinished) and the old ratings block are gone.
+  - **Kept, though not on the board:**
+    - a More button to report the trail, and a long press to report a review (App Store guideline 1.2);
+    - Edit on your own trail.
+  - **Stop notes:** a stop shows its creator note (`notes`, else its description or planned activity).
+  - **"6 of 7 would do it again":** shown as "7 people did this" (people who rated it, which needs a finish).
 

@@ -57,7 +57,8 @@ export function HomePost({
   const photos = useCardPhotos(trail.id)
   const who = firstName(person)
   const names = trail.places.map((p) => p.name)
-  const open = () => router.push(`/trail/${trail.id}`)
+  const open = () =>
+    router.push(overlap ? { pathname: '/trail/[id]', params: { id: trail.id, hit: overlap.stop, list: overlap.savedTitle } } : `/trail/${trail.id}`)
   const saveLabel = saved === 'in_progress' ? 'Started, open it' : saved ? 'Saved' : 'Save itinerary'
 
   return (

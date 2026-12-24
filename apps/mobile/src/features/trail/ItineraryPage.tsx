@@ -18,6 +18,7 @@ import { AppText } from '@/components/AppText'
 import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
 import { firstName } from '@/features/explore/HomePost'
+import { verdictOf, wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
 import { showContentActions } from '@/features/reports/contentActions'
 import { PhotoViewer, type ViewedPhoto } from '@/features/trail/PhotoViewer'
 import { useTrailActions } from '@/features/trail/useTrailActions'
@@ -104,7 +105,7 @@ export function ItineraryPage({ trail, hit, onChanged }: { trail: TrailDetail; h
     }
   }
 
-  const reviews = trail.reviews.filter((r) => r.text?.trim())
+  const reviews = trail.reviews.filter((r) => r.text?.trim() || r.verdict)
   const saveLabel = status === 'in_progress' ? 'Started' : status === 'completed' ? 'Done' : status === 'saved' ? 'Saved' : 'Save'
   const didLabel = status === 'completed' ? (actions.canRate ? 'Rate it' : 'Edit your review') : 'I did this'
 
@@ -162,8 +163,10 @@ export function ItineraryPage({ trail, hit, onChanged }: { trail: TrailDetail; h
           <AppText style={styles.day}>{dayLabel(trail.createdAt)}</AppText>
           {trail.rating.count > 0 ? (
             <View style={styles.didRow}>
-              <CrumbMark size={22} />
-              <AppText style={styles.did}>{people(trail.rating.count)} did this</AppText>
+              <CrumbMark size={22} filled={wouldAgainCrumbs(trail.rating)} />
+              <AppText style={styles.did}>
+                {[`${people(trail.rating.count)} did this`, wouldAgainLabel(trail.rating)].filter(Boolean).join(' · ')}
+              </AppText>
             </View>
           ) : null}
         </View>
@@ -296,8 +299,11 @@ function ReviewRow({ review, onLongPress }: { review: TrailReview; onLongPress: 
     <Pressable onLongPress={onLongPress} accessibilityHint="Long press to report" style={styles.review}>
       {person ? <Avatar person={person} size={40} /> : <View style={styles.noAvatar} />}
       <View style={styles.flex}>
-        <AppText style={styles.reviewer}>{person ? firstName(person) : 'Someone'}</AppText>
-        <AppText style={styles.reviewText}>{review.text}</AppText>
+        <AppText style={styles.reviewer}>
+          {person ? firstName(person) : 'Someone'}
+          {review.verdict ? <AppText style={styles.verdict}> · {verdictOf(review.verdict).theirs}</AppText> : null}
+        </AppText>
+        {review.text?.trim() ? <AppText style={styles.reviewText}>{review.text}</AppText> : null}
       </View>
     </Pressable>
   )
@@ -329,6 +335,7 @@ const styles = StyleSheet.create({
   review: { flexDirection: 'row', gap: 12, paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   noAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.line },
   reviewer: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
+  verdict: { ...system.regular, color: colors.ink2 },
   reviewText: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 4 },
   didThis: { marginTop: 18, marginBottom: 8, height: 50, borderRadius: 12, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   didThisText: { ...system.semibold, fontSize: 17, color: colors.ink },

@@ -16,6 +16,7 @@ import { Avatar } from '@/components/PersonRow'
 import { PressableScale } from '@/components/PressableScale'
 import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
+import { ratingLabel } from '@/lib/verdict'
 import { colors, fonts, text } from '@/theme/tokens'
 
 const WORDS = ['morning.', 'afternoon.', 'night out.', 'weekend.', 'date.']
@@ -66,7 +67,7 @@ export const creatorName = (t: FeedTrail) => t.creator?.display_name?.trim() || 
 
 function Card({ trail, index }: { trail: FeedTrail; index: number }) {
   const by = creatorName(trail)
-  const rating = trail.rating.average !== null ? `★ ${trail.rating.average.toFixed(1)}` : null
+  const rating = ratingLabel(trail.rating)
   return (
     // The entrance animates its own transform, so the fan's tilt sits on the view inside.
     <Animated.View

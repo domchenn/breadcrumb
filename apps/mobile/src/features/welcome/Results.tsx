@@ -32,6 +32,7 @@ import { Avatar } from '@/components/PersonRow'
 import { formatMinutes, stopCount } from '@/lib/trailFormat'
 import { colors, fonts, text } from '@/theme/tokens'
 import { creatorName, PhotoShade, TrailPhoto } from './Intro'
+import { ratingLabel } from '@/lib/verdict'
 import { BottomButton } from './parts'
 import type { Pick } from './taste'
 
@@ -184,7 +185,7 @@ export function Picks({
                   <AppText style={styles.heroByText} numberOfLines={1}>
                     {[
                       creatorName(hero.trail),
-                      hero.trail.rating.average !== null ? `★ ${hero.trail.rating.average.toFixed(1)}` : null,
+                      ratingLabel(hero.trail.rating),
                       [stopCount(hero.trail.stopCount), hero.trail.estimatedMinutes ? formatMinutes(hero.trail.estimatedMinutes) : null]
                         .filter(Boolean)
                         .join(' · '),
@@ -215,7 +216,7 @@ export function Picks({
                   <View style={styles.moreText}>
                     <AppText style={styles.moreTitle}>{p.trail.title}</AppText>
                     <AppText style={styles.moreMeta} numberOfLines={1}>
-                      {[creatorName(p.trail), p.trail.rating.average !== null ? `★ ${p.trail.rating.average.toFixed(1)}` : null, p.trail.neighborhood]
+                      {[creatorName(p.trail), ratingLabel(p.trail.rating), p.trail.neighborhood]
                         .filter(Boolean)
                         .join(' · ')}
                     </AppText>

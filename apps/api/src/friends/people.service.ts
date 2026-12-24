@@ -29,7 +29,14 @@ type CardRow = {
   sidequest_stops: { place_name: string; stop_order: number }[]
   creator: { username: string | null } | null
 }
-type StatsRow = { sidequest_id: string; avg_overall: Numeric; rating_count: number | null }
+type StatsRow = {
+  sidequest_id: string
+  avg_overall: Numeric
+  rating_count: number | null
+  /** Added 2026-12-24; missing until that migration is applied. */
+  verdict_count?: number | null
+  again_count?: number | null
+}
 type ActivityRow = {
   user_id: string
   username: string | null
@@ -55,7 +62,7 @@ export class PeopleService {
     const db = this.clients.forUser(user)
     const [cards, stats] = await Promise.all([
       db.from('sidequests').select(CARD_COLUMNS).in('id', ids).returns<CardRow[]>(),
-      db.from('sidequest_rating_stats').select('sidequest_id, avg_overall, rating_count').in('sidequest_id', ids).returns<StatsRow[]>(),
+      db.from('sidequest_rating_stats').select('*').in('sidequest_id', ids).returns<StatsRow[]>(),
     ])
     if (cards.error) fail(cards.error)
     // Ratings are decoration, as on the web: a failed stats read just shows no rating.
@@ -76,7 +83,12 @@ export class PeopleService {
           stopCount: stops.length,
           firstStopName: stops[0]?.place_name ?? null,
           lastStopName: stops.length > 1 ? stops[stops.length - 1]!.place_name : null,
-          rating: { average: num(r?.avg_overall), count: r?.rating_count ?? 0 },
+          rating: {
+            average: num(r?.avg_overall),
+            count: r?.rating_count ?? 0,
+            verdictCount: r?.verdict_count ?? 0,
+            wouldAgain: r?.again_count ?? 0,
+          },
           creator: row.creator,
         }
         return [row.id, card] as const

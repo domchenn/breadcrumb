@@ -15,7 +15,9 @@ import type {
   PublicProfile,
   SavedTrail,
   SidequestStatus,
+  TrailRating,
   TrailVisibility,
+  Verdict,
 } from '@breadcrumb/contracts'
 import type { AuthUser } from '../auth/auth-user.js'
 import { num, type Numeric } from '../common/numeric.js'
@@ -55,6 +57,7 @@ function toTrail(row: TrailRow, extra: Partial<ProfileTrail> = {}): ProfileTrail
     completedAt: null,
     myRating: null,
     ...extra,
+    myVerdict: extra.myVerdict ?? null,
   }
 }
 
@@ -137,23 +140,33 @@ export class ProfilesService {
     const trails = data.flatMap((row) => (row.sidequest ? [toTrail(row.sidequest, { completedAt: row.completed_at })] : []))
     if (status !== 'completed' || trails.length === 0) return trails
 
-    // "You rated 4" on finished trails: your own ratings, averaged across the four scores.
+    // Your verdict on finished trails, and "You rated 4" (the four scores averaged) on older ratings.
     const { data: ratings, error: ratingError } = await db
       .from('sidequest_ratings')
-      .select('sidequest_id, price_rating, time_rating, enjoyment_rating, memorability_rating')
+      .select('sidequest_id, verdict, price_rating, time_rating, enjoyment_rating, memorability_rating')
       .eq('user_id', user.id)
       .in(
         'sidequest_id',
         trails.map((t) => t.id),
       )
       .returns<
-        { sidequest_id: string; price_rating: number; time_rating: number; enjoyment_rating: number; memorability_rating: number }[]
+        {
+          sidequest_id: string
+          verdict: Verdict | null
+          price_rating: number | null
+          time_rating: number | null
+          enjoyment_rating: number | null
+          memorability_rating: number | null
+        }[]
       >()
     if (ratingError) return trails // ratings are a nice-to-have here, as on the web
-    const byTrail = new Map(
-      ratings.map((r) => [r.sidequest_id, (r.price_rating + r.time_rating + r.enjoyment_rating + r.memorability_rating) / 4]),
-    )
-    return trails.map((t) => ({ ...t, myRating: byTrail.get(t.id) ?? null }))
+    const byTrail = new Map(ratings.map((r) => [r.sidequest_id, r]))
+    return trails.map((t) => {
+      const r = byTrail.get(t.id)
+      const scores = r ? [r.price_rating, r.time_rating, r.enjoyment_rating, r.memorability_rating] : []
+      const myRating = scores.length && scores.every((n) => n !== null) ? scores.reduce<number>((a, n) => a + (n ?? 0), 0) / 4 : null
+      return { ...t, myRating, myVerdict: r?.verdict ?? null }
+    })
   }
 
   /** The Saved page: the caller's saved and in-progress trails (old signed_up rows count as saved). */
@@ -210,7 +223,7 @@ export class ProfilesService {
         stopCount: stops.length,
         firstStopName: stops[0]?.place_name ?? null,
         lastStopName: stops.length > 1 ? stops[stops.length - 1].place_name : null,
-        rating: ratings.get(trail.id) ?? { average: null, count: 0 },
+        rating: ratings.get(trail.id) ?? { average: null, count: 0, verdictCount: 0, wouldAgain: 0 },
         creator: trail.creator,
         status: row.status === 'in_progress' ? 'in_progress' : 'saved',
         updatedAt: row.updated_at,
@@ -220,15 +233,24 @@ export class ProfilesService {
 
   /** Ratings only decorate the cards: on failure the trails still show, unrated (as on the web). */
   private async cardRatings(db: SupabaseClient, ids: string[]) {
-    const ratings = new Map<string, { average: number | null; count: number }>()
+    const ratings = new Map<string, TrailRating>()
     if (ids.length === 0) return ratings
     const { data, error } = await db
       .from('sidequest_rating_stats')
-      .select('sidequest_id, avg_overall, rating_count')
+      .select('*')
       .in('sidequest_id', ids)
-      .returns<{ sidequest_id: string | null; avg_overall: Numeric; rating_count: number | null }[]>()
+      .returns<
+        { sidequest_id: string | null; avg_overall: Numeric; rating_count: number | null; verdict_count?: number | null; again_count?: number | null }[]
+      >()
     if (error) return ratings
-    for (const s of data) if (s.sidequest_id) ratings.set(s.sidequest_id, { average: num(s.avg_overall), count: s.rating_count ?? 0 })
+    for (const s of data)
+      if (s.sidequest_id)
+        ratings.set(s.sidequest_id, {
+          average: num(s.avg_overall),
+          count: s.rating_count ?? 0,
+          verdictCount: s.verdict_count ?? 0,
+          wouldAgain: s.again_count ?? 0,
+        })
     return ratings
   }
 }

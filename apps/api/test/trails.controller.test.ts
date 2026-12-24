@@ -31,7 +31,7 @@ const card: FeedTrail = {
   crumbCount: 0,
   firstStopName: null,
   lastStopName: null,
-  rating: { average: null, count: 0 },
+  rating: { average: null, count: 0, verdictCount: 0, wouldAgain: 0 },
   places: [],
 }
 const { places: _p, rating: _r, ...summary } = card
@@ -45,7 +45,7 @@ const detail: TrailDetail = {
   remixedFrom: null,
   stops: [],
   betweenStopCrumbs: [],
-  rating: { average: null, count: 0, price: null, time: null, enjoyment: null, memorability: null },
+  rating: { average: null, count: 0, verdictCount: 0, wouldAgain: 0, price: null, time: null, enjoyment: null, memorability: null },
   reviews: [],
 }
 

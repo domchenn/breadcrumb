@@ -8,6 +8,7 @@
  * "crumbs" are `checklist_items`. Timestamps are ISO 8601 strings.
  */
 import { z } from 'zod'
+import { Verdict } from './ratings.js'
 import { Category, ChecklistItemType, SidequestStatus, TrailVisibility, TransitLine, TravelMode } from './values.js'
 
 const Uuid = z.uuid()
@@ -23,9 +24,14 @@ export const TrailCreator = z.object({
 export type TrailCreator = z.infer<typeof TrailCreator>
 
 export const TrailRating = z.object({
-  /** Average of the four scores (price, time, enjoyment, memorability), 1–5. Null if unrated. */
+  /** Average of the four scores (price, time, enjoyment, memorability), 1–5, from older ratings. Null if none. */
   average: Rating.nullable(),
+  /** Everyone who rated it, so everyone who said they did it. */
   count: z.number().int().min(0),
+  /** Ratings that answered "would you do it again". Missing from older API versions. */
+  verdictCount: z.number().int().min(0).default(0),
+  /** Of those, how many said "I'd do it again". Missing from older API versions. */
+  wouldAgain: z.number().int().min(0).default(0),
 })
 export type TrailRating = z.infer<typeof TrailRating>
 
@@ -110,12 +116,14 @@ export type TrailStop = z.infer<typeof TrailStop>
 
 export const TrailReview = z.object({
   id: Uuid,
-  priceRating: Rating,
-  timeRating: Rating,
-  enjoymentRating: Rating,
-  memorabilityRating: Rating,
-  /** Average of the four scores. */
-  overall: Rating,
+  /** Would they do it again. Null on older ratings; missing from older API versions. */
+  verdict: Verdict.nullable().default(null),
+  /** The four scores and their average, on older ratings; null on newer ones. */
+  priceRating: Rating.nullable(),
+  timeRating: Rating.nullable(),
+  enjoymentRating: Rating.nullable(),
+  memorabilityRating: Rating.nullable(),
+  overall: Rating.nullable(),
   text: z.string().nullable(),
   createdAt: Timestamp,
   reviewer: TrailCreator.nullable(),

@@ -25,7 +25,7 @@ export const feedTrail: FeedTrail = {
   crumbCount: 3,
   firstStopName: 'Tatte Bakery',
   lastStopName: 'Trident Booksellers',
-  rating: { average: 4.5, count: 2 },
+  rating: { average: 4.5, count: 2, verdictCount: 1, wouldAgain: 1 },
   places: [
     { name: 'Tatte Bakery', latitude: 42.3588, longitude: -71.0707, openLate: false },
     { name: 'Trident Booksellers', latitude: 42.3486, longitude: -71.0868, openLate: true },
@@ -59,10 +59,11 @@ export const trailDetail: TrailDetail = {
     },
   ],
   betweenStopCrumbs: [{ id: '5eed0000-0000-4000-8000-0000000000c2', label: 'Public Garden swans', type: 'see', order: 1, stopId: null }],
-  rating: { average: 4.5, count: 2, price: 4, time: 5, enjoyment: 4.5, memorability: 4.5 },
+  rating: { average: 4.5, count: 2, verdictCount: 1, wouldAgain: 1, price: 4, time: 5, enjoyment: 4.5, memorability: 4.5 },
   reviews: [
     {
       id: '5eed0000-0000-4000-8000-0000000000d1',
+      verdict: null,
       priceRating: 4,
       timeRating: 5,
       enjoymentRating: 4,

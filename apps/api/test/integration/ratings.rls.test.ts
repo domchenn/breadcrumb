@@ -21,7 +21,7 @@ const id = Object.fromEntries(PEOPLE.map((p) => [p, randomUUID()])) as Record<Pe
 const tag = randomUUID().slice(0, 6)
 /** A public trail made by the creator. */
 const trail = randomUUID()
-const BODY = { price: 4, time: 3, enjoyment: 5, memorability: 2, review: '  Lovely walk  ' }
+const BODY = { verdict: 'again' as const, review: '  Lovely walk  ' }
 
 let local: LocalSupabase
 let db: pg.Client
@@ -38,7 +38,7 @@ async function setStatus(person: Person, status: UserSidequestStatus | null) {
 
 async function storedRows(person: Person) {
   const { rows } = await sql(
-    `select id, price_rating, time_rating, enjoyment_rating, memorability_rating, review_text
+    `select id, verdict, price_rating, time_rating, enjoyment_rating, memorability_rating, review_text
        from public.sidequest_ratings where user_id = $1 and sidequest_id = $2`,
     [id[person], trail],
   )
@@ -109,13 +109,21 @@ describe('who can rate', () => {
 })
 
 describe('rating a finished trail', () => {
-  it('stores exactly the scores, trims the review and answers with what was stored', async () => {
+  it('stores exactly the answer, trims the review and answers with what was stored', async () => {
     await clearRatings()
     await setStatus('user', 'completed')
     const rating = await service.rate(trail, BODY, users.user)
     const [row] = await storedRows('user')
-    expect(row).toEqual({ id: rating!.id, price_rating: 4, time_rating: 3, enjoyment_rating: 5, memorability_rating: 2, review_text: 'Lovely walk' })
-    expect(rating).toMatchObject({ price: 4, time: 3, enjoyment: 5, memorability: 2, review: 'Lovely walk' })
+    expect(row).toEqual({
+      id: rating!.id,
+      verdict: 'again',
+      price_rating: null,
+      time_rating: null,
+      enjoyment_rating: null,
+      memorability_rating: null,
+      review_text: 'Lovely walk',
+    })
+    expect(rating).toMatchObject({ verdict: 'again', review: 'Lovely walk' })
     expect(await service.get(trail, users.user)).toEqual(rating)
   })
 
@@ -123,9 +131,31 @@ describe('rating a finished trail', () => {
     await clearRatings()
     await setStatus('user', 'completed')
     const first = await service.rate(trail, BODY, users.user)
-    const second = await service.rate(trail, { price: 1, time: 1, enjoyment: 2, memorability: 3, review: '   ' }, users.user)
-    expect(second).toMatchObject({ id: first!.id, price: 1, time: 1, enjoyment: 2, memorability: 3, review: null })
+    const second = await service.rate(trail, { verdict: 'not_for_me', review: '   ' }, users.user)
+    expect(second).toMatchObject({ id: first!.id, verdict: 'not_for_me', review: null })
     expect(await storedRows('user')).toHaveLength(1)
+  })
+
+  it('rating again replaces the four scores of an older rating', async () => {
+    await clearRatings()
+    await setStatus('user', 'completed')
+    await sql(
+      `insert into public.sidequest_ratings (user_id, sidequest_id, price_rating, time_rating, enjoyment_rating, memorability_rating)
+       values ($1, $2, 4, 4, 4, 4)`,
+      [id.user, trail],
+    )
+    expect(await service.get(trail, users.user)).toMatchObject({ verdict: null })
+    await service.rate(trail, { verdict: 'good' }, users.user)
+    const [row] = await storedRows('user')
+    expect(row).toMatchObject({ verdict: 'good', price_rating: null, memorability_rating: null })
+  })
+
+  it("the website's four scores still work, and replace an earlier answer", async () => {
+    await clearRatings()
+    await setStatus('user', 'completed')
+    await service.rate(trail, BODY, users.user)
+    const rating = await service.rate(trail, { price: 4, time: 3, enjoyment: 5, memorability: 2 }, users.user)
+    expect(rating).toMatchObject({ verdict: null, price: 4, time: 3, enjoyment: 5, memorability: 2 })
   })
 
   it('deleting removes it, and deleting again is fine', async () => {

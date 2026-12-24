@@ -7,6 +7,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { Category, FeedTrail } from '@breadcrumb/contracts'
+import { ratingScore } from '@/lib/verdict'
 
 export const VIBES = [
   { id: 'coffee', label: 'Coffee', categories: ['food_drink'] },
@@ -109,7 +110,7 @@ export function rankTrails(trails: FeedTrail[], taste: Taste): Pick[] {
     (taste.budget !== null && t.estimatedCost !== null && BUDGETS[taste.budget]!.fits(t.estimatedCost) ? 1 : 0)
   return [...trails]
     .map((trail) => ({ trail, score: score(trail) }))
-    .sort((a, b) => b.score - a.score || (b.trail.rating.average ?? 0) - (a.trail.rating.average ?? 0))
+    .sort((a, b) => b.score - a.score || ratingScore(b.trail.rating) - ratingScore(a.trail.rating))
     .map(({ trail }) => {
       const m = matchedVibes(trail, taste).map(vibeLabel)
       const reason =
@@ -119,7 +120,7 @@ export function rankTrails(trails: FeedTrail[], taste: Taste): Pick[] {
             ? `You picked ${m[0]}`
             : trail.neighborhood && taste.hoods.includes(trail.neighborhood)
               ? `Near ${trail.neighborhood}`
-              : trail.rating.average !== null
+              : ratingScore(trail.rating) >= 0.5
                 ? 'Well rated'
                 : 'New on Breadcrumb'
       return { trail, reason }

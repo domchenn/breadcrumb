@@ -18,6 +18,7 @@ import { useFollowing } from '@/features/people/useFollowing'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
 import { dayLabel } from '@/lib/trailFormat'
+import { ratingScore } from '@/lib/verdict'
 import { colors, display, system } from '@/theme/tokens'
 import { firstName, HomePost, type PostOverlap } from './HomePost'
 
@@ -37,7 +38,7 @@ async function loadFeed(signedIn: boolean): Promise<Loaded> {
 
 /** Most rated first, then best rated, then newest. */
 const byPopularity = (a: FeedTrail, b: FeedTrail) =>
-  b.rating.count - a.rating.count || (b.rating.average ?? 0) - (a.rating.average ?? 0) || b.createdAt.localeCompare(a.createdAt)
+  b.rating.count - a.rating.count || ratingScore(b.rating) - ratingScore(a.rating) || b.createdAt.localeCompare(a.createdAt)
 
 /** Followed posts from the last 7 days, for the header's "N new this week"; null while unknown or signed out. */
 export type HomeSummary = { newThisWeek: number } | null

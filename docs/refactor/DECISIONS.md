@@ -358,3 +358,23 @@ Status: owner request ("implement this design", the canvas's App page). One boar
   - **Stop notes:** a stop shows its creator note (`notes`, else its description or planned activity).
   - **"6 of 7 would do it again":** shown as "7 people did this" (people who rated it, which needs a finish).
 
+
+## 2026-12-24 — Rate a trail by "would you do it again"
+
+Status: owner decision ("it should be would do it again not rate out of 5"), App board "Rate". Migration `20261224010000_rate_trails_would_do_it_again.sql`, applied by the database owner.
+
+- **One question, three answers:** "I'd do it again" (three orange crumbs), "Good" (two) and "Not for me" (one), stored as `sidequest_ratings.verdict` (`again`, `good`, `not_for_me`). The four 1–5 scores stop in the app.
+- **Additive, so nothing breaks in between:**
+  - The scores become nullable. A rating has an answer, all four scores, or both; it never has a partial set of scores.
+  - The website keeps its star form until it's retired. The API's rating body takes an answer (the app) or the four scores (the website). Rating again replaces whichever the old rating had, so old stars don't linger in the averages.
+  - The website shows only reviews that have scores, and treats an app rating as none.
+- **Older ratings keep their scores and get no answer.** We don't guess one from the stars. A trail rated only the old way still shows "★ 4.5" until someone answers.
+- **What trails show:**
+  - "6 of 7 would do it again", "Both would do it again", "All 4 would do it again" or "1 person would do it again", from everyone who answered (`sidequest_rating_stats.verdict_count`, `again_count`).
+  - Nothing extra when nobody said they'd do it again; "N people did this" carries it.
+  - Home posts keep "Sam and Gio did this." (the people you follow) and add the trail's line. Answers aren't broken down per person you follow.
+  - The crumb mark beside it is three orange crumbs when most would do it again, two when some would, one when none would.
+  - Reviews on the trail page show each person's answer.
+- **The board's confirmation says "It's in Saved, under Done."**, not "on your profile, under Done", because Done is a tab of Saved in the app. Its button is "See it in Saved".
+- **Left out for now:** the board's "Where you went" (mark stops skipped) and "Your photos". Skipped stops need a new table; rating photos need a decision on who may add photos to someone else's trail. Delete my rating stays (not on the board) so you can take a rating back.
+- **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API reads the new view columns as optional, so it also runs before the migration, but it can't store answers until then.

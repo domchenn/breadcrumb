@@ -136,7 +136,7 @@ describe('createApiClient', () => {
   })
 
   it('reads, saves and deletes your rating with the right routes and body', async () => {
-    const rating = { id: trailDetail.id, price: 4, time: 3, enjoyment: 5, memorability: 5, review: 'Great', createdAt: '2026-11-26T12:00:00Z' }
+    const rating = { id: trailDetail.id, verdict: 'again', price: null, time: null, enjoyment: null, memorability: null, review: 'Great', createdAt: '2026-11-26T12:00:00Z' }
     const calls: [string, string | undefined, string | undefined][] = []
     const fetch = vi.fn<typeof globalThis.fetch>(async (url, init) => {
       calls.push([String(url), init?.method, init?.body as string | undefined])
@@ -145,7 +145,7 @@ describe('createApiClient', () => {
     })
     const client = createApiClient({ baseUrl: 'https://api.example', getAccessToken: () => 'tok', fetch })
     const id = trailDetail.id
-    const input = { price: 4, time: 3, enjoyment: 5, memorability: 5, review: 'Great' }
+    const input = { verdict: 'again' as const, review: 'Great' }
     expect(await client.getMyRating(id)).toEqual(rating)
     expect(await client.rateTrail(id, input)).toEqual(rating)
     await client.deleteMyRating(id)
@@ -252,7 +252,7 @@ describe('createApiClient', () => {
       stopCount: 0,
       firstStopName: null,
       lastStopName: null,
-      rating: { average: null, count: 0 },
+      rating: { average: null, count: 0, verdictCount: 0, wouldAgain: 0 },
       creator: null,
     }
     const urls: string[] = []
@@ -379,17 +379,20 @@ describe('createApiClient', () => {
 })
 
 describe('RatingBody', () => {
-  const ok = { price: 1, time: 2, enjoyment: 3, memorability: 5 }
-  it('accepts whole scores from 1 to 5 and an optional review', () => {
+  const ok = { verdict: 'good' }
+  it('accepts one of the three answers (or the website\'s four scores) and an optional review', () => {
+    for (const verdict of ['again', 'good', 'not_for_me']) expect(RatingBody.safeParse({ verdict }).success).toBe(true)
+    expect(RatingBody.safeParse({ price: 1, time: 2, enjoyment: 3, memorability: 5 }).success).toBe(true)
     expect(RatingBody.safeParse(ok).success).toBe(true)
     expect(RatingBody.safeParse({ ...ok, review: null }).success).toBe(true)
     expect(RatingBody.safeParse({ ...ok, review: 'x'.repeat(2000) }).success).toBe(true)
   })
   it.each([
-    ['a zero', { ...ok, price: 0 }],
-    ['a six', { ...ok, time: 6 }],
-    ['a half star', { ...ok, enjoyment: 3.5 }],
-    ['a missing score', { price: 1, time: 2, enjoyment: 3 }],
+    ['another answer', { verdict: 'meh' }],
+    ['no answer', { review: 'Nice' }],
+    ['a score of 0', { price: 0, time: 2, enjoyment: 3, memorability: 5 }],
+    ['three of the four scores', { price: 1, time: 2, enjoyment: 3 }],
+    ['an answer and scores together', { verdict: 'good', price: 1, time: 2, enjoyment: 3, memorability: 5 }],
     ['a long review', { ...ok, review: 'x'.repeat(2001) }],
     ['an unknown key', { ...ok, user_id: 'someone' }],
   ])('rejects %s', (_label, body) => {

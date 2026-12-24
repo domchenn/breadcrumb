@@ -269,7 +269,17 @@ async function fetchRemixSource(id: string): Promise<TrailRemixSource | null> {
 /** One trail with everything the detail page needs, or null if it doesn't exist or isn't visible. */
 export async function getTrail(id: string): Promise<TrailDetail | null> {
   const api = getApi()
-  if (api) return (await api).getTrail(id)
+  if (api) {
+    const trail = await (await api).getTrail(id)
+    if (!trail) return null
+    // App ratings ("would you do it again") have no scores; the website shows only rated reviews.
+    const reviews = trail.reviews.flatMap((r) => {
+      const { priceRating: p, timeRating: t, enjoymentRating: e, memorabilityRating: m, overall } = r
+      if (p === null || t === null || e === null || m === null || overall === null) return []
+      return [{ ...r, priceRating: p, timeRating: t, enjoymentRating: e, memorabilityRating: m, overall }]
+    })
+    return { ...trail, reviews }
+  }
 
   const { data: row, error } = await supabase
     .from('sidequests')
@@ -310,19 +320,27 @@ export async function getTrail(id: string): Promise<TrailDetail | null> {
       crumbs: crumbs.filter((c) => c.stopId === stop.id),
     }))
 
+  // Ratings made in the app since 2026-12-24 are "would you do it again", with no scores:
+  // the website, which is being replaced by a landing page, shows only rated reviews.
   const reviews = [...row.sidequest_ratings]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .map<TrailReview>((r) => ({
-      id: r.id,
-      priceRating: r.price_rating,
-      timeRating: r.time_rating,
-      enjoymentRating: r.enjoyment_rating,
-      memorabilityRating: r.memorability_rating,
-      overall: (r.price_rating + r.time_rating + r.enjoyment_rating + r.memorability_rating) / 4,
-      text: r.review_text,
-      createdAt: r.created_at,
-      reviewer: r.reviewer,
-    }))
+    .flatMap<TrailReview>((r) => {
+      const { price_rating: p, time_rating: t, enjoyment_rating: e, memorability_rating: m } = r
+      if (p === null || t === null || e === null || m === null) return []
+      return [
+        {
+          id: r.id,
+          priceRating: p,
+          timeRating: t,
+          enjoymentRating: e,
+          memorabilityRating: m,
+          overall: (p + t + e + m) / 4,
+          text: r.review_text,
+          createdAt: r.created_at,
+          reviewer: r.reviewer,
+        },
+      ]
+    })
 
   return {
     id: row.id,

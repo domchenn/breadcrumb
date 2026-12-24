@@ -1,6 +1,6 @@
 /**
  * Home, on white. The header floats over the feed: just the "breadcrumb" wordmark at the
- * top (owner, 2026-12-24). Once the tiles (For you, Tonight, …) scroll under it, the
+ * top (owner, 2026-12-24). As soon as the page scrolls, the
  * wordmark gives way to where you are (the orange arrow and your city, or Boston; tap it
  * to change, LocationSheet) and the tiles come back as a row of tabs under it. Search at
  * the top right opens the Search page. A dark Map pill floats above the tab bar and slides
@@ -90,6 +90,7 @@ export default function HomeScreen() {
         <View style={styles.titleRow}>
           <HeaderSwap
             collapsed={pastTiles}
+            duration={140}
             align="left"
             big={
               <AppText style={styles.wordmark} accessibilityRole="header">
@@ -113,14 +114,14 @@ export default function HomeScreen() {
         </View>
 
         {pastTiles ? (
-          <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)}>
+          <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(120)}>
             <TabStrip tab={tab} onTab={setTab} />
           </Animated.View>
         ) : null}
         {scrolled ? <View style={styles.barLine} /> : null}
       </View>
 
-      <MapPill hidden={mapOpen} bottom={TAB_BAR_TOP + 20} onPress={() => setMapOpen(true)} />
+      <MapPill hidden={mapOpen} bottom={TAB_BAR_TOP + 8} onPress={() => setMapOpen(true)} />
 
       <ExploreMap
         open={mapOpen}

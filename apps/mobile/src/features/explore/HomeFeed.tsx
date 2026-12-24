@@ -8,8 +8,8 @@
  * - Another tile: every itinerary that fits, two to a row. Following: what people you follow posted.
  * Cards are HomePost: a picture, then the stops instead of a title, with a stop that's on
  * an itinerary you saved in orange. The page scrolls down; the rows scroll sideways.
- * The screen owns the tab and where you are (HomeTab, here): once the tiles scroll under
- * the header, onPastTiles tells it to show them as tabs there (HOME_TABS); picking one
+ * The screen owns the tab and where you are (HomeTab, here): as soon as the page scrolls
+ * (SWAP_AT), onPastTiles tells it to show them as tabs there (HOME_TABS); picking one
  * then brings its section up just below. Only real data. Used by src/app/(tabs)/(explore)/index.tsx.
  */
 import { useCallback, useEffect, useRef, useState, type ElementRef, type ReactNode } from 'react'
@@ -52,6 +52,8 @@ const GAP = 12
 const ROW_MAX = 10
 /** Height of the header's tab row (the tiles as tabs, once scrolled past). */
 export const TAB_STRIP_HEIGHT = 44
+/** How far you scroll before the header swaps to your city and the tabs (owner, 2026-12-24: right away, not once the tiles are gone). */
+const SWAP_AT = 16
 
 /** `at`: when it loaded, for "this week". */
 type Loaded = { trails: TrailsState; activity: ActivityItem[] }
@@ -84,7 +86,7 @@ export function HomeFeed({
   here: Here | null
   /** True once anything has scrolled under the header. */
   onScrolled: (scrolled: boolean) => void
-  /** True once the tiles have scrolled under the header (and its tab row). */
+  /** True once the page has scrolled SWAP_AT, so the header shows your city and the tabs. */
   onPastTiles: (past: boolean) => void
 }) {
   const router = useRouter()
@@ -318,7 +320,7 @@ export function HomeFeed({
         const y = e.nativeEvent.contentOffset.y
         const isScrolled = y > 4
         if (isScrolled !== scrolled.current) onScrolled((scrolled.current = isScrolled))
-        const isPast = tilesOff !== null && y >= tilesOff - 1
+        const isPast = y > SWAP_AT
         if (isPast !== past.current) onPastTiles((past.current = isPast))
       }}
       // Tall enough to stay past the tiles when a short tab is picked from the header's row.

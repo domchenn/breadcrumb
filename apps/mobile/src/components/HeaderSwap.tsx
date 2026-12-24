@@ -16,6 +16,7 @@ export function HeaderSwap({
   small,
   balance = 0,
   align = 'center',
+  duration = 200,
 }: {
   collapsed: boolean
   big?: ReactNode
@@ -24,13 +25,15 @@ export function HeaderSwap({
   balance?: number
   /** Where the small title sits: centred on the screen (default) or at the left, where the big one was. */
   align?: 'center' | 'left'
+  /** Length of the swap in ms (Home uses a quicker one). */
+  duration?: number
 }) {
   const reduceMotion = useReducedMotion()
   const p = useSharedValue(collapsed ? 1 : 0)
 
   useEffect(() => {
-    p.set(reduceMotion ? (collapsed ? 1 : 0) : withTiming(collapsed ? 1 : 0, { duration: 200 }))
-  }, [collapsed, p, reduceMotion])
+    p.set(reduceMotion ? (collapsed ? 1 : 0) : withTiming(collapsed ? 1 : 0, { duration }))
+  }, [collapsed, p, reduceMotion, duration])
 
   const bigStyle = useAnimatedStyle(() => ({
     opacity: 1 - p.get(),

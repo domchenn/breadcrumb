@@ -20,6 +20,7 @@ import {
   Inter_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/inter'
+import { FamiljenGrotesk_600SemiBold, FamiljenGrotesk_700Bold } from '@expo-google-fonts/familjen-grotesk'
 import { takePendingSaves } from '@/features/welcome/taste'
 import { api } from '@/lib/api'
 import { SessionProvider, useSession } from '@/lib/session'
@@ -92,7 +93,15 @@ function RootStack() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold })
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+    FamiljenGrotesk_600SemiBold,
+    FamiljenGrotesk_700Bold,
+  })
 
   if (!fontsLoaded) return null
 

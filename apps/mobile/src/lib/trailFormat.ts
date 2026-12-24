@@ -61,17 +61,21 @@ export function timeAgo(iso: string, now = Date.now()): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-/** Compact age for tight rows: "now", "5m", "3h", "2d", "1w", then "Nov 2". */
-export function shortAgo(iso: string, now = Date.now()): string {
-  const minutes = Math.floor(Math.max(0, now - Date.parse(iso)) / 60_000)
-  if (minutes < 1) return 'now'
-  if (minutes < 60) return `${minutes}m`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h`
-  const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d`
-  if (days < 30) return `${Math.floor(days / 7)}w`
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+/**
+ * The App boards' day for a post: "Today", "Yesterday", a weekday this week ("Saturday"),
+ * "Last Sunday" the week before, then a date ("Dec 12"; with the year if it isn't this year).
+ */
+export function dayLabel(iso: string, now = Date.now()): string {
+  const d = new Date(iso)
+  const today = new Date(now)
+  const midnight = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const days = Math.round((midnight(today) - midnight(d)) / 86_400_000)
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long' })
+  if (days < 7) return weekday
+  if (days < 14) return `Last ${weekday}`
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' })
 }
 
 /** Elapsed time on a trail: 754 s → "12:34", 5025 s → "1:23:45". */

@@ -63,6 +63,24 @@ export const fonts = {
   extrabold: 'Inter_800ExtraBold',
 } as const
 
+/**
+ * The App boards' type (docs: DECISIONS 2026-12-23): Familjen Grotesk for headlines
+ * (loaded in src/app/_layout.tsx) over the system font (San Francisco) for everything
+ * else. Screens move to these as their board is built; the rest still use Inter.
+ */
+export const display = {
+  semibold: 'FamiljenGrotesk_600SemiBold',
+  bold: 'FamiljenGrotesk_700Bold',
+  /** The boards' -0.022em headline tracking, in points for a given size. */
+  tracking: (size: number) => -0.022 * size,
+} as const
+
+/** The system font at the boards' two body weights. */
+export const system = {
+  regular: { fontFamily: 'System', fontWeight: '400' },
+  semibold: { fontFamily: 'System', fontWeight: '600' },
+} as const
+
 /** Spacing steps (4-point grid). Screens use these instead of one-off numbers. */
 export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32 } as const
 

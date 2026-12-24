@@ -390,3 +390,12 @@ Status: owner decision ("it should be would do it again not rate out of 5"), App
 - **The board's confirmation says "It's in Saved, under Done."**, not "on your profile, under Done", because Done is a tab of Saved in the app. Its button is "See it in Saved".
 - **Left out for now:** the board's "Where you went" (mark stops skipped) and "Your photos". Skipped stops need a new table; rating photos need a decision on who may add photos to someone else's trail. Delete my rating stays (not on the board) so you can take a rating back.
 - **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API must not go first: it selects `sidequest_ratings.verdict` for trail pages and ratings, which fails until the column exists.
+
+## 2026-12-24 — Home posts become picture-first cards, two to a row
+
+Status: owner decision. The owner liked the old Explore grid because the pictures are what you see, but not its titles, and found the Home list ("Maya went to …") too long. Home now merges the two, with two cards per row (the owner chose this over full width).
+
+- **Picture first:** the trail's cover, else the creator's photo, else anyone's, else the route map thumbnail (a real Apple Maps image with a dot per stop). A bookmark sits on the picture.
+- **Who and when:** the avatar, first name and day; locals show their neighborhood and Follow instead of the day.
+- **Stops instead of a title:** "Tatte → Public Garden +2 more". A stop that's on a trail you saved is orange and always shown, even when it's further down the trail, with "On your saved trail …" under it, so you can see that a place you're interested in is part of it.
+- **Social proof:** "Sam and Gio did this" (people you follow), else "2 of 3 would do it again".

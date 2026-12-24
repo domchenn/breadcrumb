@@ -1,12 +1,12 @@
 /**
- * Home's feed (the App board "Home"): posts from people you follow, newest first (HomePost),
- * then "You're caught up" with a link to Make, then "From locals you might like": popular
- * trails by people you don't follow yet, each with a Follow link. Only real data: "did this" is people you follow who finished
- * the trail; the board's "would do it again" verdicts and lists need data we don't have
- * yet (DECISIONS 2026-12-23). Used by src/app/(tabs)/(explore)/index.tsx.
+ * Home's feed: posts from people you follow, newest first, as picture-first cards two to
+ * a row (HomePost, owner 2026-12-24), then "You're caught up" with a link to Make, then
+ * "From locals you might like": popular trails by people you don't follow yet, each with
+ * a Follow link. Only real data: "did this" is people you follow who finished the trail,
+ * else everyone's "would do it again". Used by src/app/(tabs)/(explore)/index.tsx.
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import type { ActivityItem, FeedTrail, TrailCreator } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
@@ -21,6 +21,10 @@ import { ratingScore } from '@/lib/verdict'
 import { colors, display, system } from '@/theme/tokens'
 import { firstName, HomePost } from './HomePost'
 import { savedOverlap } from './savedStops'
+
+/** The grid's side margin and the gap between its two columns. */
+const GRID_SIDE = 16
+const GRID_GAP = 12
 
 /** How many locals' posts Home suggests. */
 const LOCALS = 6
@@ -47,6 +51,7 @@ const WEEK_MS = 7 * 86_400_000
 
 export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary: (summary: HomeSummary) => void }) {
   const router = useRouter()
+  const { width: screenWidth } = useWindowDimensions()
   const { session } = useSession()
   const me = session?.user.id ?? null
   const saving = useSaving(me)
@@ -118,11 +123,15 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
           },
         }
 
+  /** Two cards a row, GRID_SIDE from the edges and GRID_GAP apart. */
+  const cardWidth = Math.floor((screenWidth - GRID_SIDE * 2 - GRID_GAP) / 2)
+
   const post = (trail: FeedTrail, person: TrailCreator, when: string | null, local: boolean) => (
     <HomePost
       key={trail.id}
       trail={trail}
       person={person}
+      width={cardWidth}
       overlap={overlapOf(trail)}
       doneBy={doneFor(trail)}
       when={when}
@@ -144,7 +153,7 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
   } else {
     body = (
       <>
-        {fromFollows.map(({ trail, person, at }) => post(trail, person, dayLabel(at), false))}
+        {fromFollows.length > 0 ? <View style={styles.grid}>{fromFollows.map(({ trail, person, at }) => post(trail, person, dayLabel(at), false))}</View> : null}
         {fromFollows.length > 0 ? (
           <View style={styles.caught}>
             <AppText style={styles.caughtTitle} accessibilityRole="header">
@@ -175,7 +184,7 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
             <AppText style={styles.section} accessibilityRole="header">
               From locals you might like
             </AppText>
-            {locals.map((t) => post(t, t.creator!, t.neighborhood, true))}
+            <View style={styles.grid}>{locals.map((t) => post(t, t.creator!, t.neighborhood, true))}</View>
           </>
         ) : null}
       </>
@@ -208,6 +217,7 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
 const styles = StyleSheet.create({
   content: { paddingBottom: 140 },
   loading: { paddingTop: 40 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GRID_GAP, rowGap: 22, paddingHorizontal: GRID_SIDE, paddingTop: 16, paddingBottom: 24 },
   caught: { paddingTop: 22, paddingHorizontal: 20, paddingBottom: 24, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   caughtTitle: { fontFamily: display.semibold, fontSize: 21, lineHeight: 25, letterSpacing: display.tracking(21), color: colors.ink },
   caughtSub: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, marginTop: 4 },

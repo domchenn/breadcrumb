@@ -377,4 +377,4 @@ Status: owner decision ("it should be would do it again not rate out of 5"), App
   - Reviews on the trail page show each person's answer.
 - **The board's confirmation says "It's in Saved, under Done."**, not "on your profile, under Done", because Done is a tab of Saved in the app. Its button is "See it in Saved".
 - **Left out for now:** the board's "Where you went" (mark stops skipped) and "Your photos". Skipped stops need a new table; rating photos need a decision on who may add photos to someone else's trail. Delete my rating stays (not on the board) so you can take a rating back.
-- **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API reads the new view columns as optional, so it also runs before the migration, but it can't store answers until then.
+- **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API must not go first: it selects `sidequest_ratings.verdict` for trail pages and ratings, which fails until the column exists.

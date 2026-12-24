@@ -48,7 +48,8 @@ function fail(message) {
 }
 if (SUPABASE_URL !== `https://${STAGING_REF}.supabase.co`) fail(`apps/mobile/.env must point at staging (${STAGING_REF}); it points at ${SUPABASE_URL || 'nothing'}.`)
 if (!API_URL || !PUBLISHABLE) fail('apps/mobile/.env needs EXPO_PUBLIC_API_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.')
-if (!SERVICE) fail('Set SEED_SERVICE_ROLE_KEY to the staging service-role key (Supabase dashboard → breadcrumb-staging → API keys).')
+if (!SERVICE) fail('Set SEED_SERVICE_ROLE_KEY to the staging secret key (Supabase dashboard → breadcrumb-staging → Project Settings → API Keys → Secret keys).')
+if (SERVICE.includes('xxxx')) fail('SEED_SERVICE_ROLE_KEY is the example value; paste the real staging secret key.')
 // The staging API must also talk to staging, not production.
 const meta = await fetch(`${API_URL}/v1/meta`).then((r) => r.json()).catch(() => null)
 if (meta && JSON.stringify(meta).includes('gekcvmzpahocsxnvsdyy')) fail('That API talks to production. Stopping.')
@@ -171,10 +172,13 @@ const FINISHES = [
 // Supabase admin (service role): accounts, stop notes, your follows
 // ---------------------------------------------------------------------------
 
+/** New secret keys (sb_secret_…) go only in `apikey`; a legacy service_role JWT also goes in Authorization. */
+const serviceHeaders = SERVICE.startsWith('sb_secret_') ? { apikey: SERVICE } : { apikey: SERVICE, authorization: `Bearer ${SERVICE}` }
+
 async function admin(path, init = {}) {
   const res = await fetch(`${SUPABASE_URL}${path}`, {
     ...init,
-    headers: { apikey: SERVICE, authorization: `Bearer ${SERVICE}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
+    headers: { ...serviceHeaders, 'content-type': 'application/json', ...(init.headers ?? {}) },
   })
   const body = await res.text()
   if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${path} → ${res.status} ${body.slice(0, 200)}`)

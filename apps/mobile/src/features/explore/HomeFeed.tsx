@@ -1,8 +1,7 @@
 /**
  * Home's feed (the App board "Home"): posts from people you follow, newest first (HomePost),
  * then "You're caught up" with a link to Make, then "From locals you might like": popular
- * trails by people you don't follow yet, each with a Follow link. With a search, every
- * matching trail instead. Only real data: "did this" is people you follow who finished
+ * trails by people you don't follow yet, each with a Follow link. Only real data: "did this" is people you follow who finished
  * the trail; the board's "would do it again" verdicts and lists need data we don't have
  * yet (DECISIONS 2026-12-23). Used by src/app/(tabs)/(explore)/index.tsx.
  */
@@ -12,14 +11,15 @@ import { useRouter } from 'expo-router'
 import type { ActivityItem, FeedTrail, TrailCreator } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { StateView } from '@/components/StateView'
-import { matchesSearch, NO_FILTERS } from '@/features/explore/filters'
+import { NO_FILTERS } from '@/features/explore/filters'
 import { fetchTrails, useSaving, type TrailsState } from '@/features/explore/trailData'
 import { useFollowing } from '@/features/people/useFollowing'
 import { api } from '@/lib/api'
 import { useSession } from '@/lib/session'
 import { dayLabel } from '@/lib/trailFormat'
 import { colors, display, system } from '@/theme/tokens'
-import { firstName, HomePost, type PostOverlap } from './HomePost'
+import { firstName, HomePost } from './HomePost'
+import { savedOverlap } from './savedStops'
 
 /** How many locals' posts Home suggests. */
 const LOCALS = 6
@@ -44,7 +44,7 @@ export type HomeSummary = { newThisWeek: number } | null
 
 const WEEK_MS = 7 * 86_400_000
 
-export function HomeFeed({ query, topInset, onSummary }: { query: string; topInset: number; onSummary: (summary: HomeSummary) => void }) {
+export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary: (summary: HomeSummary) => void }) {
   const router = useRouter()
   const { session } = useSession()
   const me = session?.user.id ?? null
@@ -69,22 +69,7 @@ export function HomeFeed({ query, topInset, onSummary }: { query: string; topIns
   const current = loaded?.me === me ? loaded.value : null
   const trails = current?.trails.status === 'ready' ? current.trails.trails : []
 
-  // Stops of the trails you saved (not started), by name, with the first such trail's title.
-  const savedStops = new Map<string, { id: string; title: string }>()
-  for (const t of trails) {
-    if (saving.statusOf(t.id) !== 'saved') continue
-    for (const p of t.places) {
-      const k = p.name.trim().toLowerCase()
-      if (k && !savedStops.has(k)) savedStops.set(k, { id: t.id, title: t.title })
-    }
-  }
-  const overlapOf = (trail: FeedTrail): PostOverlap | null => {
-    for (const p of trail.places) {
-      const hit = savedStops.get(p.name.trim().toLowerCase())
-      if (hit && hit.id !== trail.id) return { stop: p.name, savedTitle: hit.title }
-    }
-    return null
-  }
+  const overlapOf = savedOverlap(trails, saving.statusOf)
 
   const activity = current?.activity ?? []
   /** People you follow who finished each trail, first names, newest first. */
@@ -155,17 +140,6 @@ export function HomeFeed({ query, topInset, onSummary }: { query: string; topIns
     )
   } else if (current.trails.status !== 'ready') {
     body = <StateView kind="message" title="Couldn’t load Home" body="Check your connection and try again." action={{ label: 'Try again', onPress: () => void load() }} />
-  } else if (query.trim()) {
-    const found = trails.filter((t) => t.creator && matchesSearch(t, query))
-    body =
-      found.length === 0 ? (
-        <AppText style={styles.none}>Nothing matches that yet. Try a place name.</AppText>
-      ) : (
-        found.map((t) => {
-          const followed = follows.following.has(t.creator!.id) || t.creator!.id === me
-          return post(t, t.creator!, followed ? dayLabel(t.createdAt) : t.neighborhood, !followed)
-        })
-      )
   } else {
     body = (
       <>
@@ -233,7 +207,6 @@ export function HomeFeed({ query, topInset, onSummary }: { query: string; topIns
 const styles = StyleSheet.create({
   content: { paddingBottom: 140 },
   loading: { paddingTop: 40 },
-  none: { ...system.regular, fontSize: 15, color: colors.ink2, padding: 20, paddingTop: 24 },
   caught: { paddingTop: 22, paddingHorizontal: 20, paddingBottom: 24, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   caughtTitle: { fontFamily: display.semibold, fontSize: 21, lineHeight: 25, letterSpacing: display.tracking(21), color: colors.ink },
   caughtSub: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, marginTop: 4 },

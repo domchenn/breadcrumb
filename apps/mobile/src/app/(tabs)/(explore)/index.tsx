@@ -3,24 +3,23 @@
  * white with a hairline under it (owner, 2026-12-23: fixed and taller): the crumb mark and
  * "breadcrumb", then "Boston · 4 new from people you follow this week" (a real count from
  * HomeFeed; "Nothing new this week" when quiet, just "Boston" when signed out), and Search
- * at the top right, which opens a box under the header that narrows the feed. Below,
+ * at the top right, which opens the Search page (src/app/search.tsx). Below,
  * HomeFeed: posts from people you follow, then locals you might like. No map or filters.
  */
 import { useCallback, useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { useRouter } from 'expo-router'
 import { BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Search, X } from 'lucide-react-native'
+import { Search } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { CrumbMark } from '@/components/Logo'
 import { HomeFeed, type HomeSummary } from '@/features/explore/HomeFeed'
-import { colors, display, motion, system } from '@/theme/tokens'
+import { colors, display, system } from '@/theme/tokens'
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets()
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [query, setQuery] = useState('')
+  const router = useRouter()
   const [summary, setSummary] = useState<HomeSummary>(null)
   const onSummary = useCallback((next: HomeSummary) => setSummary(next), [])
   const line =
@@ -31,14 +30,9 @@ export default function HomeScreen() {
         : `Boston · ${summary.newThisWeek} new from people you follow this week`
   const [barHeight, setBarHeight] = useState(0)
 
-  const toggleSearch = () => {
-    if (searchOpen) setQuery('')
-    setSearchOpen(!searchOpen)
-  }
-
   return (
     <View style={styles.screen}>
-      <HomeFeed query={query} topInset={barHeight} onSummary={onSummary} />
+      <HomeFeed topInset={barHeight} onSummary={onSummary} />
 
       {/* The board's header: 94% white over an 18 pt blur, with a hairline. */}
       <View style={[styles.bar, { paddingTop: insets.top }]} onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}>
@@ -56,32 +50,10 @@ export default function HomeScreen() {
               {line}
             </AppText>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={searchOpen ? 'Close search' : 'Search'}
-            onPress={toggleSearch}
-            style={styles.searchButton}
-          >
-            {searchOpen ? <X size={24} strokeWidth={1.9} color={colors.ink} /> : <Search size={24} strokeWidth={1.9} color={colors.ink} />}
+          <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={() => router.push('/search')} style={styles.searchButton}>
+            <Search size={24} strokeWidth={1.9} color={colors.ink} />
           </Pressable>
         </View>
-
-        {searchOpen ? (
-          <Animated.View entering={FadeIn.duration(motion.fast)} exiting={FadeOut.duration(motion.fast)} style={styles.searchWrap}>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="A place, a person, or a plan"
-              placeholderTextColor={colors.muted}
-              accessibilityLabel="Search"
-              returnKeyType="search"
-              clearButtonMode="while-editing"
-              autoCorrect={false}
-              autoFocus
-              style={styles.search}
-            />
-          </Animated.View>
-        ) : null}
       </View>
     </View>
   )
@@ -105,14 +77,4 @@ const styles = StyleSheet.create({
   word: { fontFamily: display.bold, fontSize: 31, lineHeight: 36, letterSpacing: -0.035 * 31, color: colors.ink },
   line: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, marginTop: 4 },
   searchButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -4 },
-  searchWrap: { paddingHorizontal: 20, paddingBottom: 10 },
-  search: {
-    height: 44,
-    borderBottomWidth: 2,
-    borderBottomColor: colors.ink,
-    ...system.regular,
-    fontWeight: '500',
-    fontSize: 18,
-    color: colors.ink,
-  },
 })

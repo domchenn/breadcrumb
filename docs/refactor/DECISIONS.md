@@ -358,6 +358,18 @@ Status: owner request ("implement this design", the canvas's App page). One boar
   - **Stop notes:** a stop shows its creator note (`notes`, else its description or planned activity).
   - **"6 of 7 would do it again":** shown as "7 people did this" (people who rated it, which needs a finish).
 
+## 2026-12-24 — Search: plans are filters on real data
+
+Status: owner request ("do search"), App board "Search".
+
+- **Plans are filters, not guesses.** The board's plans are matched to hand-written reasons, so each plan here is a filter on what trails record, and its "why" line is built from the same fields:
+  - "Rainy day, mostly indoors": arts and culture, food and drink, or shopping.
+  - "Only have a couple of hours": 2 hours or less.
+  - "Just need to get outside": outdoors.
+  - "Something cheap": $15 or less.
+- **Two of the board's plans are left out.** "Parents in town" and "A date by the water" need tags or locations we don't record.
+- **"People posting in Boston"** are people you don't follow, by how many days they posted. Their line is the neighborhood they post in most.
+- **Typing** matches stops, the trail name, its neighborhood and the person's name.
 
 ## 2026-12-24 — Rate a trail by "would you do it again"
 

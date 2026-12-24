@@ -79,6 +79,7 @@ function RootStack() {
           <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="find-friends" options={{ presentation: 'modal', headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="make" options={{ presentation: 'fullScreenModal', headerShown: false }} />
+          <Stack.Screen name="search" options={{ headerShown: false }} />
           <Stack.Screen name="find-people" />
           <Stack.Screen name="person/[id]/index" />
           <Stack.Screen name="person/[id]/[kind]" />

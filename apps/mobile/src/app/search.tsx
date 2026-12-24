@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Bookmark, ChevronLeft, X } from 'lucide-react-native'
 import type { FeedTrail, TrailCreator } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
+import { CrumbMark } from '@/components/Logo'
 import { StateView } from '@/components/StateView'
 import { matchesSearch, NO_FILTERS } from '@/features/explore/filters'
 import { firstName, type PostOverlap } from '@/features/explore/HomePost'
@@ -23,6 +24,7 @@ import { fetchTrails, useSaving, type TrailsState } from '@/features/explore/tra
 import { useFollowing } from '@/features/people/useFollowing'
 import { useSession } from '@/lib/session'
 import { categoryLabel, dayLabel, formatCost, formatMinutes } from '@/lib/trailFormat'
+import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
 import { colors, display, system } from '@/theme/tokens'
 
 /** A plan: which days fit it, and why each one does (from what the trail records). */
@@ -226,6 +228,7 @@ function Result({
   onToggleSave: () => void
 }) {
   const router = useRouter()
+  const again = wouldAgainLabel(trail.rating)
   const names = trail.places.map((p) => p.name)
   const open = () =>
     router.push(overlap ? { pathname: '/trail/[id]', params: { id: trail.id, hit: overlap.stop, list: overlap.savedTitle } } : `/trail/${trail.id}`)
@@ -264,6 +267,12 @@ function Result({
         </AppText>
       ) : null}
       {why ? <AppText style={styles.why}>{why}</AppText> : null}
+      {again ? (
+        <View style={styles.again}>
+          <CrumbMark size={16} filled={wouldAgainCrumbs(trail.rating)} />
+          <AppText style={styles.againText}>{again}</AppText>
+        </View>
+      ) : null}
     </View>
   )
 }
@@ -307,5 +316,7 @@ const styles = StyleSheet.create({
   places: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28.5, letterSpacing: display.tracking(25), color: colors.ink, marginTop: 8 },
   hit: { color: colors.crumbStrong },
   why: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2, marginTop: 9 },
+  again: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
+  againText: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
   strong: { ...system.semibold, color: colors.ink },
 })

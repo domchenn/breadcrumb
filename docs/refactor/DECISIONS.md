@@ -390,3 +390,23 @@ Status: owner decision ("it should be would do it again not rate out of 5"), App
 - **The board's confirmation says "It's in Saved, under Done."**, not "on your profile, under Done", because Done is a tab of Saved in the app. Its button is "See it in Saved".
 - **Left out for now:** the board's "Where you went" (mark stops skipped) and "Your photos". Skipped stops need a new table; rating photos need a decision on who may add photos to someone else's trail. Delete my rating stays (not on the board) so you can take a rating back.
 - **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API must not go first: it selects `sidequest_ratings.verdict` for trail pages and ratings, which fails until the column exists.
+
+## 2026-12-24 — The trail page keeps its route layout; Open in Maps replaces Start trail
+
+Status: owner decision, after comparing the Itinerary board page (#204) with the earlier trail page: "the screenshots are more intuitive; the only things we don't need are the title and Start trail, when we can just open it in Maps."
+
+- **Back from the earlier page:**
+  - the creator with Follow, and the cost · time · stops · walk row;
+  - The route: a map with stops numbered 1…N, then each stop with its crumbs, photos and the leg to the next stop with its mode (walk, bike, bus, T, ferry, drive);
+  - Ratings.
+- **Same layout on every trail (owner, same day):** there's no photo or map header. The creator's photos are a row right after the creator, and the route map always sits in The route.
+- **Gone:**
+  - the photo or map header;
+  - the title, both on the page and in the top bar;
+  - Start trail and the live run (timer, check-offs), which stay removed as in #204.
+- **Open in Maps** respects how the creator said to get to each stop instead of assuming walking (lib/mapsLinks.ts). Apple Maps or Google Maps, then:
+  - "The whole trail, in order" as one route, only when every leg uses the same mode and it isn't transit: neither app takes several stops for transit directions;
+  - each stop on its own, from the stop before it with that leg's mode (the first from where you are).
+- **Ratings** use "would do it again": "6 of 7", with a bar per answer counted from the reviews. Each review shows its answer, and older ratings keep their stars. "I did this" (finish, then Rate) lives in Ratings.
+- **The top line** is "6 of 7 would do it again · Category · Neighborhood". When you came from Home or Search, a line under it says which stop is also on a trail you saved.
+- **ItineraryPage (the board version) is removed.** This supersedes the "Itinerary and ratings" notes in 2026-12-23.

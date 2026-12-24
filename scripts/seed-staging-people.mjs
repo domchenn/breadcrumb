@@ -41,6 +41,10 @@ const API_URL = (env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '')
 const PUBLISHABLE = env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ''
 const SERVICE = process.env.SEED_SERVICE_ROLE_KEY ?? ''
 const FOLLOW_ME = process.env.SEED_FOLLOW_ME?.trim().replace(/^@/, '') || null
+if (FOLLOW_ME === 'YOURNAME') {
+  console.error('\n✗ SEED_FOLLOW_ME is the example value; use your own staging username.')
+  process.exit(1)
+}
 
 function fail(message) {
   console.error(`\n✗ ${message}`)
@@ -187,16 +191,21 @@ async function admin(path, init = {}) {
 
 const emailOf = (p) => `${p.username}@example.com`
 
-async function ensureAccount(person, existing) {
+/**
+ * Fixed account ids, so a re-run finds each person by id. (Listing every user fails on
+ * staging: Auth can't read the hackathon demo accounts a migration inserted by hand.)
+ */
+const accountId = (index) => `5eed0000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`
+
+async function ensureAccount(person, index) {
   const password = randomBytes(24).toString('base64url')
   const metadata = { display_name: person.name, avatar_url: avatar(person.key) }
-  const found = existing.find((u) => u.email === emailOf(person))
-  let id
+  const id = accountId(index)
+  const found = await admin(`/auth/v1/admin/users/${id}`).catch((e) => (/→ 404/.test(e.message) ? null : Promise.reject(e)))
   if (found) {
-    id = found.id
     await admin(`/auth/v1/admin/users/${id}`, { method: 'PUT', body: JSON.stringify({ password, user_metadata: metadata }) })
   } else {
-    id = (await admin('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ email: emailOf(person), password, email_confirm: true, user_metadata: metadata }) })).id
+    await admin('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ id, email: emailOf(person), password, email_confirm: true, user_metadata: metadata }) })
   }
   // The profile row comes from the signup trigger; keep its name and avatar in step on re-runs.
   await admin(`/rest/v1/profiles?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ display_name: person.name, avatar_url: metadata.avatar_url }) })
@@ -268,12 +277,11 @@ async function download(url) {
 // ---------------------------------------------------------------------------
 
 console.log(`Seeding test people on staging (${STAGING_REF}) through ${API_URL}`)
-const existing = (await admin('/auth/v1/admin/users?page=1&per_page=1000')).users ?? []
 const feed = await createApiClient({ baseUrl: API_URL }).getTrails()
 
 const people = {}
-for (const person of PEOPLE) {
-  const account = await ensureAccount(person, existing)
+for (const [index, person] of PEOPLE.entries()) {
+  const account = await ensureAccount(person, index)
   await account.api.updateMyProfile({ username: person.username, displayName: person.name, bio: person.bio }).catch((e) => console.warn(`  profile ${person.username}: ${e.message}`))
   people[person.key] = { ...person, ...account }
   console.log(`✓ @${person.username}`)

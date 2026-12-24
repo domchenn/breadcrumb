@@ -8,9 +8,11 @@
  * - Another tile: every itinerary that fits, two to a row. Following: what people you follow posted.
  * Cards are HomePost: a picture, then the stops instead of a title, with a stop that's on
  * an itinerary you saved in orange. The page scrolls down; the rows scroll sideways.
- * Only real data. Used by src/app/(tabs)/(explore)/index.tsx.
+ * The screen owns the tab and where you are (HomeTab, here): once the tiles scroll under
+ * the header, onPastTiles tells it to show them as tabs there (HOME_TABS); picking one
+ * then brings its section up just below. Only real data. Used by src/app/(tabs)/(explore)/index.tsx.
  */
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ElementRef, type ReactNode } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { ChevronRight, Dices, Moon, Palette, PiggyBank, Star, Timer, Trees, Users, Utensils, type LucideIcon } from 'lucide-react-native'
@@ -21,7 +23,7 @@ import { NO_FILTERS } from '@/features/explore/filters'
 import { fetchTrails, useSaving, type TrailsState } from '@/features/explore/trailData'
 import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
-import { getHereIfAllowed, type Here } from '@/lib/location'
+import type { Here } from '@/lib/location'
 import { milesBetween } from '@/lib/mbta'
 import { useSession } from '@/lib/session'
 import { dayLabel, formatMinutes } from '@/lib/trailFormat'
@@ -30,9 +32,9 @@ import { colors, fonts, text } from '@/theme/tokens'
 import { firstName, HomePost } from './HomePost'
 import { savedOverlap } from './savedStops'
 
-type Tab = 'for-you' | 'tonight' | 'quick' | 'cheap' | 'outdoors' | 'food' | 'arts' | 'following'
+export type HomeTab = 'for-you' | 'tonight' | 'quick' | 'cheap' | 'outdoors' | 'food' | 'arts' | 'following'
 
-const TABS: { id: Tab; label: string; icon: LucideIcon; fits?: (t: FeedTrail) => boolean; title?: string }[] = [
+export const HOME_TABS: { id: HomeTab; label: string; icon: LucideIcon; fits?: (t: FeedTrail) => boolean; title?: string }[] = [
   { id: 'for-you', label: 'For you', icon: Star },
   { id: 'tonight', label: 'Tonight', icon: Moon, fits: (t) => t.places.some((p) => p.openLate), title: 'Open late tonight' },
   { id: 'quick', label: 'Quick', icon: Timer, fits: (t) => t.estimatedMinutes !== null && t.estimatedMinutes <= 120, title: 'Quick ones, under 2 hours' },
@@ -48,35 +50,53 @@ const PAD = 16
 const GAP = 12
 /** Cards in a sideways row before See all. */
 const ROW_MAX = 10
+/** Height of the header's tab row (the tiles as tabs, once scrolled past). */
+export const TAB_STRIP_HEIGHT = 44
 
 /** `at`: when it loaded, for "this week". */
-type Loaded = { trails: TrailsState; activity: ActivityItem[]; here: Here | null; at: number }
+type Loaded = { trails: TrailsState; activity: ActivityItem[] }
 
 async function loadFeed(signedIn: boolean): Promise<Loaded> {
-  const [trails, activity, here] = await Promise.all([
+  const [trails, activity] = await Promise.all([
     fetchTrails(NO_FILTERS, signedIn),
     signedIn && api ? api.getFriendsActivity(100).then((a) => a.items, () => []) : Promise.resolve([]),
-    getHereIfAllowed(),
   ])
-  return { trails, activity, here, at: Date.now() }
+  return { trails, activity }
 }
 
 /** Most rated first, then best rated, then newest. */
 const byPopularity = (a: FeedTrail, b: FeedTrail) =>
   b.rating.count - a.rating.count || ratingScore(b.rating) - ratingScore(a.rating) || b.createdAt.localeCompare(a.createdAt)
 
-/** Followed posts from the last 7 days, for the header's "N new this week"; null while unknown or signed out. */
-export type HomeSummary = { newThisWeek: number } | null
-
-const WEEK_MS = 7 * 86_400_000
-
-export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary: (summary: HomeSummary) => void }) {
+export function HomeFeed({
+  topInset,
+  tab,
+  onTab: setTab,
+  here,
+  onScrolled,
+  onPastTiles,
+}: {
+  /** Height of the header over the feed (without its tab row). */
+  topInset: number
+  tab: HomeTab
+  onTab: (tab: HomeTab) => void
+  /** Where to rank "Popular around you" from; null for Boston. Never stored. */
+  here: Here | null
+  /** True once anything has scrolled under the header. */
+  onScrolled: (scrolled: boolean) => void
+  /** True once the tiles have scrolled under the header (and its tab row). */
+  onPastTiles: (past: boolean) => void
+}) {
   const router = useRouter()
-  const { width: screenWidth } = useWindowDimensions()
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions()
   const { session } = useSession()
   const me = session?.user.id ?? null
   const saving = useSaving(me)
-  const [tab, setTab] = useState<Tab>('for-you')
+  const scrollRef = useRef<ElementRef<typeof ScrollView>>(null)
+  /** Scroll offset at which the tiles are under the header's tab row. */
+  const [tilesOff, setTilesOff] = useState<number | null>(null)
+  const scrolled = useRef(false)
+  const past = useRef(false)
   const [loaded, setLoaded] = useState<{ me: string | null; value: Loaded } | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
@@ -95,7 +115,6 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
 
   const current = loaded?.me === me ? loaded.value : null
   const trails = current?.trails.status === 'ready' ? current.trails.trails : []
-  const here = current?.here ?? null
   const overlapOf = savedOverlap(trails, saving.statusOf)
 
   const activity = current?.activity ?? []
@@ -118,12 +137,13 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
     seen.add(trail.id)
     return [{ trail, person: item.person, at: item.at }]
   })
-  const loadedAt = current?.at ?? 0
-  const newThisWeek = fromFollows.filter((p) => loadedAt - Date.parse(p.at) < WEEK_MS).length
-  const summaryKey = current && me ? newThisWeek : null
+
+  // A tab picked from the header's row: bring its section up just under that row.
   useEffect(() => {
-    onSummary(summaryKey === null ? null : { newThisWeek: summaryKey })
-  }, [summaryKey, onSummary])
+    if (past.current && tilesOff !== null) scrollRef.current?.scrollTo({ y: tilesOff, animated: false })
+    // Only when the tab changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab])
 
   const milesTo = (t: FeedTrail) => {
     const first = t.places[0]
@@ -172,8 +192,16 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
   )
 
   const tiles = (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-      {TABS.map(({ id, label, icon: Icon }) => {
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.chips}
+      onLayout={(e) => {
+        const { y, height } = e.nativeEvent.layout
+        setTilesOff(Math.max(0, y + height - topInset - TAB_STRIP_HEIGHT))
+      }}
+    >
+      {HOME_TABS.map(({ id, label, icon: Icon }) => {
         const on = id === tab
         return (
           <Pressable
@@ -224,7 +252,7 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
       </>
     )
   } else if (tab !== 'for-you') {
-    const def = TABS.find((t) => t.id === tab)!
+    const def = HOME_TABS.find((t) => t.id === tab)!
     const list = ranked(trails.filter(def.fits!))
     body = (
       <>
@@ -234,7 +262,7 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
     )
   } else {
     const popular = ranked(trails.slice().sort(byPopularity).slice(0, 12)).slice(0, 4)
-    const quick = trails.filter(TABS[2]!.fits!).sort(byPopularity)
+    const quick = trails.filter(HOME_TABS[2]!.fits!).sort(byPopularity)
     body = (
       <>
         <Heading title={here ? 'Popular around you' : 'Popular in Boston'} sub={here ? 'What people nearby keep doing' : 'What people keep doing'} />
@@ -284,7 +312,17 @@ export function HomeFeed({ topInset, onSummary }: { topInset: number; onSummary:
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, { paddingTop: topInset + 4 }]}
+      ref={scrollRef}
+      scrollEventThrottle={16}
+      onScroll={(e) => {
+        const y = e.nativeEvent.contentOffset.y
+        const isScrolled = y > 4
+        if (isScrolled !== scrolled.current) onScrolled((scrolled.current = isScrolled))
+        const isPast = tilesOff !== null && y >= tilesOff - 1
+        if (isPast !== past.current) onPastTiles((past.current = isPast))
+      }}
+      // Tall enough to stay past the tiles when a short tab is picked from the header's row.
+      contentContainerStyle={[styles.content, { paddingTop: topInset + 4, minHeight: tilesOff !== null ? screenHeight + tilesOff : undefined }]}
       scrollIndicatorInsets={{ top: topInset }}
       keyboardDismissMode="on-drag"
       refreshControl={

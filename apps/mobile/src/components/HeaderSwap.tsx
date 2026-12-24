@@ -2,7 +2,8 @@
  * The top bar's title swap from the prototype boards: when the page scrolls, the big
  * title fades, drifts up and shrinks toward its left edge while a small centred title
  * fades in from just below; scrolling back reverses it (200 ms; instant with Reduce
- * Motion). Fills the bar row; put buttons after it. Used by Explore ("breadcrumb" →
+ * Motion). Fills the bar row; put buttons after it. The small title takes taps once shown
+ * (Home's city opens the location picker). Used by Explore ("breadcrumb" →
  * "Boston"), My Trails and You.
  */
 import { useEffect, type ReactNode } from 'react'
@@ -47,7 +48,7 @@ export function HeaderSwap({
           {big}
         </Animated.View>
       ) : null}
-      <Animated.View style={[styles.small, align === 'left' ? styles.smallLeft : { right: -balance }, smallStyle]} pointerEvents="none" accessibilityElementsHidden={!collapsed}>
+      <Animated.View style={[styles.small, align === 'left' ? styles.smallLeft : { right: -balance }, smallStyle]} pointerEvents={collapsed ? 'box-none' : 'none'} accessibilityElementsHidden={!collapsed}>
         {small}
       </Animated.View>
     </View>

@@ -409,4 +409,8 @@ Status: owner decisions. The owner compared the board's Home list with the earli
   - a stop on an itinerary you saved is orange and always shown, with "On your saved itinerary …" under it;
   - then "did this" or "would do it again".
 - **Dropped from the board's Home:** "You're caught up" and "From locals you might like". Popular covers the second.
+- **Header:** just the "breadcrumb" wordmark (Inter extrabold, as before), and Search. Once the tiles scroll under it, the wordmark gives way to where you are (orange arrow and your city, or Boston) and the tiles come back as a row of tabs under it. Picking a tab there brings its section up just below. Swapping happens only once the tiles are gone, so the bar is never just "Boston".
+- **Location:** tapping the city opens a picker with Current location or Boston (where every itinerary is for now). Current location asks for location while the app is open, and the city name comes from the phone's own geocoder. As before, the position stays on the phone and is never stored or sent to our API. It changes what "Popular around you" ranks by. Home starts from your location only if it's already allowed; it never asks on its own.
+- **Map:** the dark Map pill above the tab bar is back. It slides up the map (ExploreMap), which you drag down to close. Filters apply to the map only, because the Home header has no Filters button.
+- **Removed:** the board's "Boston · N new from people you follow this week" line.
 - **Vocabulary:** user-facing copy says "itinerary", not "trail". Code, routes (/trail/:id) and database names stay as they are (AGENTS.md: no renames for aesthetics). New copy follows this now; the rest of the app's copy is fixed in its own pass.

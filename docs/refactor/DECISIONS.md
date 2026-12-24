@@ -390,3 +390,27 @@ Status: owner decision ("it should be would do it again not rate out of 5"), App
 - **The board's confirmation says "It's in Saved, under Done."**, not "on your profile, under Done", because Done is a tab of Saved in the app. Its button is "See it in Saved".
 - **Left out for now:** the board's "Where you went" (mark stops skipped) and "Your photos". Skipped stops need a new table; rating photos need a decision on who may add photos to someone else's trail. Delete my rating stays (not on the board) so you can take a rating back.
 - **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API must not go first: it selects `sidequest_ratings.verdict` for trail pages and ratings, which fails until the column exists.
+
+## 2026-12-24 — Home: the earlier Explore sections, with picture-first cards; say "itinerary"
+
+Status: owner decisions. The owner compared the board's Home list with the earlier Explore and preferred the earlier sections: you scroll down the page, and sideways along a row to see more itineraries. The owner also dislikes titles, wants the pictures to be what you see, and wants to see when a place you're interested in is part of an itinerary.
+
+- **Sections:**
+  - the tiles row (For you, Tonight, Quick, Cheap, Outdoors, Food, Arts, Following);
+  - Popular around you (two to a row);
+  - From people you follow (a sideways row, See all past 10);
+  - Can't decide? Let us pick;
+  - Quick ones, under 2 hours (a sideways row).
+  - Other tiles show everything that fits, two to a row. Following shows what people you follow posted.
+- **Cards** are picture-first, with the stops instead of a title:
+  - the picture is the cover, else the creator's photo, else anyone's, else the route map;
+  - then who · day (followed posts) or time · distance;
+  - then "Tatte → Public Garden +2 more";
+  - a stop on an itinerary you saved is orange and always shown, with "On your saved itinerary …" under it;
+  - then "did this" or "would do it again".
+- **Dropped from the board's Home:** "You're caught up" and "From locals you might like". Popular covers the second.
+- **Header:** just the "breadcrumb" wordmark (Inter extrabold, as before), and Search. As soon as the page scrolls (16 pt), the wordmark gives way to where you are (orange arrow and your city, or Boston) and the tiles come back as a row of tabs under it, in one quick 140 ms swap. The owner found waiting until the tiles were gone too slow. Picking a tab there brings its section up just below. The city and the tabs always appear together, so the bar is never just "Boston".
+- **Location:** tapping the city opens a picker with Current location or Boston (where every itinerary is for now). Current location asks for location while the app is open, and the city name comes from the phone's own geocoder. As before, the position stays on the phone and is never stored or sent to our API. It changes what "Popular around you" ranks by. Home starts from your location only if it's already allowed; it never asks on its own.
+- **Map:** the dark Map pill is back, 8 pt above the tab bar. It slides up the map (ExploreMap), which you drag down to close. Filters apply to the map only, because the Home header has no Filters button.
+- **Removed:** the board's "Boston · N new from people you follow this week" line.
+- **Vocabulary:** user-facing copy says "itinerary", not "trail". Code, routes (/trail/:id) and database names stay as they are (AGENTS.md: no renames for aesthetics). New copy follows this now; the rest of the app's copy is fixed in its own pass.

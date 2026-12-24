@@ -2,7 +2,8 @@
  * The top bar's title swap from the prototype boards: when the page scrolls, the big
  * title fades, drifts up and shrinks toward its left edge while a small centred title
  * fades in from just below; scrolling back reverses it (200 ms; instant with Reduce
- * Motion). Fills the bar row; put buttons after it. Used by Explore ("breadcrumb" →
+ * Motion). Fills the bar row; put buttons after it. The small title takes taps once shown
+ * (Home's city opens the location picker). Used by Explore ("breadcrumb" →
  * "Boston"), My Trails and You.
  */
 import { useEffect, type ReactNode } from 'react'
@@ -15,6 +16,7 @@ export function HeaderSwap({
   small,
   balance = 0,
   align = 'center',
+  duration = 200,
 }: {
   collapsed: boolean
   big?: ReactNode
@@ -23,13 +25,15 @@ export function HeaderSwap({
   balance?: number
   /** Where the small title sits: centred on the screen (default) or at the left, where the big one was. */
   align?: 'center' | 'left'
+  /** Length of the swap in ms (Home uses a quicker one). */
+  duration?: number
 }) {
   const reduceMotion = useReducedMotion()
   const p = useSharedValue(collapsed ? 1 : 0)
 
   useEffect(() => {
-    p.set(reduceMotion ? (collapsed ? 1 : 0) : withTiming(collapsed ? 1 : 0, { duration: 200 }))
-  }, [collapsed, p, reduceMotion])
+    p.set(reduceMotion ? (collapsed ? 1 : 0) : withTiming(collapsed ? 1 : 0, { duration }))
+  }, [collapsed, p, reduceMotion, duration])
 
   const bigStyle = useAnimatedStyle(() => ({
     opacity: 1 - p.get(),
@@ -47,7 +51,7 @@ export function HeaderSwap({
           {big}
         </Animated.View>
       ) : null}
-      <Animated.View style={[styles.small, align === 'left' ? styles.smallLeft : { right: -balance }, smallStyle]} pointerEvents="none" accessibilityElementsHidden={!collapsed}>
+      <Animated.View style={[styles.small, align === 'left' ? styles.smallLeft : { right: -balance }, smallStyle]} pointerEvents={collapsed ? 'box-none' : 'none'} accessibilityElementsHidden={!collapsed}>
         {small}
       </Animated.View>
     </View>

@@ -3,7 +3,7 @@
  * title. Back, Share and More (report, or Edit on your own) at the top; the creator's
  * photo; "Maya went to A, B, then C" (a stop on a trail you saved in orange, passed in by
  * Home as `hit`); the day; how many people did it; then each stop with where it is, the
- * creator's note and a photo from that stop. Then "N people did this" with their reviews
+ * creator's note (else its first crumb) and a photo from that stop. Then "N people did this" with their reviews
  * and "I did this" (finishes the trail if needed, then opens Rate). A bar at the bottom
  * has Open in Maps (Apple or Google, walking, every stop in order) and Save.
  * Used by src/app/trail/[id]/index.tsx.
@@ -171,7 +171,7 @@ export function ItineraryPage({ trail, hit, onChanged }: { trail: TrailDetail; h
         <View style={styles.stops} accessibilityRole="list">
           {trail.stops.map((stop) => {
             const photo = stopPhoto(stop, photos.photos, creatorId)
-            const note = stop.notes?.trim() || stop.description?.trim() || stop.plannedActivity?.trim() || null
+            const note = stop.notes?.trim() || stop.description?.trim() || stop.plannedActivity?.trim() || stop.crumbs[0]?.label.trim() || null
             const street = streetOf(stop.address)
             const isHit = hit?.stop === stop.placeName
             return (

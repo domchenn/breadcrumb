@@ -1,8 +1,8 @@
 /**
- * A trail's page, full screen above the tabs: loads the trail and shows ItineraryPage
- * (the App board "Itinerary and ratings"), or a loading or error state with a back
- * button. Home passes `hit` and `list` when one of the stops is also on a trail you
- * saved, so the page can show it in orange. Reloads when shown again, so a review you
+ * A trail's page, full screen above the tabs: loads the trail and shows TrailPage (route
+ * map, numbered stops, ratings, Open in Maps), or a loading or error state with a back
+ * button. Home and Search pass `hit` and `list` when one of the stops is also on a trail
+ * you saved, so the page can say so. Reloads when shown again, so a review you
  * just posted shows up.
  */
 import { useCallback, useState, type ReactNode } from 'react'
@@ -13,7 +13,7 @@ import { ChevronLeft } from 'lucide-react-native'
 import type { TrailDetail } from '@breadcrumb/contracts'
 import { IconButton } from '@/components/IconButton'
 import { StateView } from '@/components/StateView'
-import { ItineraryPage } from '@/features/trail/ItineraryPage'
+import { TrailPage } from '@/features/trail/TrailPage'
 import { api } from '@/lib/api'
 import { colors } from '@/theme/tokens'
 
@@ -56,7 +56,7 @@ export default function TrailScreen() {
 
   const current = state?.id === id ? state.value : { status: 'loading' as const }
   if (current.status === 'ready') {
-    return <ItineraryPage trail={current.trail} hit={hit && list ? { stop: hit, list } : null} onChanged={reload} />
+    return <TrailPage trail={current.trail} hit={hit && list ? { stop: hit, list } : null} onChanged={reload} />
   }
   return (
     <Plain>

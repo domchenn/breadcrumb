@@ -22,6 +22,7 @@ import type {
   TrailVisibility,
   TransitLine,
   TravelMode,
+  Verdict,
 } from '@breadcrumb/contracts'
 import type { AuthUser } from '../auth/auth-user.js'
 import { num, type Numeric } from '../common/numeric.js'
@@ -42,7 +43,7 @@ const DETAIL_SELECT = `id, title, description, category, custom_category, neighb
   sidequest_stops(id, stop_order, place_name, address, latitude, longitude, description,
                   planned_activity, travel_mode_to_stop, estimated_cost, notes),
   checklist_items(id, label, item_type, item_order, stop_id),
-  sidequest_ratings(id, price_rating, time_rating, enjoyment_rating, memorability_rating,
+  sidequest_ratings(id, verdict, price_rating, time_rating, enjoyment_rating, memorability_rating,
                     review_text, created_at,
                     reviewer:profiles!sidequest_ratings_user_id_fkey(${CREATOR_FIELDS}))`
 
@@ -99,10 +100,11 @@ type DetailRow = SummaryRow & {
   checklist_items: CrumbRow[]
   sidequest_ratings: {
     id: string
-    price_rating: number
-    time_rating: number
-    enjoyment_rating: number
-    memorability_rating: number
+    verdict: Verdict | null
+    price_rating: number | null
+    time_rating: number | null
+    enjoyment_rating: number | null
+    memorability_rating: number | null
     review_text: string | null
     created_at: string
     reviewer: TrailCreator | null
@@ -117,6 +119,18 @@ type RatingStatsRow = {
   avg_time: Numeric
   avg_enjoyment: Numeric
   avg_memorability: Numeric
+  /** Added 2026-12-24; missing until that migration is applied. */
+  verdict_count?: number | null
+  again_count?: number | null
+}
+
+/** The verdict counts every TrailRating carries. */
+const verdicts = (s: RatingStatsRow | undefined) => ({ verdictCount: s?.verdict_count ?? 0, wouldAgain: s?.again_count ?? 0 })
+
+/** An older rating's four scores averaged, or null on a newer verdict-only rating. */
+function overall(r: DetailRow['sidequest_ratings'][number]): number | null {
+  const { price_rating: p, time_rating: t, enjoyment_rating: e, memorability_rating: m } = r
+  return p !== null && t !== null && e !== null && m !== null ? (p + t + e + m) / 4 : null
 }
 
 
@@ -157,7 +171,7 @@ export class TrailsService {
         crumbCount: row.checklist_items[0]?.count ?? 0,
         firstStopName: stops[0]?.place_name ?? null,
         lastStopName: stops.length > 1 ? stops[stops.length - 1].place_name : null,
-        rating: { average: num(s?.avg_overall), count: s?.rating_count ?? 0 },
+        rating: { average: num(s?.avg_overall), count: s?.rating_count ?? 0, ...verdicts(s) },
         places: stops.map((stop) => ({
           name: stop.place_name,
           latitude: stop.latitude,
@@ -199,11 +213,12 @@ export class TrailsService {
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map<TrailReview>((r) => ({
         id: r.id,
+        verdict: r.verdict,
         priceRating: r.price_rating,
         timeRating: r.time_rating,
         enjoymentRating: r.enjoyment_rating,
         memorabilityRating: r.memorability_rating,
-        overall: (r.price_rating + r.time_rating + r.enjoyment_rating + r.memorability_rating) / 4,
+        overall: overall(r),
         text: r.review_text,
         createdAt: r.created_at,
         reviewer: r.reviewer,
@@ -224,6 +239,7 @@ export class TrailsService {
       rating: {
         average: num(stats?.avg_overall),
         count: stats?.rating_count ?? 0,
+        ...verdicts(stats),
         price: num(stats?.avg_price),
         time: num(stats?.avg_time),
         enjoyment: num(stats?.avg_enjoyment),

@@ -16,6 +16,7 @@ import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
 import { useCardPhotos } from '@/features/explore/FeedCard'
 import type { SavedStatus } from '@/features/explore/trailData'
+import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
 import { colors, display, system } from '@/theme/tokens'
 
 /** A person's first name, as the boards write it ("Maya"). */
@@ -57,6 +58,8 @@ export function HomePost({
   const photos = useCardPhotos(trail.id)
   const who = firstName(person)
   const names = trail.places.map((p) => p.name)
+  /** Everyone's answer, not just the people you follow: "6 of 7 would do it again". */
+  const again = wouldAgainLabel(trail.rating)
   const open = () =>
     router.push(overlap ? { pathname: '/trail/[id]', params: { id: trail.id, hit: overlap.stop, list: overlap.savedTitle } } : `/trail/${trail.id}`)
   const saveLabel = saved === 'in_progress' ? 'Started, open it' : saved ? 'Saved' : 'Save itinerary'
@@ -88,8 +91,10 @@ export function HomePost({
           ) : null}
           {doneBy.length > 0 ? (
             <View style={[styles.done, styles.wide]}>
-              <CrumbMark size={18} />
-              <AppText style={[styles.small, styles.doneText]}>{joinNames(doneBy)} did this.</AppText>
+              <CrumbMark size={18} filled={wouldAgainCrumbs(trail.rating)} />
+              <AppText style={[styles.small, styles.doneText]}>
+                {joinNames(doneBy)} did this.{again ? ` ${again}.` : ''}
+              </AppText>
             </View>
           ) : null}
           {when || follow ? (

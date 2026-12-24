@@ -209,11 +209,12 @@ export async function getMyTrails(userId: string, status: ProgressTab): Promise<
         trails.map((t) => t.id),
       )
     if (ratingError) return { ok: true, data: trails } // ratings are a nice-to-have here
+    // Ratings made in the app since 2026-12-24 are "would you do it again", with no scores.
     const byTrail = new Map(
-      ratings.map((r) => [
-        r.sidequest_id,
-        (r.price_rating + r.time_rating + r.enjoyment_rating + r.memorability_rating) / 4,
-      ]),
+      ratings.flatMap((r) => {
+        const { price_rating: p, time_rating: t, enjoyment_rating: e, memorability_rating: m } = r
+        return p === null || t === null || e === null || m === null ? [] : [[r.sidequest_id, (p + t + e + m) / 4] as const]
+      }),
     )
     return { ok: true, data: trails.map((t) => ({ ...t, myRating: byTrail.get(t.id) ?? null })) }
   } catch {

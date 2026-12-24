@@ -1,7 +1,7 @@
 /**
- * Rate (or re-rate) a trail you finished, opened from "Rate this trail" on its page.
- * Loads the trail and your ticked crumbs for the summary, then shows RateTrail; posting
- * or skipping goes back. The database only accepts ratings of finished, not-your-own trails.
+ * Rate (or re-rate) a trail you finished, opened by "I did this" / "Rate it" on its page.
+ * Loads the trail, then shows RateTrail full screen (the board has its own Cancel, so no
+ * header); Cancel goes back. The database only accepts ratings of finished, not-your-own trails.
  */
 import { useEffect, useState } from 'react'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
@@ -10,7 +10,7 @@ import { StateView } from '@/components/StateView'
 import { RateTrail } from '@/features/trail/RateTrail'
 import { api } from '@/lib/api'
 
-type State = { status: 'loading' } | { status: 'ready'; trail: TrailDetail; crumbsDone: number | null } | { status: 'error' }
+type State = { status: 'loading' } | { status: 'ready'; trail: TrailDetail } | { status: 'error' }
 
 export default function RateScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -19,12 +19,9 @@ export default function RateScreen() {
 
   useEffect(() => {
     if (!api) return
-    const client = api
     let cancelled = false
-    Promise.all([client.getTrail(id), client.getTickedCrumbs(id).catch(() => null)]).then(
-      ([trail, crumbs]) =>
-        !cancelled &&
-        setState({ id, value: trail ? { status: 'ready', trail, crumbsDone: crumbs ? crumbs.length : null } : { status: 'error' } }),
+    api.getTrail(id).then(
+      (trail) => !cancelled && setState({ id, value: trail ? { status: 'ready', trail } : { status: 'error' } }),
       () => !cancelled && setState({ id, value: { status: 'error' } }),
     )
     return () => {
@@ -35,13 +32,13 @@ export default function RateScreen() {
   const current = state?.id === id ? state.value : { status: 'loading' as const }
   return (
     <>
-      <Stack.Screen options={{ title: 'Rate trail' }} />
+      <Stack.Screen options={{ title: 'Rate it', headerShown: current.status !== 'ready' }} />
       {current.status === 'loading' ? (
         <StateView kind="loading" />
       ) : current.status === 'error' ? (
         <StateView kind="message" title="Couldn’t load this trail" body="Check your connection and try again." />
       ) : (
-        <RateTrail trail={current.trail} crumbsDone={current.crumbsDone} onDone={() => router.back()} />
+        <RateTrail trail={current.trail} onCancel={() => router.back()} />
       )}
     </>
   )

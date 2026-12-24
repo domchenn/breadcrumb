@@ -14,6 +14,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Bookmark, ChevronRight, Globe, Play, Search, Star, UserCheck, Users, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
+import { CrumbMark } from '@/components/Logo'
 import { HeaderSwap } from '@/components/HeaderSwap'
 import { StateView } from '@/components/StateView'
 import { TrailThumb } from '@/components/TrailThumb'
@@ -23,6 +24,7 @@ import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { categoryLabel, stopCount } from '@/lib/trailFormat'
+import { verdictOf } from '@/lib/verdict'
 import { colors, fonts, motion, text } from '@/theme/tokens'
 
 type State = { status: 'loading' } | { status: 'ready'; trails: MyTrail[] } | { status: 'error' }
@@ -356,15 +358,10 @@ function SavedRow({ trail, onPress, onUnsave }: { trail: MyTrail; onPress: () =>
             {trail.title}
           </AppText>
           <View style={styles.inline}>
-            {trail.rating !== null ? (
-              <>
-                <Star size={12} strokeWidth={0} color={colors.ink} fill={colors.ink} />
-                <AppText style={styles.ratingText}>{trail.rating.toFixed(1)}</AppText>
-                <AppText style={styles.muted}> ({trail.ratingCount})</AppText>
-                {trail.neighborhood ? <AppText style={styles.ink2}> · {trail.neighborhood}</AppText> : null}
-              </>
-            ) : trail.neighborhood ? (
-              <AppText style={styles.ink2}>{trail.neighborhood}</AppText>
+            {trail.ratingText || trail.neighborhood ? (
+              <AppText style={styles.ink2} numberOfLines={1}>
+                {[trail.ratingText, trail.neighborhood].filter(Boolean).join(' · ')}
+              </AppText>
             ) : null}
           </View>
           {byline ? (
@@ -383,14 +380,20 @@ function SavedRow({ trail, onPress, onUnsave }: { trail: MyTrail; onPress: () =>
 
 function DoneRow({ trail, onPress }: { trail: MyTrail; onPress: () => void }) {
   const day = trail.completedAt ? new Date(trail.completedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null
-  const stars = trail.rating !== null ? Math.round(trail.rating) : null
+  const stars = trail.myRating !== null ? Math.round(trail.myRating) : null
+  const verdict = trail.myVerdict ? verdictOf(trail.myVerdict) : null
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={trail.title} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <Tile trail={trail} size={64} />
       <View style={styles.rowBody}>
         <AppText style={styles.rowTitle}>{trail.title}</AppText>
         {day ? <AppText style={styles.ink2}>{day}</AppText> : null}
-        {stars !== null ? (
+        {verdict ? (
+          <View style={[styles.inline, styles.verdict]}>
+            <CrumbMark size={16} filled={verdict.crumbs} />
+            <AppText style={styles.small}>{verdict.label}</AppText>
+          </View>
+        ) : stars !== null ? (
           <View style={styles.inline} accessibilityLabel={`You rated it ${stars} out of 5`}>
             <AppText style={styles.small}>You rated </AppText>
             {[1, 2, 3, 4, 5].map((i) => (
@@ -471,7 +474,7 @@ const styles = StyleSheet.create({
   rowBody: { flex: 1, minWidth: 0, gap: 4 },
   rowTitle: { fontFamily: fonts.bold, fontSize: text.md, letterSpacing: -0.2, color: colors.ink },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  ratingText: { marginLeft: 2, fontFamily: fonts.bold, fontSize: text.sm, color: colors.ink },
+  verdict: { gap: 6, marginTop: 2 },
   muted: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
   ink2: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.ink2 },
   small: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted, marginRight: 4 },

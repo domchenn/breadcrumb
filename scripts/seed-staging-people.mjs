@@ -157,18 +157,18 @@ const FOLLOWS = {
   theo: ['leo'],
 }
 
-/** Who finished whose day, with their scores (price, time, enjoyment, memorability) and review. */
+/** Who finished whose day, whether they'd do it again (again, good, not_for_me) and their review. */
 const FINISHES = [
-  { who: 'sam', of: 'maya', scores: [5, 5, 5, 5], review: 'Took my parents. They still bring up the library.' },
-  { who: 'gio', of: 'maya', scores: [5, 4, 5, 4], review: 'We skipped the church and got to the library earlier. Worked great.' },
-  { who: 'leo', of: 'maya', scores: [4, 4, 4, 3], review: 'Lovely, but the Garden is cold in December.' },
-  { who: 'maya', of: 'gio', scores: [5, 4, 4, 4], review: 'So pretty. Wear real shoes.' },
-  { who: 'maya', of: 'jules', scores: [4, 5, 5, 5], review: 'Best date I’ve planned without planning.' },
-  { who: 'leo', of: 'jules', scores: [4, 4, 5, 5], review: 'Go right before sunset.' },
-  { who: 'jules', of: 'leo', scores: [3, 3, 5, 4], review: 'Loved both, but two museums is a lot for one day.' },
-  { who: 'theo', of: 'leo', scores: [3, 4, 5, 5], review: 'The courtyard alone is worth it.' },
-  { who: 'maya', of: 'priya', scores: [5, 5, 4, 4], review: 'Short and sweet. The cannoli line moves fast.' },
-  { who: 'leo', of: 'theo', scores: [4, 4, 5, 5], review: 'Art, books, then music. All inside, perfect for a rainy day.' },
+  { who: 'sam', of: 'maya', verdict: 'again', review: 'Took my parents. They still bring up the library.' },
+  { who: 'gio', of: 'maya', verdict: 'again', review: 'We skipped the church and got to the library earlier. Worked great.' },
+  { who: 'leo', of: 'maya', verdict: 'good', review: 'Lovely, but the Garden is cold in December.' },
+  { who: 'maya', of: 'gio', verdict: 'again', review: 'So pretty. Wear real shoes.' },
+  { who: 'maya', of: 'jules', verdict: 'again', review: 'Best date I’ve planned without planning.' },
+  { who: 'leo', of: 'jules', verdict: 'again', review: 'Go right before sunset.' },
+  { who: 'jules', of: 'leo', verdict: 'good', review: 'Loved both, but two museums is a lot for one day.' },
+  { who: 'theo', of: 'leo', verdict: 'again', review: 'The courtyard alone is worth it.' },
+  { who: 'maya', of: 'priya', verdict: 'again', review: 'Short and sweet. The cannoli line moves fast.' },
+  { who: 'leo', of: 'theo', verdict: 'again', review: 'Art, books, then music. All inside, perfect for a rainy day.' },
 ]
 
 // ---------------------------------------------------------------------------
@@ -337,9 +337,9 @@ for (const f of FINISHES) {
     if (status !== 'in_progress') await who.api.trailAction(trailId, 'start')
     await who.api.trailAction(trailId, 'finish')
   }
-  if (!(await who.api.getMyRating(trailId))) {
-    const [price, time, enjoyment, memorability] = f.scores
-    await who.api.rateTrail(trailId, { price, time, enjoyment, memorability, review: f.review })
+  // Rates again when an earlier run left the old four scores, so reruns move to answers.
+  if (!(await who.api.getMyRating(trailId))?.verdict) {
+    await who.api.rateTrail(trailId, { verdict: f.verdict, review: f.review })
   }
 }
 console.log('✓ finishes and reviews')

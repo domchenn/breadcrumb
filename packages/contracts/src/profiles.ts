@@ -6,6 +6,8 @@
  */
 import { z } from 'zod'
 import { Category, SidequestStatus, TrailVisibility } from './values.js'
+import { Verdict } from './ratings.js'
+import { TrailRating } from './trails.js'
 
 const Uuid = z.uuid()
 const Timestamp = z.string().describe('ISO 8601 timestamp')
@@ -65,8 +67,10 @@ export const ProfileTrail = z.object({
   /** Who can see it (public, friends, close friends). Missing from older API versions. */
   visibility: TrailVisibility.optional(),
   completedAt: Timestamp.nullable(),
-  /** Your overall rating (mean of the four scores), on Finished trails you rated. */
+  /** Your overall rating (mean of the four scores), on Finished trails you rated the old way. */
   myRating: z.number().min(1).max(5).nullable(),
+  /** Whether you'd do it again, on Finished trails you rated. Missing from older API versions. */
+  myVerdict: Verdict.nullable().default(null),
 })
 export type ProfileTrail = z.infer<typeof ProfileTrail>
 
@@ -90,7 +94,7 @@ export const SavedTrail = z.object({
   stopCount: z.number().int().min(0),
   firstStopName: z.string().nullable(),
   lastStopName: z.string().nullable(),
-  rating: z.object({ average: z.number().min(1).max(5).nullable(), count: z.number().int().min(0) }),
+  rating: TrailRating,
   creator: z.object({ username: z.string().nullable() }).nullable(),
   status: z.enum(['saved', 'in_progress']),
   updatedAt: Timestamp,

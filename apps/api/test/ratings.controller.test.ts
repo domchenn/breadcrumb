@@ -12,8 +12,16 @@ import { startTestApp } from './support/test-app.js'
 
 const TRAIL = '5eed0000-0000-4000-8000-000000000001'
 const URL = `/v1/me/trails/${TRAIL}/rating`
-const BODY = { price: 4, time: 3, enjoyment: 5, memorability: 5, review: 'Lovely walk' }
-const RATING = { id: '5eed0000-0000-4000-8000-0000000000a1', ...BODY, createdAt: '2026-11-26T12:00:00.000Z' }
+const BODY = { verdict: 'again' as const, review: 'Lovely walk' }
+const RATING = {
+  id: '5eed0000-0000-4000-8000-0000000000a1',
+  ...BODY,
+  price: null,
+  time: null,
+  enjoyment: null,
+  memorability: null,
+  createdAt: '2026-11-26T12:00:00.000Z',
+}
 let supabase: FakeSupabase
 let app: NestFastifyApplication
 let service: RatingsService
@@ -68,10 +76,11 @@ describe('trail rating', () => {
   })
 
   it.each([
-    ['a score of 0', { ...BODY, price: 0 }],
-    ['a score of 6', { ...BODY, time: 6 }],
-    ['a half star', { ...BODY, enjoyment: 4.5 }],
-    ['a missing score', { price: 1, time: 1, enjoyment: 1 }],
+    ['an answer that isn’t one of the three', { ...BODY, verdict: 'meh' }],
+    ['no answer', { review: 'Lovely walk' }],
+    ['a score of 0', { price: 0, time: 3, enjoyment: 5, memorability: 5 }],
+    ['three of the four scores', { price: 4, time: 3, enjoyment: 5 }],
+    ['an answer and scores together', { ...BODY, price: 4, time: 3, enjoyment: 5, memorability: 5 }],
     ['a review over 2000 characters', { ...BODY, review: 'x'.repeat(2001) }],
     ['someone else’s user id', { ...BODY, user_id: '5eed0000-0000-4000-8000-0000000000ff' }],
   ])('rejects %s with 400 before touching the database', async (_label, body) => {

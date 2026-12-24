@@ -1,6 +1,7 @@
 /**
  * Rating a finished trail: price, time, enjoyment and memorability (1–5 each)
- * plus an optional written review, stored in sidequest_ratings (one row per user
+ * plus an optional written review (the app rates with "would you do it again" instead
+ * since 2026-12-24; the website keeps the four scores until it's retired), stored in sidequest_ratings (one row per user
  * per trail, so rating again edits it). The database only accepts a rating from
  * someone whose user_sidequests status is 'completed', and never from the trail's
  * creator; RLS lets you write only your own row. Failures throw a RatingError
@@ -147,7 +148,14 @@ const isScore = (n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n 
 export async function getMyRating(trailId: string): Promise<MyRating | null> {
   const userId = await currentUserId()
   if (!userId) return null
-  if (getApi()) return viaApi((api) => api.getMyRating(trailId))
+  if (getApi()) {
+    const rating = await viaApi((api) => api.getMyRating(trailId))
+    // A rating made in the app is "would you do it again", with no scores: the website
+    // treats it as none, so rating here replaces it with stars.
+    const { price, time, enjoyment, memorability } = rating ?? {}
+    if (!rating || price == null || time == null || enjoyment == null || memorability == null) return null
+    return { id: rating.id, price, time, enjoyment, memorability, review: rating.review, createdAt: rating.createdAt }
+  }
   const row = await attempt(() =>
     supabase
       .from('sidequest_ratings')
@@ -156,13 +164,16 @@ export async function getMyRating(trailId: string): Promise<MyRating | null> {
       .eq('sidequest_id', trailId)
       .maybeSingle(),
   )
+  // Same as above: an app rating has no scores, so it reads as none here.
   if (!row) return null
+  const { price_rating: price, time_rating: time, enjoyment_rating: enjoyment, memorability_rating: memorability } = row
+  if (price === null || time === null || enjoyment === null || memorability === null) return null
   return {
     id: row.id,
-    price: row.price_rating,
-    time: row.time_rating,
-    enjoyment: row.enjoyment_rating,
-    memorability: row.memorability_rating,
+    price,
+    time,
+    enjoyment,
+    memorability,
     review: row.review_text,
     createdAt: row.created_at,
   }

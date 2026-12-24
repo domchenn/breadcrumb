@@ -5,8 +5,9 @@
  * and an optional action on the right ("Resume"). Rows are split by hairlines.
  */
 import { Pressable, StyleSheet, View } from 'react-native'
-import type { Category } from '@breadcrumb/contracts'
+import type { Category, TrailRating } from '@breadcrumb/contracts'
 import { formatCost, formatMinutes } from '@/lib/trailFormat'
+import { ratingLabel } from '@/lib/verdict'
 import { colors, fonts, text } from '@/theme/tokens'
 import { AppText } from './AppText'
 import { TrailThumb, type ThumbPlace } from './TrailThumb'
@@ -18,18 +19,19 @@ export type RowTrail = {
   neighborhood: string | null
   estimatedCost: number | null
   estimatedMinutes: number | null
-  rating: { average: number | null; count: number }
+  rating: TrailRating
   /** Stops' locations, for the map thumbnail (Explore's feed has them). */
   places?: ThumbPlace[]
 }
 
-/** "Back Bay · ~$8 · 4 hr · ★ 4.5". */
+/** "Back Bay · ~$8 · 4 hr · 6 of 7 would do it again" (or "★ 4.5" on older ratings). */
 export function trailFacts(trail: RowTrail): string {
   const parts: string[] = []
   if (trail.neighborhood) parts.push(trail.neighborhood)
   if (trail.estimatedCost !== null) parts.push(formatCost(trail.estimatedCost))
   if (trail.estimatedMinutes !== null) parts.push(formatMinutes(trail.estimatedMinutes))
-  if (trail.rating.average !== null) parts.push(`★ ${trail.rating.average.toFixed(1)}`)
+  const rating = ratingLabel(trail.rating)
+  if (rating) parts.push(rating)
   return parts.join(' · ')
 }
 

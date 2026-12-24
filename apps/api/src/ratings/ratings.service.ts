@@ -9,26 +9,29 @@
  *
  * RLS lets you write only your own row and read ratings on trails you can see, so a
  * rating on a trail that is now hidden from you reads back as null. Same behaviour as
- * the web's lib/api/ratings.ts: a blank review is stored as none.
+ * the web's lib/api/ratings.ts: a blank review is stored as none. The app rates with one
+ * answer, "would you do it again" (verdict); the website still sends four scores. Rating
+ * again replaces whichever the old rating had, so old stars don't linger in the averages.
  */
 import { ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { MyRating, RatingBody } from '@breadcrumb/contracts'
+import type { MyRating, RatingBody, Verdict } from '@breadcrumb/contracts'
 import type { AuthUser } from '../auth/auth-user.js'
 import { SupabaseClients } from '../supabase/supabase-clients.js'
 
 type DbError = { code?: string; message?: string }
 type Row = {
   id: string
-  price_rating: number
-  time_rating: number
-  enjoyment_rating: number
-  memorability_rating: number
+  verdict: Verdict | null
+  price_rating: number | null
+  time_rating: number | null
+  enjoyment_rating: number | null
+  memorability_rating: number | null
   review_text: string | null
   created_at: string
 }
 
-const COLUMNS = 'id, price_rating, time_rating, enjoyment_rating, memorability_rating, review_text, created_at'
+const COLUMNS = 'id, verdict, price_rating, time_rating, enjoyment_rating, memorability_rating, review_text, created_at'
 
 function rethrow(error: DbError): never {
   const message = error.message ?? ''
@@ -44,6 +47,7 @@ function rethrow(error: DbError): never {
 
 const toRating = (row: Row): MyRating => ({
   id: row.id,
+  verdict: row.verdict,
   price: row.price_rating,
   time: row.time_rating,
   enjoyment: row.enjoyment_rating,
@@ -68,10 +72,15 @@ export class RatingsService {
       {
         user_id: user.id,
         sidequest_id: trailId,
-        price_rating: body.price,
-        time_rating: body.time,
-        enjoyment_rating: body.enjoyment,
-        memorability_rating: body.memorability,
+        ...('verdict' in body
+          ? { verdict: body.verdict, price_rating: null, time_rating: null, enjoyment_rating: null, memorability_rating: null }
+          : {
+              verdict: null,
+              price_rating: body.price,
+              time_rating: body.time,
+              enjoyment_rating: body.enjoyment,
+              memorability_rating: body.memorability,
+            }),
         review_text: body.review?.trim() || null,
       },
       { onConflict: 'user_id,sidequest_id' },

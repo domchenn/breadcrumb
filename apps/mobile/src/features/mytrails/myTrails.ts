@@ -6,10 +6,11 @@
  * title, category, neighborhood or a stop name (the first and last stops are all these
  * lists carry). Used by src/app/(tabs)/saved/index.tsx.
  */
-import type { Category, ProfileTrail, SavedTrail, TrailVisibility } from '@breadcrumb/contracts'
+import type { Category, ProfileTrail, SavedTrail, TrailVisibility, Verdict } from '@breadcrumb/contracts'
 import { readSavedStop } from '@/features/trail/useTrailRun'
 import { api } from '@/lib/api'
 import { categoryLabel } from '@/lib/trailFormat'
+import { ratingLabel } from '@/lib/verdict'
 
 export type Kind = 'progress' | 'saved' | 'done' | 'made'
 
@@ -20,9 +21,11 @@ export type MyTrail = {
   category: Category | null
   customCategory: string | null
   neighborhood: string | null
-  /** Saved: everyone's average and how many rated. Done: your own rating. */
-  rating: number | null
-  ratingCount: number
+  /** Saved: what everyone thought, "6 of 7 would do it again" (or the old "★ 4.5"). */
+  ratingText: string | null
+  /** Done: your answer, or the 1–5 average of an older rating that has none. */
+  myVerdict: Verdict | null
+  myRating: number | null
   /** Saved: the creator's username, when the API has it. */
   creator: string | null
   stops: string[]
@@ -37,7 +40,7 @@ export type MyTrail = {
   visibility: TrailVisibility | null
 }
 
-const base = { rating: null, ratingCount: 0, creator: null, stops: [], stopCount: 0, next: null, nextName: null, completedAt: null, draft: false, visibility: null }
+const base = { ratingText: null, myVerdict: null, myRating: null, creator: null, stops: [], stopCount: 0, next: null, nextName: null, completedAt: null, draft: false, visibility: null }
 
 const fromSaved = (t: SavedTrail): MyTrail => ({
   ...base,
@@ -47,8 +50,7 @@ const fromSaved = (t: SavedTrail): MyTrail => ({
   category: t.category,
   customCategory: t.customCategory,
   neighborhood: t.neighborhood,
-  rating: t.rating.average,
-  ratingCount: t.rating.count,
+  ratingText: ratingLabel(t.rating),
   creator: t.creator?.username ?? null,
   stops: [t.firstStopName, t.lastStopName].filter((s): s is string => Boolean(s)),
   stopCount: t.stopCount,
@@ -62,7 +64,8 @@ const fromProfile = (t: ProfileTrail, kind: Kind): MyTrail => ({
   category: t.category,
   customCategory: t.customCategory,
   neighborhood: t.neighborhood,
-  rating: kind === 'done' ? t.myRating : null,
+  myVerdict: kind === 'done' ? t.myVerdict : null,
+  myRating: kind === 'done' && !t.myVerdict ? t.myRating : null,
   completedAt: t.completedAt,
   draft: t.trailStatus === 'draft',
   visibility: t.visibility ?? null,

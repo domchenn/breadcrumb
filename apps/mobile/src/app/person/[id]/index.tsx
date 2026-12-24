@@ -126,7 +126,7 @@ export default function PersonScreen() {
         trails.map((trail) => (
           <TrailRow
             key={trail.id}
-            trail={{ ...trail, estimatedMinutes: trail.durationMinutes, rating: { average: null, count: 0 } }}
+            trail={{ ...trail, estimatedMinutes: trail.durationMinutes, rating: { average: null, count: 0, verdictCount: 0, wouldAgain: 0 } }}
             onPress={() => router.push(`/trail/${trail.id}`)}
           />
         ))

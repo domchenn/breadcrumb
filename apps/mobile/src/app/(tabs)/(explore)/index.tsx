@@ -1,27 +1,34 @@
 /**
- * Home (the App board "Home"), on white. The header floats over the feed in frosted white
- * with a hairline under it: the crumb mark and "breadcrumb", which swaps to a pin and
- * "Boston" once you scroll (components/HeaderSwap), and Search, which opens a box under
- * the header that narrows the feed. Below, HomeFeed: posts from people you follow, then
- * locals you might like. The board has no map or filters on Home.
+ * Home (the App board "Home"), on white. The header stays put over the feed in frosted
+ * white with a hairline under it (owner, 2026-12-23: fixed and taller): the crumb mark and
+ * "breadcrumb", then "Boston · 4 new from people you follow this week" (a real count from
+ * HomeFeed; "Nothing new this week" when quiet, just "Boston" when signed out), and Search
+ * at the top right, which opens a box under the header that narrows the feed. Below,
+ * HomeFeed: posts from people you follow, then locals you might like. No map or filters.
  */
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { MapPin, Search, X } from 'lucide-react-native'
+import { Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
-import { HeaderSwap } from '@/components/HeaderSwap'
 import { CrumbMark } from '@/components/Logo'
-import { HomeFeed } from '@/features/explore/HomeFeed'
+import { HomeFeed, type HomeSummary } from '@/features/explore/HomeFeed'
 import { colors, display, motion, system } from '@/theme/tokens'
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets()
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [collapsed, setCollapsed] = useState(false)
+  const [summary, setSummary] = useState<HomeSummary>(null)
+  const onSummary = useCallback((next: HomeSummary) => setSummary(next), [])
+  const line =
+    summary === null
+      ? 'Boston'
+      : summary.newThisWeek === 0
+        ? 'Boston · Nothing new this week'
+        : `Boston · ${summary.newThisWeek} new from people you follow this week`
   const [barHeight, setBarHeight] = useState(0)
 
   const toggleSearch = () => {
@@ -31,7 +38,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.screen}>
-      <HomeFeed query={query} topInset={barHeight} onScrolled={setCollapsed} />
+      <HomeFeed query={query} topInset={barHeight} onSummary={onSummary} />
 
       {/* The board's header: 94% white over an 18 pt blur, with a hairline. */}
       <View style={[styles.bar, { paddingTop: insets.top }]} onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}>
@@ -40,22 +47,15 @@ export default function HomeScreen() {
           <View style={[StyleSheet.absoluteFill, styles.frost]} />
         </View>
         <View style={styles.titleRow}>
-          <HeaderSwap
-            collapsed={collapsed}
-            align="left"
-            big={
-              <View style={styles.brand} accessibilityRole="header" accessibilityLabel="Breadcrumb, Home">
-                <CrumbMark size={24} />
-                <AppText style={styles.word}>breadcrumb</AppText>
-              </View>
-            }
-            small={
-              <View style={styles.brand}>
-                <MapPin size={22} strokeWidth={2} color={colors.ink} />
-                <AppText style={styles.word}>Boston</AppText>
-              </View>
-            }
-          />
+          <View style={styles.titleText}>
+            <View style={styles.brand} accessibilityRole="header" accessibilityLabel="Breadcrumb, Home">
+              <CrumbMark size={30} />
+              <AppText style={styles.word}>breadcrumb</AppText>
+            </View>
+            <AppText style={styles.line} numberOfLines={1} accessibilityLiveRegion="polite">
+              {line}
+            </AppText>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={searchOpen ? 'Close search' : 'Search'}
@@ -99,10 +99,12 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
   },
   frost: { backgroundColor: 'rgba(255,255,255,0.94)' },
-  titleRow: { height: 48, flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 9, paddingBottom: 4 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  word: { fontFamily: display.bold, fontSize: 25, lineHeight: 30, letterSpacing: -0.035 * 25, color: colors.ink },
-  searchButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 10, paddingLeft: 20, paddingRight: 9, paddingBottom: 14 },
+  titleText: { flex: 1, minWidth: 0 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  word: { fontFamily: display.bold, fontSize: 31, lineHeight: 36, letterSpacing: -0.035 * 31, color: colors.ink },
+  line: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, marginTop: 4 },
+  searchButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -4 },
   searchWrap: { paddingHorizontal: 20, paddingBottom: 10 },
   search: {
     height: 44,

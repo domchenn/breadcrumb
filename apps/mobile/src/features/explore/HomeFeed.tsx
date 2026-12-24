@@ -24,21 +24,27 @@ import { firstName, HomePost, type PostOverlap } from './HomePost'
 /** How many locals' posts Home suggests. */
 const LOCALS = 6
 
-type Loaded = { trails: TrailsState; activity: ActivityItem[] }
+/** `at`: when it loaded, for "this week". */
+type Loaded = { trails: TrailsState; activity: ActivityItem[]; at: number }
 
 async function loadFeed(signedIn: boolean): Promise<Loaded> {
   const [trails, activity] = await Promise.all([
     fetchTrails(NO_FILTERS, signedIn),
     signedIn && api ? api.getFriendsActivity(100).then((a) => a.items, () => []) : Promise.resolve([]),
   ])
-  return { trails, activity }
+  return { trails, activity, at: Date.now() }
 }
 
 /** Most rated first, then best rated, then newest. */
 const byPopularity = (a: FeedTrail, b: FeedTrail) =>
   b.rating.count - a.rating.count || (b.rating.average ?? 0) - (a.rating.average ?? 0) || b.createdAt.localeCompare(a.createdAt)
 
-export function HomeFeed({ query, topInset, onScrolled }: { query: string; topInset: number; onScrolled: (scrolled: boolean) => void }) {
+/** Followed posts from the last 7 days, for the header's "N new this week"; null while unknown or signed out. */
+export type HomeSummary = { newThisWeek: number } | null
+
+const WEEK_MS = 7 * 86_400_000
+
+export function HomeFeed({ query, topInset, onSummary }: { query: string; topInset: number; onSummary: (summary: HomeSummary) => void }) {
   const router = useRouter()
   const { session } = useSession()
   const me = session?.user.id ?? null
@@ -100,6 +106,13 @@ export function HomeFeed({ query, topInset, onScrolled }: { query: string; topIn
     seen.add(trail.id)
     return [{ trail, person: item.person, at: item.at }]
   })
+  const loadedAt = current?.at ?? 0
+  const newThisWeek = fromFollows.filter((p) => loadedAt - Date.parse(p.at) < WEEK_MS).length
+  const summaryKey = current && me ? newThisWeek : null
+  useEffect(() => {
+    onSummary(summaryKey === null ? null : { newThisWeek: summaryKey })
+  }, [summaryKey, onSummary])
+
   // People with posts above aren't suggested again, even once you unfollow them here.
   const posters = new Set(activity.map((i) => i.person.id))
   const locals = trails
@@ -196,8 +209,6 @@ export function HomeFeed({ query, topInset, onScrolled }: { query: string; topIn
 
   return (
     <ScrollView
-      scrollEventThrottle={32}
-      onScroll={(e) => onScrolled(e.nativeEvent.contentOffset.y > 44)}
       contentContainerStyle={[styles.content, { paddingTop: topInset }]}
       scrollIndicatorInsets={{ top: topInset }}
       keyboardDismissMode="on-drag"

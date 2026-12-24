@@ -5,9 +5,9 @@
  * one day out at real Boston places, with each stop's lead photo and coordinates from its
  * Wikipedia article (photos credited in their caption). They follow, finish and review each
  * other's days. Everything goes through the staging API as each test person, so the
- * usual rules (RLS, save_trail, photo cleaning) apply; the service role is used only to
- * create the accounts, add stop notes (the API has no field for them) and, with
- * SEED_FOLLOW_ME, make your account follow five of them.
+ * usual rules (RLS, save_trail, photo cleaning) apply; the service role only creates the
+ * accounts (staging gives it no table access, rightly). Each stop's tip is its crumb.
+ * With SEED_FOLLOW_ME, the test people follow you; follow them back in the app.
  *
  * Refuses anything but the staging project (ref amedzumavcsjcaueldzs). Safe to re-run:
  * people, trails, photos, follows and reviews that exist are left alone.
@@ -61,16 +61,15 @@ if (meta && JSON.stringify(meta).includes('gekcvmzpahocsxnvsdyy')) fail('That AP
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // ---------------------------------------------------------------------------
-// The test people and their days (real places; notes are the test person's own words)
+// The test people and their days (real places; each tip is the test person's own words, saved as the stop's crumb)
 // ---------------------------------------------------------------------------
 
 const avatar = (seed) => `https://api.dicebear.com/9.x/notionists/png?seed=${encodeURIComponent(seed)}&size=256&backgroundColor=e7e4dd`
 
 /** wiki = the English Wikipedia article, for the stop's coordinates and lead photo. */
-/** daysAgo spreads the posts over two weeks, so Home's day lines read "Saturday", "Last Sunday"… */
 const PEOPLE = [
   {
-    key: 'maya', daysAgo: 1, name: 'Maya', username: 'maya_test', bio: 'Test account. Back Bay weekends.',
+    key: 'maya', name: 'Maya', username: 'maya_test', bio: 'Test account. Back Bay weekends.',
     trail: {
       title: 'A slow Saturday in Back Bay', category: 'attractions', neighborhood: 'Back Bay', minutes: 240, cost: 15,
       stops: [
@@ -81,7 +80,7 @@ const PEOPLE = [
     },
   },
   {
-    key: 'gio', daysAgo: 4, name: 'Gio', username: 'gio_test', bio: 'Test account. Usually outside.',
+    key: 'gio', name: 'Gio', username: 'gio_test', bio: 'Test account. Usually outside.',
     trail: {
       title: 'Trees, then the pond', category: 'outdoors', neighborhood: 'Jamaica Plain', minutes: 180, cost: 0,
       stops: [
@@ -91,7 +90,7 @@ const PEOPLE = [
     },
   },
   {
-    key: 'sam', daysAgo: 6, name: 'Sam', username: 'sam_test', bio: 'Test account. Downtown on Fridays.',
+    key: 'sam', name: 'Sam', username: 'sam_test', bio: 'Test account. Downtown on Fridays.',
     trail: {
       title: 'Old Boston after work', category: 'attractions', neighborhood: 'Downtown', minutes: 120, cost: 0,
       stops: [
@@ -102,7 +101,7 @@ const PEOPLE = [
     },
   },
   {
-    key: 'jules', daysAgo: 9, name: 'Jules', username: 'jules_test', bio: 'Test account. Anything by the water.',
+    key: 'jules', name: 'Jules', username: 'jules_test', bio: 'Test account. Anything by the water.',
     trail: {
       title: 'A date by the water', category: 'arts_culture', neighborhood: 'Seaport', minutes: 210, cost: 20,
       stops: [
@@ -113,7 +112,7 @@ const PEOPLE = [
     },
   },
   {
-    key: 'leo', daysAgo: 12, name: 'Leo', username: 'leo_test', bio: 'Test account. Museums when it rains.',
+    key: 'leo', name: 'Leo', username: 'leo_test', bio: 'Test account. Museums when it rains.',
     trail: {
       title: 'Two museums and the Fens', category: 'arts_culture', neighborhood: 'Fenway', minutes: 300, cost: 45,
       stops: [
@@ -124,7 +123,7 @@ const PEOPLE = [
     },
   },
   {
-    key: 'priya', daysAgo: 3, name: 'Priya', username: 'priya_test', bio: 'Test account. Mostly the North End.',
+    key: 'priya', name: 'Priya', username: 'priya_test', bio: 'Test account. Mostly the North End.',
     trail: {
       title: 'North End in an afternoon', category: 'food_drink', neighborhood: 'North End', minutes: 150, cost: 12,
       stops: [
@@ -135,7 +134,7 @@ const PEOPLE = [
     },
   },
   {
-    key: 'theo', daysAgo: 5, name: 'Theo', username: 'theo_test', bio: 'Test account. Bookshops and shows in Cambridge.',
+    key: 'theo', name: 'Theo', username: 'theo_test', bio: 'Test account. Bookshops and shows in Cambridge.',
     trail: {
       title: 'Art, poems and a show', category: 'arts_culture', neighborhood: 'Harvard Square', minutes: 240, cost: 30,
       stops: [
@@ -173,7 +172,7 @@ const FINISHES = [
 ]
 
 // ---------------------------------------------------------------------------
-// Supabase admin (service role): accounts, stop notes, your follows
+// Supabase admin (service role): creating the accounts only
 // ---------------------------------------------------------------------------
 
 /** New secret keys (sb_secret_…) go only in `apikey`; a legacy service_role JWT also goes in Authorization. */
@@ -207,8 +206,7 @@ async function ensureAccount(person, index) {
   } else {
     await admin('/auth/v1/admin/users', { method: 'POST', body: JSON.stringify({ id, email: emailOf(person), password, email_confirm: true, user_metadata: metadata }) })
   }
-  // The profile row comes from the signup trigger; keep its name and avatar in step on re-runs.
-  await admin(`/rest/v1/profiles?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ display_name: person.name, avatar_url: metadata.avatar_url }) })
+  // The profile row (name and avatar) comes from the signup trigger, from user_metadata.
 
   const token = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: 'POST',
@@ -308,14 +306,12 @@ for (const p of Object.values(people)) {
         latitude: s.latitude,
         longitude: s.longitude,
         travel_mode_to_stop: i === 0 ? null : 'walk',
+        crumb: s.note,
       })),
     })
-    const postedAt = new Date(Date.now() - p.daysAgo * 86_400_000).toISOString()
-    await admin(`/rest/v1/sidequests?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ created_at: postedAt }) })
     const detail = await p.api.getTrail(id)
     for (const [i, s] of stops.entries()) {
       const stop = detail.stops[i]
-      await admin(`/rest/v1/sidequest_stops?id=eq.${stop.id}`, { method: 'PATCH', body: JSON.stringify({ notes: s.note }) })
       const image = s.photo ? await download(s.photo.url) : null
       if (image) await p.api.addTrailPhoto(id, image, { stopId: stop.id, caption: s.photo.credit }).catch((e) => console.warn(`  photo ${s.name}: ${e.message}`))
       else console.warn(`  no photo for ${s.name}`)
@@ -349,16 +345,11 @@ for (const f of FINISHES) {
 console.log('✓ finishes and reviews')
 
 if (FOLLOW_ME) {
-  const [me] = await admin(`/rest/v1/profiles?username=eq.${encodeURIComponent(FOLLOW_ME)}&select=id`)
-  if (!me) console.warn(`  no staging profile @${FOLLOW_ME}; skipped your follows`)
+  const found = (await people.maya.api.searchPeople(FOLLOW_ME, 20)).find((x) => x.username === FOLLOW_ME)
+  if (!found) console.warn(`  no staging profile @${FOLLOW_ME}; nobody follows you yet`)
   else {
-    const rows = ['maya', 'gio', 'sam', 'jules', 'leo'].map((k) => ({ follower_id: me.id, following_id: people[k].id }))
-    await admin('/rest/v1/follows?on_conflict=follower_id,following_id', {
-      method: 'POST',
-      headers: { prefer: 'resolution=ignore-duplicates' },
-      body: JSON.stringify(rows),
-    })
-    console.log(`✓ @${FOLLOW_ME} follows Maya, Gio, Sam, Jules and Leo (Priya and Theo show as locals)`)
+    for (const p of Object.values(people)) await p.api.setFollowing(found.id, true)
+    console.log(`✓ the test people follow @${FOLLOW_ME}. Follow Maya, Gio, Sam, Jules and Leo back in the app to see their posts on Home.`)
   }
 }
 console.log('\nDone.')

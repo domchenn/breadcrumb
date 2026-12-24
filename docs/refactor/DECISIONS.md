@@ -396,11 +396,12 @@ Status: owner decision ("it should be would do it again not rate out of 5"), App
 Status: owner decision, after comparing the Itinerary board page (#204) with the earlier trail page: "the screenshots are more intuitive; the only things we don't need are the title and Start trail, when we can just open it in Maps."
 
 - **Back from the earlier page:**
-  - photos (or the route map) at the top;
   - the creator with Follow, and the cost · time · stops · walk row;
   - The route: a map with stops numbered 1…N, then each stop with its crumbs, photos and the leg to the next stop with its mode (walk, bike, bus, T, ferry, drive);
   - Ratings.
+- **Same layout on every trail (owner, same day):** there's no photo or map header. The creator's photos are a row right after the creator, and the route map always sits in The route.
 - **Gone:**
+  - the photo or map header;
   - the title, both on the page and in the top bar;
   - Start trail and the live run (timer, check-offs), which stay removed as in #204.
 - **Open in Maps** respects how the creator said to get to each stop instead of assuming walking (lib/mapsLinks.ts). Apple Maps or Google Maps, then:

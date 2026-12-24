@@ -1,13 +1,14 @@
 /**
  * A trail's page (owner, 2026-12-24: the earlier Trail page layout, with no title and no
- * Start trail). Photos swipe across the top (else the route map), then "6 of 7 would do
- * it again" with the category and neighborhood, the creator with Follow, cost · time ·
- * stops · walk, the description, The route (map with stops 1…N, then TrailStops with each
- * leg's way of getting there) and Ratings with "I did this". Share and Open in Maps sit at
- * the bottom; Open in Maps uses each leg's mode (OpenInMapsSheet). Used by /trail/:id.
+ * Start trail). Every trail has the same layout, with no photo or map header: "6 of 7
+ * would do it again" with the category and neighborhood, the creator with Follow, then
+ * the creator's photos in a row, cost · time · stops · walk, the description, The route
+ * (map with stops 1…N, then TrailStops with each leg's way of getting there) and Ratings
+ * with "I did this". Share and Open in Maps sit at the bottom; Open in Maps uses each
+ * leg's mode (OpenInMapsSheet). Used by /trail/:id.
  */
 import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Animated, Image, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Image, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -36,10 +37,6 @@ import { TrailStops } from './TrailStops'
 import { useTrailActions } from './useTrailActions'
 import { useTrailPhotos } from './useTrailPhotos'
 
-/** Height of the photo header. */
-const HERO = 380
-/** Most photos in the header. */
-const HERO_PHOTOS = 6
 /** Room around the pins in the route's map. */
 const MAP_EDGE = { top: 40, right: 40, bottom: 40, left: 40 }
 
@@ -52,15 +49,10 @@ function walkMiles(trail: TrailDetail, routes: Record<string, TravelRoute>): str
   return `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi`
 }
 
-/** The header's photos: the cover, then the creator's, then everyone else's. */
-function heroPhotos(trail: TrailDetail, photos: TrailPhoto[]): string[] {
-  const creatorId = trail.creator?.id
-  const ordered = [
-    ...(trail.coverImageUrl ? [trail.coverImageUrl] : []),
-    ...photos.filter((p) => p.uploader?.id === creatorId).map((p) => p.url),
-    ...photos.filter((p) => p.uploader?.id !== creatorId).map((p) => p.url),
-  ]
-  return [...new Set(ordered)].slice(0, HERO_PHOTOS)
+/** The creator's own photos, the cover first. Everyone else's are under Ratings. */
+function creatorPhotos(trail: TrailDetail, photos: TrailPhoto[]): TrailPhoto[] {
+  const mine = photos.filter((p) => p.uploader?.id === trail.creator?.id)
+  return [...mine.filter((p) => p.url === trail.coverImageUrl), ...mine.filter((p) => p.url !== trail.coverImageUrl)]
 }
 
 export function TrailPage({
@@ -74,7 +66,6 @@ export function TrailPage({
   onChanged: () => void
 }) {
   const insets = useSafeAreaInsets()
-  const { width } = useWindowDimensions()
   const router = useRouter()
   const userId = useSession().session?.user.id ?? null
   const photos = useTrailPhotos(trail.id, userId)
@@ -88,12 +79,9 @@ export function TrailPage({
   const [mapsOpen, setMapsOpen] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [heroIndex, setHeroIndex] = useState(0)
-  const [scrolled, setScrolled] = useState(false)
   const [madeCount, setMadeCount] = useState<number | null>(null)
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
-  const [scrollY] = useState(() => new Animated.Value(0))
   const ratingsY = useRef(0)
 
   // "12 trails" under the creator's name.
@@ -125,10 +113,9 @@ export function TrailPage({
       }),
     )
 
-  const hero = heroPhotos(trail, photos.photos)
+  const ownPhotos = creatorPhotos(trail, photos.photos)
   const hasMap = mappableStops(trail.stops).length > 0
-  const headerKind = hero.length > 0 ? 'photos' : hasMap ? 'map' : 'none'
-  const headerHeight = headerKind === 'photos' ? HERO : headerKind === 'map' ? insets.top + 250 : insets.top + 60
+  const stopName = (id: string | null) => trail.stops.find((s) => s.id === id)?.placeName ?? null
   const status = actions.status
   const saved = status === 'saved'
   const busy = actions.statusLoading || actions.busy !== null
@@ -147,10 +134,9 @@ export function TrailPage({
   const tags = [categoryLabel(trail.category, trail.customCategory), trail.neighborhood].filter(Boolean)
   const again = wouldAgainLabel(trail.rating)
 
-  // The bar at the top turns solid once the header has scrolled away.
-  const barFrom = headerHeight - insets.top - 110
-  const barOpacity = scrollY.interpolate({ inputRange: [barFrom, barFrom + 60], outputRange: [0, 1], extrapolate: 'clamp' })
-  const toRatings = () => scrollRef.current?.scrollTo({ y: ratingsY.current - insets.top - 60, animated: true })
+  /** Height of the top bar (back, save, more); the page starts under it. */
+  const barHeight = insets.top + 6 + 44 + 8
+  const toRatings = () => scrollRef.current?.scrollTo({ y: ratingsY.current - 12, animated: true })
 
   function share() {
     const link = `${config.websiteUrl}/trails/${trail.id}`
@@ -181,46 +167,8 @@ export function TrailPage({
 
   return (
     <View style={styles.screen}>
-      <StatusBar style={headerKind === 'photos' && !scrolled ? 'light' : 'dark'} />
-      <Animated.ScrollView
-        ref={scrollRef}
-        scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-          listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
-            const past = e.nativeEvent.contentOffset.y > barFrom + 30
-            if (past !== scrolled) setScrolled(past)
-          },
-        })}
-        contentContainerStyle={{ paddingBottom: 130 + insets.bottom }}
-      >
-        {headerKind === 'photos' ? (
-          <View style={{ height: HERO }}>
-            <ScrollView
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={(e) => setHeroIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
-            >
-              {hero.map((url) => (
-                <Image key={url} source={{ uri: url }} style={{ width, height: HERO }} accessibilityIgnoresInvertColors />
-              ))}
-            </ScrollView>
-            <View style={styles.heroShade} pointerEvents="none" />
-            {hero.length > 1 ? (
-              <View style={styles.dots} pointerEvents="none">
-                {hero.map((url, i) => (
-                  <View key={url} style={[styles.dot, i === heroIndex && styles.dotOn]} />
-                ))}
-              </View>
-            ) : null}
-          </View>
-        ) : headerKind === 'map' ? (
-          <TrailMap stops={trail.stops} routes={routes} style={{ height: headerHeight }} />
-        ) : (
-          <View style={{ height: headerHeight }} />
-        )}
-
+      <StatusBar style="dark" />
+      <ScrollView ref={scrollRef} style={{ marginTop: barHeight }} contentContainerStyle={{ paddingBottom: 130 + insets.bottom }}>
         <View style={styles.head}>
           <View style={styles.ratingLine}>
             {again ? (
@@ -266,6 +214,21 @@ export function TrailPage({
             </View>
           ) : null}
 
+          {ownPhotos.length > 0 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photosRow} contentContainerStyle={styles.photosContent}>
+              {ownPhotos.map((photo) => (
+                <Pressable
+                  key={photo.id}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={photo.caption || `Photo${stopName(photo.stopId) ? ` at ${stopName(photo.stopId)}` : ''}`}
+                  onPress={() => setViewed({ photo, where: stopName(photo.stopId) })}
+                >
+                  <Image source={{ uri: photo.url }} style={styles.photo} accessibilityIgnoresInvertColors />
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
+
           <View style={styles.facts}>
             {facts.map((f, i) => (
               <View key={f.label} style={[styles.fact, i > 0 && styles.factLine]}>
@@ -280,7 +243,7 @@ export function TrailPage({
 
         <View style={styles.route}>
           <AppText style={styles.sectionTitle}>The route</AppText>
-          {headerKind === 'photos' && hasMap ? (
+          {hasMap ? (
             <View style={styles.mapBox}>
               <TrailMap stops={trail.stops} routes={routes} style={styles.map} edgePadding={MAP_EDGE} />
             </View>
@@ -327,10 +290,9 @@ export function TrailPage({
             }
           />
         </View>
-      </Animated.ScrollView>
+      </ScrollView>
 
-      <View style={[styles.topBar, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
-        <Animated.View style={[styles.topBarFill, { opacity: barOpacity }]} pointerEvents="none" />
+      <View style={[styles.topBar, { paddingTop: insets.top + 6 }]}>
         <IconButton icon={ChevronLeft} label="Back" onPress={() => router.back()} />
         <View style={styles.flex} />
         <View style={styles.topRight}>
@@ -404,11 +366,10 @@ export function TrailPage({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
-  heroShade: { position: 'absolute', left: 0, right: 0, top: 0, height: 110, backgroundColor: 'rgba(17,15,13,0.18)' },
-  dots: { position: 'absolute', left: 0, right: 0, bottom: 14, flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
-  dotOn: { backgroundColor: colors.white },
-  head: { paddingHorizontal: 20, paddingTop: 20, gap: 14 },
+  head: { paddingHorizontal: 20, paddingTop: 12, gap: 14 },
+  photosRow: { marginHorizontal: -20 },
+  photosContent: { paddingHorizontal: 20, gap: 6 },
+  photo: { width: 150, height: 190, borderRadius: 12, backgroundColor: colors.sand },
   ratingLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   ratingLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   ratingValue: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
@@ -452,13 +413,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  topBarFill: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
     backgroundColor: colors.white,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,

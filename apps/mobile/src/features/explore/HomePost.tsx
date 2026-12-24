@@ -1,11 +1,10 @@
 /**
- * One post on Home, as a card in a two-per-row grid (owner, 2026-12-24): a picture first
- * (the cover, else the creator's photo, else anyone's, else the route map with a dot per
- * stop) with a bookmark on it, then who and when, then the stops instead of a title
- * ("Tatte → Public Garden +2 more"). A stop that's also on a trail you saved is orange and
- * always shown, with "On your saved trail …" under it. Then who you follow did it, or
- * "2 of 3 would do it again". Locals get a Follow link instead of the day.
- * Used by HomeFeed.
+ * One itinerary card on Home (owner, 2026-12-24), in a two-per-row grid or a sideways row:
+ * a picture first (the cover, else the creator's photo, else anyone's, else the route map
+ * with a dot per stop) with a bookmark on it, then who and the day (or time and distance),
+ * then the stops instead of a title ("Tatte → Public Garden +2 more"). A stop that's also
+ * on an itinerary you saved is orange and always shown, with "On your saved itinerary …"
+ * under it. Then who you follow did it, or "2 of 3 would do it again". Used by HomeFeed.
  */
 import { Image, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
@@ -78,7 +77,7 @@ export function HomePost({
   const again = wouldAgainLabel(trail.rating)
   const picture =
     trail.coverImageUrl ?? photos?.find((p) => p.uploader?.id === person.id)?.url ?? photos?.[0]?.url ?? null
-  const height = Math.round(width * 1.1)
+  const height = Math.round(width * 0.95)
   const open = () =>
     router.push(overlap ? { pathname: '/trail/[id]', params: { id: trail.id, hit: overlap.stop, list: overlap.savedTitle } } : `/trail/${trail.id}`)
   const saveLabel = saved === 'in_progress' ? 'Started, open it' : saved ? 'Saved' : 'Save itinerary'
@@ -143,7 +142,7 @@ export function HomePost({
       </Pressable>
       {overlap ? (
         <AppText style={styles.small} numberOfLines={1}>
-          On your saved trail <AppText style={styles.strong}>{overlap.savedTitle}</AppText>
+          On your saved itinerary <AppText style={styles.strong}>{overlap.savedTitle}</AppText>
         </AppText>
       ) : null}
       {doneBy.length > 0 || again ? (

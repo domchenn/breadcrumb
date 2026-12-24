@@ -391,11 +391,22 @@ Status: owner decision ("it should be would do it again not rate out of 5"), App
 - **Left out for now:** the board's "Where you went" (mark stops skipped) and "Your photos". Skipped stops need a new table; rating photos need a decision on who may add photos to someone else's trail. Delete my rating stays (not on the board) so you can take a rating back.
 - **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API must not go first: it selects `sidequest_ratings.verdict` for trail pages and ratings, which fails until the column exists.
 
-## 2026-12-24 — Home posts become picture-first cards, two to a row
+## 2026-12-24 — Home: the earlier Explore sections, with picture-first cards; say "itinerary"
 
-Status: owner decision. The owner liked the old Explore grid because the pictures are what you see, but not its titles, and found the Home list ("Maya went to …") too long. Home now merges the two, with two cards per row (the owner chose this over full width).
+Status: owner decisions. The owner compared the board's Home list with the earlier Explore and preferred the earlier sections: you scroll down the page, and sideways along a row to see more itineraries. The owner also dislikes titles, wants the pictures to be what you see, and wants to see when a place you're interested in is part of an itinerary.
 
-- **Picture first:** the trail's cover, else the creator's photo, else anyone's, else the route map thumbnail (a real Apple Maps image with a dot per stop). A bookmark sits on the picture.
-- **Who and when:** the avatar, first name and day; locals show their neighborhood and Follow instead of the day.
-- **Stops instead of a title:** "Tatte → Public Garden +2 more". A stop that's on a trail you saved is orange and always shown, even when it's further down the trail, with "On your saved trail …" under it, so you can see that a place you're interested in is part of it.
-- **Social proof:** "Sam and Gio did this" (people you follow), else "2 of 3 would do it again".
+- **Sections:**
+  - the tiles row (For you, Tonight, Quick, Cheap, Outdoors, Food, Arts, Following);
+  - Popular around you (two to a row);
+  - From people you follow (a sideways row, See all past 10);
+  - Can't decide? Let us pick;
+  - Quick ones, under 2 hours (a sideways row).
+  - Other tiles show everything that fits, two to a row. Following shows what people you follow posted.
+- **Cards** are picture-first, with the stops instead of a title:
+  - the picture is the cover, else the creator's photo, else anyone's, else the route map;
+  - then who · day (followed posts) or time · distance;
+  - then "Tatte → Public Garden +2 more";
+  - a stop on an itinerary you saved is orange and always shown, with "On your saved itinerary …" under it;
+  - then "did this" or "would do it again".
+- **Dropped from the board's Home:** "You're caught up" and "From locals you might like". Popular covers the second.
+- **Vocabulary:** user-facing copy says "itinerary", not "trail". Code, routes (/trail/:id) and database names stay as they are (AGENTS.md: no renames for aesthetics). New copy follows this now; the rest of the app's copy is fixed in its own pass.

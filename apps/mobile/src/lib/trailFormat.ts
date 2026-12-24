@@ -61,6 +61,19 @@ export function timeAgo(iso: string, now = Date.now()): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+/** Compact age for tight rows: "now", "5m", "3h", "2d", "1w", then "Nov 2". */
+export function shortAgo(iso: string, now = Date.now()): string {
+  const minutes = Math.floor(Math.max(0, now - Date.parse(iso)) / 60_000)
+  if (minutes < 1) return 'now'
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h`
+  const days = Math.floor(hours / 24)
+  if (days < 7) return `${days}d`
+  if (days < 30) return `${Math.floor(days / 7)}w`
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
 /** Elapsed time on a trail: 754 s → "12:34", 5025 s → "1:23:45". */
 export function formatClock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))

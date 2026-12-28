@@ -410,3 +410,13 @@ Status: owner decision, after comparing the Itinerary board page (#204) with the
 - **Ratings** use "would do it again": "6 of 7", with a bar per answer counted from the reviews. Each review shows its answer, and older ratings keep their stars. "I did this" (finish, then Rate) lives in Ratings.
 - **The top line** is "6 of 7 would do it again · Category · Neighborhood". When you came from Home or Search, a line under it says which stop is also on a trail you saved.
 - **ItineraryPage (the board version) is removed.** This supersedes the "Itinerary and ratings" notes in 2026-12-23.
+
+## 2026-12-28 — Itinerary page: a generated heading, map, numbered stops, then who did it
+
+Status: owner request. Refines "The trail page keeps its route layout" (2026-12-24).
+
+- **Nobody has to name an itinerary, and the stops aren't the title.** The heading is made from the recorded length and neighborhood (`outingLabel`): "A couple of hours around Back Bay". Without a length: "3 stops around Back Bay". Without a neighborhood: "About an hour, 2 stops". Names people typed stay in the database but don't show on this page.
+- **Facts are one line** under the heading (category · stops · time · cost · walk), replacing the four-column row.
+- **Order:** heading, map with stops 1…N, the same stops as a vertical list (the numbers use the map's ink squares), then "Who did this".
+- **"Who did this"** is last: who posted it and when, with Follow; "2 of 3 would do it again"; I did this; each person's answer and note; then everyone's photos (tap to open). The creator's photo row at the top is gone: their photos are beside each stop and in Photos.
+- **Make** still fills in a name by itself, because Saved, You, the map and Search still show names.

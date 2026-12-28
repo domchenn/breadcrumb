@@ -1,25 +1,20 @@
 /**
- * A trail's page (owner, 2026-12-24: the earlier Trail page layout, with no title and no
- * Start trail). Every trail has the same layout, with no photo or map header: "6 of 7
- * would do it again" with the category and neighborhood, the creator with Follow, then
- * the creator's photos in a row, cost · time · stops · walk, the description, The route
- * (map with stops 1…N, then TrailStops with each leg's way of getting there) and Ratings
- * with "I did this". Share and Open in Maps sit at the bottom; Open in Maps uses each
- * leg's mode (OpenInMapsSheet). Used by /trail/:id.
+ * An itinerary's page (owner, 2026-12-28). There's no title to write: the heading is made
+ * from its length and neighborhood ("A couple of hours around Back Bay", outingLabel), with
+ * the facts in one line. Then the map with stops 1…N, the same stops as a numbered list
+ * (TrailStops), and at the bottom who did it, how they rated it and everyone's photos
+ * (TrailRatings). Share and Open in Maps stay at the bottom of the screen. Used by /trail/:id.
  */
-import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Image, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
+import { useState } from 'react'
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Bookmark, ChevronLeft, MoreHorizontal, Navigation, Pencil, Share as ShareIcon, Star } from 'lucide-react-native'
+import { Bookmark, ChevronLeft, MoreHorizontal, Navigation, Pencil, Share as ShareIcon } from 'lucide-react-native'
 import type { TrailDetail, TrailPhoto, TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { IconButton } from '@/components/IconButton'
-import { CrumbMark } from '@/components/Logo'
-import { Avatar } from '@/components/PersonRow'
 import { mappableStops, TrailMap } from '@/components/TrailMap'
-import { FollowButton } from '@/features/people/FollowButton'
 import { useFollowing } from '@/features/people/useFollowing'
 import { showContentActions } from '@/features/reports/contentActions'
 import { api } from '@/lib/api'
@@ -27,11 +22,10 @@ import { config } from '@/lib/config'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { routedMode, useStopRoutes, type TravelRoute } from '@/lib/travelRoutes'
-import { categoryLabel, formatCost, formatMinutes } from '@/lib/trailFormat'
-import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
+import { categoryLabel, formatCost, formatMinutes, outingLabel, stopCount } from '@/lib/trailFormat'
 import { colors, fonts, text } from '@/theme/tokens'
 import { OpenInMapsSheet } from './OpenInMapsSheet'
-import { displayName, PhotoViewer, StopPhotosSheet, type ViewedPhoto } from './PhotoViewer'
+import { PhotoViewer, StopPhotosSheet, type ViewedPhoto } from './PhotoViewer'
 import { TrailRatings } from './TrailRatings'
 import { TrailStops } from './TrailStops'
 import { useTrailActions } from './useTrailActions'
@@ -49,19 +43,13 @@ function walkMiles(trail: TrailDetail, routes: Record<string, TravelRoute>): str
   return `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi`
 }
 
-/** The creator's own photos, the cover first. Everyone else's are under Ratings. */
-function creatorPhotos(trail: TrailDetail, photos: TrailPhoto[]): TrailPhoto[] {
-  const mine = photos.filter((p) => p.uploader?.id === trail.creator?.id)
-  return [...mine.filter((p) => p.url === trail.coverImageUrl), ...mine.filter((p) => p.url !== trail.coverImageUrl)]
-}
-
 export function TrailPage({
   trail,
   hit,
   onChanged,
 }: {
   trail: TrailDetail
-  /** From Home or Search: a stop that's also on a trail you saved. */
+  /** From Home or Search: a stop that's also on an itinerary you saved. */
   hit: { stop: string; list: string } | null
   onChanged: () => void
 }) {
@@ -79,24 +67,6 @@ export function TrailPage({
   const [mapsOpen, setMapsOpen] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [madeCount, setMadeCount] = useState<number | null>(null)
-
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
-  const ratingsY = useRef(0)
-
-  // "12 trails" under the creator's name.
-  const creatorId = trail.creator?.id ?? null
-  useEffect(() => {
-    if (!api || !creatorId) return
-    let cancelled = false
-    api.getProfileStats(creatorId).then(
-      (stats) => !cancelled && setMadeCount(stats.madeCount),
-      () => undefined,
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [creatorId])
 
   /** Reporting needs an account: signed out, it opens Log in instead. */
   const signedInThen = (action: () => void) => (userId ? action() : router.push('/sign-in'))
@@ -113,7 +83,6 @@ export function TrailPage({
       }),
     )
 
-  const ownPhotos = creatorPhotos(trail, photos.photos)
   const hasMap = mappableStops(trail.stops).length > 0
   const stopName = (id: string | null) => trail.stops.find((s) => s.id === id)?.placeName ?? null
   const status = actions.status
@@ -122,21 +91,17 @@ export function TrailPage({
   const canAddPhoto = status === 'saved' || status === 'in_progress' || status === 'completed'
   const total = trail.stops.length
 
+  const miles = walkMiles(trail, routes)
   const facts = [
-    trail.estimatedCost !== null ? { value: formatCost(trail.estimatedCost), label: 'Cost' } : null,
-    trail.estimatedMinutes !== null ? { value: formatMinutes(trail.estimatedMinutes), label: 'Time' } : null,
-    { value: String(total), label: total === 1 ? 'Stop' : 'Stops' },
-    (() => {
-      const miles = walkMiles(trail, routes)
-      return miles ? { value: miles, label: 'Walk' } : null
-    })(),
+    categoryLabel(trail.category, trail.customCategory),
+    stopCount(total),
+    trail.estimatedMinutes !== null ? formatMinutes(trail.estimatedMinutes) : null,
+    trail.estimatedCost !== null ? formatCost(trail.estimatedCost) : null,
+    miles ? `${miles} walk` : null,
   ].filter((f) => f !== null)
-  const tags = [categoryLabel(trail.category, trail.customCategory), trail.neighborhood].filter(Boolean)
-  const again = wouldAgainLabel(trail.rating)
 
   /** Height of the top bar (back, save, more); the page starts under it. */
   const barHeight = insets.top + 6 + 44 + 8
-  const toRatings = () => scrollRef.current?.scrollTo({ y: ratingsY.current - 12, animated: true })
 
   function share() {
     const link = `${config.websiteUrl}/trails/${trail.id}`
@@ -168,88 +133,30 @@ export function TrailPage({
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
-      <ScrollView ref={scrollRef} style={{ marginTop: barHeight }} contentContainerStyle={{ paddingBottom: 130 + insets.bottom }}>
+      <ScrollView style={{ marginTop: barHeight }} contentContainerStyle={{ paddingBottom: 130 + insets.bottom }}>
         <View style={styles.head}>
-          <View style={styles.ratingLine}>
-            {again ? (
-              <Pressable accessibilityRole="button" accessibilityHint="Shows the ratings" onPress={toRatings} style={styles.ratingLink}>
-                <CrumbMark size={18} filled={wouldAgainCrumbs(trail.rating)} />
-                <AppText style={styles.ratingValue}>{again}</AppText>
-              </Pressable>
-            ) : trail.rating.verdictCount === 0 && trail.rating.average !== null ? (
-              <Pressable accessibilityRole="button" accessibilityHint="Shows the ratings" onPress={toRatings} style={styles.ratingLink}>
-                <Star size={14} strokeWidth={2} color={colors.ink} fill={colors.ink} />
-                <AppText style={styles.ratingValue}>{trail.rating.average.toFixed(1)}</AppText>
-              </Pressable>
-            ) : (
-              <AppText style={styles.tags}>{trail.rating.count > 0 ? `${trail.rating.count} did this` : 'No ratings yet'}</AppText>
-            )}
-            {tags.length ? <AppText style={styles.tags}> · {tags.join(' · ')}</AppText> : null}
-          </View>
+          <AppText style={styles.heading} accessibilityRole="header">
+            {outingLabel(trail.estimatedMinutes, trail.neighborhood, total)}
+          </AppText>
+          <AppText style={styles.facts}>{facts.join(' · ')}</AppText>
           {hit ? (
             <AppText style={styles.hit}>
-              Includes <AppText style={styles.hitStop}>{hit.stop}</AppText>, on your saved trail{' '}
+              Includes <AppText style={styles.hitStop}>{hit.stop}</AppText>, on your saved itinerary{' '}
               <AppText style={styles.strong}>{hit.list}</AppText>
             </AppText>
           ) : null}
-
-          {trail.creator ? (
-            <View style={styles.creator}>
-              <Pressable accessibilityRole="link" onPress={() => router.push(`/person/${trail.creator!.id}`)} style={styles.creatorLink}>
-                <Avatar person={trail.creator} size={40} />
-                <View style={styles.creatorText}>
-                  <AppText style={styles.creatorName} numberOfLines={1}>
-                    {own ? 'You' : displayName(trail.creator)}
-                  </AppText>
-                  {madeCount !== null ? (
-                    <AppText style={styles.creatorSub}>
-                      {madeCount} {madeCount === 1 ? 'trail' : 'trails'}
-                    </AppText>
-                  ) : trail.creator.username ? (
-                    <AppText style={styles.creatorSub}>@{trail.creator.username}</AppText>
-                  ) : null}
-                </View>
-              </Pressable>
-              {!own ? <FollowButton personId={trail.creator.id} follows={follows} small /> : null}
-            </View>
-          ) : null}
-
-          {ownPhotos.length > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photosRow} contentContainerStyle={styles.photosContent}>
-              {ownPhotos.map((photo) => (
-                <Pressable
-                  key={photo.id}
-                  accessibilityRole="imagebutton"
-                  accessibilityLabel={photo.caption || `Photo${stopName(photo.stopId) ? ` at ${stopName(photo.stopId)}` : ''}`}
-                  onPress={() => setViewed({ photo, where: stopName(photo.stopId) })}
-                >
-                  <Image source={{ uri: photo.url }} style={styles.photo} accessibilityIgnoresInvertColors />
-                </Pressable>
-              ))}
-            </ScrollView>
-          ) : null}
-
-          <View style={styles.facts}>
-            {facts.map((f, i) => (
-              <View key={f.label} style={[styles.fact, i > 0 && styles.factLine]}>
-                <AppText style={styles.factValue}>{f.value}</AppText>
-                <AppText style={styles.factLabel}>{f.label}</AppText>
-              </View>
-            ))}
-          </View>
 
           {trail.description ? <AppText style={styles.description}>{trail.description}</AppText> : null}
         </View>
 
         <View style={styles.route}>
-          <AppText style={styles.sectionTitle}>The route</AppText>
           {hasMap ? (
             <View style={styles.mapBox}>
               <TrailMap stops={trail.stops} routes={routes} style={styles.map} edgePadding={MAP_EDGE} />
             </View>
           ) : null}
 
-          {total === 0 ? <AppText style={styles.empty}>This trail doesn’t have any stops yet.</AppText> : null}
+          {total === 0 ? <AppText style={styles.empty}>This itinerary doesn’t have any stops yet.</AppText> : null}
           <TrailStops
             trail={trail}
             photos={photos.photos}
@@ -273,14 +180,16 @@ export function TrailPage({
           ) : null}
         </View>
 
-        <View onLayout={(e) => (ratingsY.current = e.nativeEvent.layout.y)}>
+        <View>
           <TrailRatings
             trail={trail}
             userId={userId}
+            follows={follows}
             did={own ? null : { label: finishing ? 'One moment…' : didLabel, busy: finishing, onPress: () => void didThis() }}
             photos={photos.photos}
             photoError={photos.error}
             isMine={photos.isMine}
+            onViewPhoto={(photo) => setViewed({ photo, where: stopName(photo.stopId) })}
             onAddPhoto={canAddPhoto ? (source) => void photos.add(null, source) : undefined}
             uploading={photos.uploading === 'trail'}
             onDeletePhoto={(photo) => void photos.remove(photo)}
@@ -299,7 +208,7 @@ export function TrailPage({
           {actions.canSave ? (
             <IconButton
               icon={Bookmark}
-              label={saved ? 'Saved. Tap to unsave' : 'Save trail'}
+              label={saved ? 'Saved. Tap to unsave' : 'Save itinerary'}
               filled={saved}
               disabled={busy}
               onPress={() => {
@@ -308,7 +217,7 @@ export function TrailPage({
               }}
             />
           ) : null}
-          {own ? <IconButton icon={Pencil} label="Edit trail" onPress={() => router.push(`/make?id=${trail.id}`)} /> : null}
+          {own ? <IconButton icon={Pencil} label="Edit itinerary" onPress={() => router.push(`/make?id=${trail.id}`)} /> : null}
           {!own ? (
             <IconButton
               icon={MoreHorizontal}
@@ -329,7 +238,7 @@ export function TrailPage({
         <View style={styles.buttons}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Share trail"
+            accessibilityLabel="Share itinerary"
             onPress={share}
             style={({ pressed }) => [styles.share, pressed && styles.sharePressed]}
           >
@@ -355,7 +264,7 @@ export function TrailPage({
       <PhotoViewer viewed={viewed} userId={userId} onClose={() => setViewed(null)} />
       <StopPhotosSheet
         placeName={stopPhotos?.placeName ?? null}
-        photos={stopPhotos ? photos.photos.filter((p) => p.stopId === stopPhotos.id && p.uploader?.id !== creatorId && !photos.isMine(p)) : []}
+        photos={stopPhotos ? photos.photos.filter((p) => p.stopId === stopPhotos.id && p.uploader?.id !== trail.creator?.id && !photos.isMine(p)) : []}
         onClose={() => setStopPhotos(null)}
         onReport={reportPhoto}
       />
@@ -366,38 +275,16 @@ export function TrailPage({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
-  head: { paddingHorizontal: 20, paddingTop: 12, gap: 14 },
-  photosRow: { marginHorizontal: -20 },
-  photosContent: { paddingHorizontal: 20, gap: 6 },
-  photo: { width: 150, height: 190, borderRadius: 12, backgroundColor: colors.sand },
-  ratingLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  ratingLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  ratingValue: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
-  tags: { fontFamily: fonts.regular, fontSize: text.base, color: colors.ink2 },
-  hit: { fontFamily: fonts.regular, fontSize: text.sm, lineHeight: 19, color: colors.ink2, marginTop: -4 },
+  head: { paddingHorizontal: 20, paddingTop: 16, gap: 8 },
+  heading: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 33, letterSpacing: -0.8, color: colors.ink },
+  facts: { fontFamily: fonts.regular, fontSize: text.base, lineHeight: 21, color: colors.ink2 },
+  hit: { fontFamily: fonts.regular, fontSize: text.sm, lineHeight: 19, color: colors.ink2 },
   hitStop: { fontFamily: fonts.semibold, color: colors.crumbStrong },
   strong: { fontFamily: fonts.semibold, color: colors.ink },
-  creator: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  creatorLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  creatorText: { flex: 1, minWidth: 0, gap: 1 },
-  creatorName: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
-  creatorSub: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
-  facts: {
-    flexDirection: 'row',
-    paddingVertical: 14,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
-  },
-  fact: { flex: 1, alignItems: 'center', gap: 2 },
-  factLine: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line },
-  factValue: { fontFamily: fonts.extrabold, fontSize: text.lg, color: colors.ink },
-  factLabel: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted },
   description: { fontFamily: fonts.regular, fontSize: text.base, lineHeight: 22, color: colors.ink },
-  route: { paddingHorizontal: 20, paddingTop: 28, gap: 14 },
-  sectionTitle: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.ink, letterSpacing: -0.4 },
+  route: { paddingHorizontal: 20, paddingTop: 18, gap: 14 },
   mapBox: { borderRadius: 16, overflow: 'hidden' },
-  map: { height: 200 },
+  map: { height: 260 },
   empty: { fontFamily: fonts.regular, fontSize: text.base, color: colors.muted },
   onTheWay: { gap: 4, paddingTop: 6 },
   onTheWayTitle: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink, marginBottom: 2 },

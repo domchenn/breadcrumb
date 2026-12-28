@@ -63,9 +63,9 @@ export default function TrailScreen() {
       {current.status === 'loading' ? (
         <StateView kind="loading" />
       ) : current.status === 'missing' ? (
-        <StateView kind="message" title="Trail not found" body="It may have been removed, or it isn’t shared with you." />
+        <StateView kind="message" title="Itinerary not found" body="It may have been removed, or it isn’t shared with you." />
       ) : (
-        <StateView kind="message" title="Couldn’t load this trail" body="Check your connection and try again." action={{ label: 'Try again', onPress: reload }} />
+        <StateView kind="message" title="Couldn’t load this itinerary" body="Check your connection and try again." action={{ label: 'Try again', onPress: reload }} />
       )}
     </Plain>
   )

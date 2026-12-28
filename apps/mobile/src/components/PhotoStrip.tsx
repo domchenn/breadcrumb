@@ -1,6 +1,6 @@
 /**
  * A row of trail photos that scrolls sideways, optionally starting with an Add photo
- * tile (Take photo / Choose from library). Long-pressing one of your own photos asks
+ * tile (Take photo / Choose from library). Tapping one opens it. Long-pressing one of your own photos asks
  * to delete it; someone else's, to report it. Used on the trail page.
  */
 import { ActionSheetIOS, ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StyleSheet } from 'react-native'
@@ -31,6 +31,7 @@ export function choosePhotoSource(onPick: (source: PhotoSource) => void, title?:
 export function PhotoStrip({
   photos,
   isMine,
+  onView,
   onAdd,
   uploading = false,
   onDelete,
@@ -38,6 +39,8 @@ export function PhotoStrip({
 }: {
   photos: TrailPhoto[]
   isMine: (photo: TrailPhoto) => boolean
+  /** Tapping a photo opens it. */
+  onView: (photo: TrailPhoto) => void
   /** Shows the Add photo tile when set. */
   onAdd?: (source: PhotoSource) => void
   uploading?: boolean
@@ -50,7 +53,7 @@ export function PhotoStrip({
   }
 
   function confirmDelete(photo: TrailPhoto) {
-    Alert.alert('Delete this photo?', 'It’s removed from the trail.', [
+    Alert.alert('Delete this photo?', 'It’s removed from the itinerary.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => onDelete(photo) },
     ])
@@ -75,8 +78,9 @@ export function PhotoStrip({
         return (
           <Pressable
             key={photo.id}
-            accessibilityRole="image"
-            accessibilityLabel={photo.caption ?? 'Trail photo'}
+            accessibilityRole="imagebutton"
+            onPress={() => onView(photo)}
+            accessibilityLabel={photo.caption ?? 'Itinerary photo'}
             accessibilityHint={mine ? 'Long-press to delete' : onReport ? 'Long-press to report or block' : undefined}
             onLongPress={mine ? () => confirmDelete(photo) : onReport ? () => onReport(photo) : undefined}
           >

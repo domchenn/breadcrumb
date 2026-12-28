@@ -55,7 +55,7 @@ export function OpenInMapsSheet({ stops, open, onClose }: { stops: TrailStop[]; 
                 <AppText style={styles.badgeAllText}>All</AppText>
               </View>
               <View style={styles.flex}>
-                <AppText style={styles.rowTitle}>The whole trail, in order</AppText>
+                <AppText style={styles.rowTitle}>The whole itinerary, in order</AppText>
                 <AppText style={styles.rowSub}>{whole.label} from where you are</AppText>
               </View>
             </Pressable>

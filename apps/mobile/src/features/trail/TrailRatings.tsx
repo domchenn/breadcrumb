@@ -1,9 +1,9 @@
 /**
- * The trail page's Ratings section: "6 of 7 would do it again" with a bar for each
- * answer (I'd do it again, Good, Not for me, counted from the reviews), "I did this" or
- * "Rate it", "Photos from people who went" (add yours once you've saved or finished it;
- * long-press to delete or report), then reviews with avatar, answer, when and the note.
- * Older ratings show their stars. Three reviews show first; long-press one to report it.
+ * The bottom of an itinerary's page, "Who did this": the person who posted it (with
+ * Follow), "6 of 7 would do it again" with a bar for each answer, "I did this" or "Rate
+ * it", each person's answer and note, then everyone's photos (tap to open; add yours once
+ * you've saved or finished it; long-press to delete or report). Older ratings show their
+ * stars. Three reviews show first; long-press one to report it.
  */
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -14,8 +14,10 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
+import { FollowButton } from '@/features/people/FollowButton'
+import type { useFollowing } from '@/features/people/useFollowing'
 import { PhotoStrip, type PhotoSource } from '@/components/PhotoStrip'
-import { timeAgo } from '@/lib/trailFormat'
+import { dayLabel, timeAgo } from '@/lib/trailFormat'
 import { VERDICTS, verdictOf, wouldAgainCrumbs } from '@/lib/verdict'
 import { colors, fonts, text } from '@/theme/tokens'
 import { displayName } from './PhotoViewer'
@@ -36,10 +38,12 @@ function Stars({ value }: { value: number }) {
 export function TrailRatings({
   trail,
   userId,
+  follows,
   did,
   photos,
   photoError,
   isMine,
+  onViewPhoto,
   onAddPhoto,
   uploading,
   onDeletePhoto,
@@ -48,18 +52,23 @@ export function TrailRatings({
 }: {
   trail: TrailDetail
   userId: string | null
+  follows: ReturnType<typeof useFollowing>
   /** "I did this" / "Rate it" / "Edit your rating"; null on your own trail. */
   did: { label: string; busy: boolean; onPress: () => void } | null
   photos: TrailPhoto[]
   photoError: string | null
   isMine: (photo: TrailPhoto) => boolean
-  /** Set when you may add a photo to the trail. */
+  onViewPhoto: (photo: TrailPhoto) => void
+  /** Set when you may add a photo to the itinerary. */
   onAddPhoto?: (source: PhotoSource) => void
   uploading: boolean
   onDeletePhoto: (photo: TrailPhoto) => void
   onReportPhoto: (photo: TrailPhoto) => void
   onReportReview: (review: TrailReview) => void
 }) {
+  const router = useRouter()
+  const creator = trail.creator
+  const own = creator !== null && creator.id === userId
   const [all, setAll] = useState(false)
   const { count, verdictCount, wouldAgain, average } = trail.rating
   const reviews = all ? trail.reviews : trail.reviews.slice(0, FIRST_REVIEWS)
@@ -72,13 +81,28 @@ export function TrailRatings({
   return (
     <View style={styles.section}>
       <View style={styles.head}>
-        <AppText style={styles.title}>Ratings</AppText>
+        <AppText style={styles.title}>Who did this</AppText>
         {count > 0 ? (
           <AppText style={styles.count}>
             {count} {count === 1 ? 'person' : 'people'} did this
           </AppText>
         ) : null}
       </View>
+
+      {creator ? (
+        <View style={styles.creator}>
+          <Pressable accessibilityRole="link" onPress={() => router.push(`/person/${creator.id}`)} style={styles.creatorLink}>
+            <Avatar person={creator} size={40} />
+            <View style={styles.creatorText}>
+              <AppText style={styles.reviewName} numberOfLines={1}>
+                {own ? 'You' : displayName(creator)}
+              </AppText>
+              <AppText style={styles.creatorSub}>Posted this · {dayLabel(trail.createdAt)}</AppText>
+            </View>
+          </Pressable>
+          {!own ? <FollowButton personId={creator.id} follows={follows} small /> : null}
+        </View>
+      ) : null}
 
       {verdictCount > 0 ? (
         <View style={styles.summary}>
@@ -111,14 +135,6 @@ export function TrailRatings({
 
       {did ? <Button variant="secondary" style={styles.did} label={did.label} busy={did.busy} onPress={did.onPress} /> : null}
 
-      {photos.length > 0 || onAddPhoto ? (
-        <View style={styles.photos}>
-          <AppText style={styles.subTitle}>Photos from people who went</AppText>
-          {photoError ? <AppText style={styles.error}>{photoError}</AppText> : null}
-          <PhotoStrip photos={photos} isMine={isMine} onAdd={onAddPhoto} uploading={uploading} onDelete={onDeletePhoto} onReport={onReportPhoto} />
-        </View>
-      ) : null}
-
       {reviews.length > 0 ? (
         <View style={styles.reviews}>
           {reviews.map((review) => (
@@ -128,6 +144,14 @@ export function TrailRatings({
       ) : null}
       {!all && trail.reviews.length > FIRST_REVIEWS ? (
         <Button variant="secondary" style={styles.seeAll} label={`See all ${trail.reviews.length}`} onPress={() => setAll(true)} />
+      ) : null}
+
+      {photos.length > 0 || onAddPhoto ? (
+        <View style={styles.photos}>
+          <AppText style={styles.subTitle}>Photos</AppText>
+          {photoError ? <AppText style={styles.error}>{photoError}</AppText> : null}
+          <PhotoStrip photos={photos} isMine={isMine} onView={onViewPhoto} onAdd={onAddPhoto} uploading={uploading} onDelete={onDeletePhoto} onReport={onReportPhoto} />
+        </View>
       ) : null}
     </View>
   )
@@ -171,6 +195,10 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   title: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.ink, letterSpacing: -0.4 },
   count: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink2 },
+  creator: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  creatorLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  creatorText: { flex: 1, minWidth: 0, gap: 1 },
+  creatorSub: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 20 },
   big: { alignItems: 'center', width: 110 },
   bigValue: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, color: colors.ink, letterSpacing: -1, marginTop: 6 },

@@ -1,16 +1,15 @@
 /**
- * Trail page photo overlays (Trail page prototype board): PhotoViewer shows one photo on
- * a dark screen with who took it, where and their caption; StopPhotosSheet is the sheet
- * of every photo people posted at one stop, two to a row. Captions the app wrote itself
+ * The itinerary page's photo overlay: PhotoViewer shows one photo on a dark screen with
+ * who took it, where and their caption. Captions the app wrote itself
  * ("At <place>") are left out, since the place is already shown.
  */
-import { Image, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Image, Modal, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { X } from 'lucide-react-native'
 import type { TrailCreator, TrailPhoto } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { Avatar } from '@/components/PersonRow'
-import { colors, fonts, radius, text } from '@/theme/tokens'
+import { colors, fonts, text } from '@/theme/tokens'
 
 /** The photo's caption, unless it's the app's own "At <place>". */
 export function photoCaption(photo: TrailPhoto, placeName?: string | null): string | null {
@@ -73,66 +72,7 @@ export function PhotoViewer({ viewed, userId, onClose }: { viewed: ViewedPhoto |
   )
 }
 
-export function StopPhotosSheet({
-  placeName,
-  photos,
-  onClose,
-  onReport,
-}: {
-  /** The stop whose photos are open, or null when closed. */
-  placeName: string | null
-  photos: TrailPhoto[]
-  onClose: () => void
-  /** Long-press someone's photo to report it or block them. */
-  onReport: (photo: TrailPhoto) => void
-}) {
-  const { width } = useWindowDimensions()
-  const insets = useSafeAreaInsets()
-  const tile = (width - 40 - 10) / 2
-  return (
-    <Modal visible={placeName !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <View style={styles.sheet}>
-        <View style={styles.handle} />
-        <View style={styles.sheetHead}>
-          <View style={styles.flex}>
-            <AppText style={styles.sheetTitle}>{placeName}</AppText>
-            <AppText style={styles.sheetSub}>
-              {photos.length} {photos.length === 1 ? 'photo' : 'photos'} from people who went
-            </AppText>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={8} style={styles.sheetClose}>
-            <X size={18} strokeWidth={2.25} color={colors.ink} />
-          </Pressable>
-        </View>
-        <ScrollView contentContainerStyle={[styles.grid, { paddingBottom: insets.bottom + 40 }]}>
-          {photos.map((photo) => {
-            const caption = photoCaption(photo, placeName)
-            return (
-              <Pressable
-                key={photo.id}
-                style={{ width: tile, gap: 7 }}
-                onLongPress={() => onReport(photo)}
-                accessibilityHint="Long-press to report or block"
-              >
-                <Image source={{ uri: photo.url }} style={[styles.tile, { width: tile, height: tile * 1.25 }]} accessibilityIgnoresInvertColors />
-                <View style={styles.tileFoot}>
-                  {photo.uploader ? <Avatar person={photo.uploader} size={20} /> : null}
-                  <AppText style={styles.tileText}>
-                    <AppText style={styles.tileName}>{displayName(photo.uploader)}</AppText>
-                    {caption ? ` ${caption}` : ''}
-                  </AppText>
-                </View>
-              </Pressable>
-            )
-          })}
-        </ScrollView>
-      </View>
-    </Modal>
-  )
-}
-
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   dark: { flex: 1, backgroundColor: colors.ink, justifyContent: 'center', paddingHorizontal: 16 },
   close: {
     position: 'absolute',
@@ -150,15 +90,4 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.bold, fontSize: text.base, color: colors.white },
   where: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.lineStrong },
   note: { fontFamily: fonts.regular, fontSize: text.base, lineHeight: 22, color: colors.white, marginTop: 12 },
-  sheet: { flex: 1, backgroundColor: colors.white },
-  handle: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: colors.lineStrong, marginTop: 10 },
-  sheetHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 12 },
-  sheetTitle: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.ink, letterSpacing: -0.4 },
-  sheetSub: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted, marginTop: 2 },
-  sheetClose: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, columnGap: 10, paddingHorizontal: 20, paddingTop: 6 },
-  tile: { borderRadius: radius.md, backgroundColor: colors.sand },
-  tileFoot: { flexDirection: 'row', alignItems: 'flex-start', gap: 7 },
-  tileText: { flex: 1, fontFamily: fonts.regular, fontSize: text.sm, lineHeight: 18, color: colors.ink2 },
-  tileName: { fontFamily: fonts.bold, fontSize: text.sm, color: colors.ink },
 })

@@ -60,7 +60,7 @@ export function PhotoStrip({
   }
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.row}>
       {onAdd ? (
         <Pressable
           accessibilityRole="button"
@@ -93,10 +93,12 @@ export function PhotoStrip({
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 10, paddingTop: 10 },
+  /** Runs to the screen's edges, past the page's 20 pt margins. */
+  bleed: { marginHorizontal: -20 },
+  row: { gap: 8, paddingTop: 12, paddingHorizontal: 20 },
   add: {
-    width: 96,
-    height: 96,
+    width: 104,
+    height: 150,
     borderRadius: radius.small,
     borderWidth: 1.5,
     borderStyle: 'dashed',
@@ -107,5 +109,5 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   addLabel: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.crumbStrong },
-  photo: { width: 96, height: 96, borderRadius: radius.small, backgroundColor: colors.sand },
+  photo: { width: 120, height: 150, borderRadius: radius.small, backgroundColor: colors.sand },
 })

@@ -449,3 +449,15 @@ Status: owner decision, after trying a plainer map-and-list version the same day
   - no name field: the generated heading is saved as its name, so Saved, You, the map and Search match the page, and it updates when the stops change;
   - no description or to-do fields. Itineraries that already have a typed name, a description or to-dos keep them, on the page and when edited, and their old description and to-do fields still show so they can be cleared;
   - "Add details" is now "More options": cost, how you get to each stop, photos.
+
+## 2026-12-28 — Make is a list with a map (canvas board "Add an itinerary")
+
+Status: owner decision: "maybe it can look more like this with a map somewhere to see how the whole thing looks and to see if things are in the best order or far away from each other." Replaces the full-screen map with a search bar and sheet, and the separate finish step.
+
+- **From the board:** Cancel and an orange Post, the heading, numbered stops with Add note, "After Public Garden" with places to add, and Search places.
+- **The heading is still generated**; nobody types it. Notes are back, but only as an optional line per stop, as on the board. They use the existing `crumb` field.
+- **Added, the map:** it stays above the list while you scroll, with numbered stops and Apple's real routes, and redraws when stops are added, removed or reordered. Numbers only, since the list names the stops; tap for a full screen with names.
+- **Added, distances:** each stop says how far it is from the one before. A walk of 25 minutes or more is orange.
+- **Added, a shorter order:** offered when straight-line distances say it saves at least a fifth and a quarter mile, keeping the first stop first. Only when every leg is walked or biked and every stop has a pin. Those distances are never shown; Undo puts the order back.
+- **Why a place is suggested is always true:** "Maya went here next" (the next stop on a real itinerary with your last stop), "On an itinerary you saved", or its kind and distance from Apple. Suggestions use the last stop's position, never the person's.
+- **Post publishes directly.** Who can see it, category (guessed) and cost are behind the visibility label; Post opens them only when no category could be guessed. Leaving offers Save draft.

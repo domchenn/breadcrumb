@@ -1,55 +1,41 @@
 /**
- * Make a trail (the + in the tab bar), or edit one of yours (/make?id=…), as on the
- * prototype Make board. Full-screen Apple map: search above to add a place (before you
- * type, the list suggests Apple's cafés, parks, museums… near the middle of the map); the
- * map shows only your stops, numbered (owner, 2026-12-02: no + pins). Tap one to take it off.
- * Each stop in the sheet has a photo button: your own photos of the place (up to 4),
- * uploaded to the trail at that stop right after it's saved. With photos, it opens them
- * (StopPhotosSheet: see them large, remove, choose which is first, add more). The "New itinerary" sheet lists the stops in order with Apple's real
- * walking time between them (never straight lines), move up and remove. Next opens the
- * finish sheet (category guessed from the stops, who can see it, more options; no name,
- * description or to-dos to write, owner 2026-12-28: the heading is made by outingLabel;
- * Save draft / Publish), then a "Your itinerary is live" screen. Same data and rules as
- * before (features/make/draft.ts, POST / PUT /v1/trails).
+ * Make an itinerary (the + in the tab bar), or edit one of yours (/make?id=…), like the
+ * canvas board "Add an itinerary" (owner, 2026-12-28) with a map: Cancel and Post; the
+ * heading the app writes (nobody names it) and who can see it (opens OptionsSheet); a map
+ * of the stops with Apple's real routes, which redraws as you add and reorder (tap it for
+ * full screen); an offer to reorder when a clearly shorter order exists; the stops
+ * (StopList: drag to reorder, notes and photos are optional); then what might come next
+ * and Search places. Leaving offers Save draft. Same data and rules as before
+ * (features/make/draft.ts, POST / PUT /v1/trails); photos upload right after it's saved.
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ActivityIndicator, Alert, Image, Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated'
-import MapView, { Polyline, type Region } from 'react-native-maps'
-import { ChevronUp, ImagePlus, MapPin, Check, Plus, Search, X } from 'lucide-react-native'
+import { ChevronDown, Search, X } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
-import { StateView } from '@/components/StateView'
-import { DetailsSheet } from '@/features/make/DetailsSheet'
-import {
-  MAX_STOPS,
-  draftFromTrail,
-  editLosses,
-  emptyDraft,
-  plannedMinutes,
-  stopKey,
-  toSavePayload,
-  type StopDraft,
-  type TrailDraft,
-} from '@/features/make/draft'
-import { FinishSheet } from '@/features/make/FinishSheet'
-import { MadeScreen, type Made } from '@/features/make/MadeScreen'
-import { PlaceMarker } from '@/features/make/PlaceMarker'
-import { StopPhotosSheet } from '@/features/make/StopPhotosSheet'
-import { guessCategory, kindLabel } from '@/features/make/placeKinds'
-import { useNearbyPlaces } from '@/features/make/useNearbyPlaces'
-import { usePlaceSearch, type SearchRow } from '@/features/make/usePlaceSearch'
-import { LEG_ICONS } from '@/lib/legIcons'
 import { choosePhotoSource } from '@/components/choosePhotoSource'
+import { StateView } from '@/components/StateView'
+import { TrailMap } from '@/components/TrailMap'
 import { refreshCardPhotos } from '@/features/explore/FeedCard'
+import { MAX_STOPS, draftFromTrail, editLosses, emptyDraft, plannedMinutes, stopKey, toSavePayload, type StopDraft, type TrailDraft } from '@/features/make/draft'
+import { MadeScreen, type Made } from '@/features/make/MadeScreen'
+import { OptionsSheet, VISIBILITY_CHOICES } from '@/features/make/OptionsSheet'
+import { shorterOrder } from '@/features/make/order'
+import { guessCategory } from '@/features/make/placeKinds'
+import { PlacePicker } from '@/features/make/PlacePicker'
+import { PlaceRow } from '@/features/make/PlaceRow'
+import { StopList } from '@/features/make/StopList'
+import { StopPhotosSheet } from '@/features/make/StopPhotosSheet'
+import { StopSheet } from '@/features/make/StopSheet'
+import { lookUp, useNextPlaces, type NextPlace } from '@/features/make/useNextPlaces'
 import { pickPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
-import { formatMinutes, TRAVEL_LABELS, outingLabel } from '@/lib/trailFormat'
-import { routeMinutes, useStopRoutes } from '@/lib/travelRoutes'
-import { colors, fonts, text } from '@/theme/tokens'
+import { formatMinutes, outingLabel } from '@/lib/trailFormat'
+import { useStopRoutes } from '@/lib/travelRoutes'
+import { colors, display, floatShadow, system } from '@/theme/tokens'
 
 type Editing = {
   id: string
@@ -60,9 +46,6 @@ type Editing = {
   coverPhotoId: string | null
 }
 type Load = { status: 'loading' } | { status: 'ready'; draft: TrailDraft; editing: Editing | null } | { status: 'error'; message: string }
-
-/** Beacon Hill and Back Bay, zoomed in enough for the + places. */
-const BOSTON: Region = { latitude: 42.354, longitude: -71.072, latitudeDelta: 0.022, longitudeDelta: 0.022 }
 
 /** Your trail as a draft, or why it can't be edited. */
 async function loadForEditing(id: string, userId: string): Promise<Load> {
@@ -133,156 +116,143 @@ function Closable({ children }: { children: ReactNode }) {
   return (
     <View style={styles.flex}>
       {children}
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={[styles.glass, styles.close, styles.closeFloating, { top: insets.top + 8 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={[styles.close, { top: insets.top + 6 }]}>
         <X size={18} strokeWidth={2.4} color={colors.ink} />
       </Pressable>
     </View>
   )
 }
 
-/** Identifies a place across Apple's answers and your stops. */
-const placeId = (p: { placeName?: string; name?: string; latitude: number | null; longitude: number | null }) =>
-  p.latitude === null || p.longitude === null ? null : `${p.placeName ?? p.name}|${p.latitude.toFixed(5)}|${p.longitude.toFixed(5)}`
-
-/** A region that fits the stops (for editing), or Boston. */
-function regionFor(stops: StopDraft[]): Region {
-  const pts = stops.filter((s) => s.latitude !== null && s.longitude !== null)
-  if (pts.length === 0) return BOSTON
-  const lats = pts.map((s) => s.latitude!)
-  const lngs = pts.map((s) => s.longitude!)
-  const span = (a: number[]) => Math.max(0.012, (Math.max(...a) - Math.min(...a)) * 1.8)
-  return {
-    latitude: (Math.max(...lats) + Math.min(...lats)) / 2 - span(lats) * 0.15, // room for the sheet
-    longitude: (Math.max(...lngs) + Math.min(...lngs)) / 2,
-    latitudeDelta: span(lats),
-    longitudeDelta: span(lngs),
-  }
-}
-
 /** The heading the itinerary's page will show (outingLabel), also saved as its name. */
 const draftHeading = (draft: TrailDraft, minutes: number | null) =>
   outingLabel(minutes, draft.stops[0]?.neighborhood ?? null, draft.stops.length).slice(0, 120)
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-
 function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editing | null }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const map = useRef<MapView>(null)
+  const userId = useSession().session?.user.id ?? null
   const [draft, setDraft] = useState(initial)
-  const [region, setRegion] = useState<Region>(() => regionFor(initial.stops))
-  const [query, setQuery] = useState('')
-  const [focused, setFocused] = useState(false)
-  const [step, setStep] = useState<'stops' | 'finish' | 'made'>('stops')
-  const [detailsOpen, setDetailsOpen] = useState(false)
   const [busy, setBusy] = useState<'draft' | 'published' | 'unpublish' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [made, setMade] = useState<Made | null>(null)
+  const [picking, setPicking] = useState(false)
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  const [bigMap, setBigMap] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  /** The stop (key) open in StopSheet, and whether it opened from Add note. */
+  const [openStop, setOpenStop] = useState<{ key: string; typing: boolean } | null>(null)
   /** The stop (key) whose photos are open in StopPhotosSheet. */
   const [photoStop, setPhotoStop] = useState<string | null>(null)
-  /** The search row being looked up after a tap. */
-  const [resolving, setResolving] = useState<string | null>(null)
-  const nearby = useNearbyPlaces(region)
-  const search = usePlaceSearch(query, region)
-  const trimmed = query.trim()
+  /** The suggestion being looked up after a tap. */
+  const [adding, setAdding] = useState<string | null>(null)
+  /** The order before Reorder was tapped (stop keys), to undo it. */
+  const [undo, setUndo] = useState<{ before: string[]; after: string } | null>(null)
+
+  const { stops } = draft
+  const count = stops.length
+  const next = useNextPlaces(stops, userId)
 
   // Real routes between the stops (Apple), keyed by the stop they arrive at.
+  const mapStops = useMemo(() => stops.map((s) => ({ id: s.key, placeName: s.placeName, latitude: s.latitude, longitude: s.longitude })), [stops])
   const routes = useStopRoutes(
-    draft.stops.map((s, i) => ({ id: s.key, latitude: s.latitude, longitude: s.longitude, travelModeToStop: i === 0 ? null : s.travelMode })),
+    stops.map((s, i) => ({ id: s.key, latitude: s.latitude, longitude: s.longitude, travelModeToStop: i === 0 ? null : s.travelMode })),
   )
-  const legs = draft.stops.slice(1).map((s) => ({ mode: s.travelMode, route: routes[s.key] }))
+  const legs = stops.slice(1).map((s) => ({ mode: s.travelMode, route: routes[s.key] }))
   // Walking time only when every leg is walked and Apple has routed it; otherwise we don't know.
-  const walkMinutes =
-    legs.length > 0 && legs.every((l) => l.mode === 'walk' && l.route)
-      ? legs.reduce((n, l) => n + Math.max(1, Math.ceil(l.route!.seconds / 60)), 0)
-      : null
-  const minutes = plannedMinutes(draft.stops.length, walkMinutes)
-  const count = draft.stops.length
-  const summary =
-    count === 0
-      ? 'No stops yet'
-      : count === 1
-        ? '1 stop'
-        : [plural(count, 'stop'), walkMinutes !== null ? `${walkMinutes} min walking` : null, minutes ? `about ${formatMinutes(minutes)}` : null]
-            .filter(Boolean)
-            .join(' · ')
+  const walked = legs.length > 0 && legs.every((l) => l.mode === 'walk' && l.route)
+  const walkMinutes = walked ? legs.reduce((n, l) => n + Math.max(1, Math.ceil(l.route!.seconds / 60)), 0) : null
+  const walkMiles = walked ? legs.reduce((n, l) => n + l.route!.meters, 0) / 1609.344 : null
+  const minutes = plannedMinutes(count, walkMinutes)
+  const summary = [
+    count === 1 ? '1 stop' : `${count} stops`,
+    walkMiles !== null ? `${walkMiles.toFixed(1)} mi walk` : null,
+    count > 1 && minutes ? `about ${formatMinutes(minutes)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
-  const guessedCategory = guessCategory(draft.stops)
-  const category = draft.category ?? guessedCategory
+  const category = draft.category ?? guessCategory(stops)
   // Nobody names an itinerary: its heading is made from its length and where it starts, and
   // follows the stops as they change. A name someone typed on an older one is kept.
   const typedName = initial.title.trim() !== '' && initial.title !== draftHeading(initial, initial.durationMinutes)
   const heading = typedName ? initial.title : draftHeading(draft, minutes)
 
-  const added = useMemo(() => new Map(draft.stops.map((s, i) => [placeId(s), i] as const).filter(([k]) => k !== null)), [draft.stops])
-
-  const update = (patch: Partial<TrailDraft>) => setDraft((d) => ({ ...d, ...patch }))
-  const updateStop = (index: number, patch: Partial<StopDraft>) =>
-    setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? { ...s, ...patch } : s)) }))
-  const moveUp = (index: number) =>
-    setDraft((d) => {
-      if (index === 0) return d
-      const stops = [...d.stops]
-      ;[stops[index - 1], stops[index]] = [stops[index]!, stops[index - 1]!]
-      return { ...d, stops }
-    })
-  const removeAt = (index: number) => setDraft((d) => ({ ...d, stops: d.stops.filter((_, i) => i !== index) }))
-
-  function addPlace(place: { name: string; address?: string; latitude?: number; longitude?: number; neighborhood?: string | null; kind?: string | null }) {
-    if (draft.stops.length >= MAX_STOPS) {
-      Alert.alert(`${MAX_STOPS} stops is the most`, 'Take one off to add another.')
-      return
-    }
-    tapLight()
-    setDraft((d) => ({
-      ...d,
-      stops: [
-        ...d.stops,
-        {
-          key: stopKey(),
-          experienceId: null,
-          placeName: place.name,
-          address: place.address ?? '',
-          latitude: place.latitude ?? null,
-          longitude: place.longitude ?? null,
-          neighborhood: place.neighborhood ?? null,
-          kind: place.kind ?? null,
-          estimatedCost: null,
-          travelMode: 'walk',
-          crumb: '',
-          photos: [],
-        },
-      ],
-    }))
-    setQuery('')
-    // Bring a searched place into view if it's off the map.
-    if (place.latitude !== undefined && place.longitude !== undefined) {
-      const off = Math.abs(place.latitude - region.latitude) > region.latitudeDelta / 2 || Math.abs(place.longitude - region.longitude) > region.longitudeDelta / 2
-      if (off) map.current?.animateToRegion({ ...region, latitude: place.latitude, longitude: place.longitude }, 350)
-    }
-  }
-
-  function blur() {
-    Keyboard.dismiss()
-    setFocused(false)
-  }
-
-  function cancel() {
-    const changed = draft !== initial
-    if (!changed || step === 'made') return router.back()
-    Alert.alert(editing ? 'Discard your changes?' : 'Discard this itinerary?', undefined, [
-      { text: 'Keep editing', style: 'cancel' },
-      { text: 'Discard', style: 'destructive', onPress: () => router.back() },
-    ])
-  }
+  const order = stops.map((s) => s.key).join('|')
+  const shorter = useMemo(() => shorterOrder(stops), [stops])
+  const canUndo = undo !== null && undo.after === order
 
   const isEditing = editing !== null
   const published = editing?.status === 'published'
+  const canPost = count >= 2 && busy === null
+  const visibility = VISIBILITY_CHOICES.find((v) => v.value === draft.visibility)!.label
+  const lastPinned = [...stops].reverse().find((s) => s.latitude !== null && s.longitude !== null)
+  // More ideas while the list is short; then the stops need the room.
+  const shown = count === 0 ? 5 : count < 3 ? 2 : 1
+  const nextTitle = count > 0 ? `After ${stops[count - 1]!.placeName}` : 'Places to start'
+
+  const update = (patch: Partial<TrailDraft>) => setDraft((d) => ({ ...d, ...patch }))
+  const updateStop = (key: string, patch: Partial<StopDraft>) => setDraft((d) => ({ ...d, stops: d.stops.map((s) => (s.key === key ? { ...s, ...patch } : s)) }))
+  const setStops = (list: StopDraft[]) => update({ stops: list })
+
+  function addPlace(place: { name: string; address?: string; latitude?: number; longitude?: number; neighborhood?: string | null; kind?: string | null }) {
+    tapLight()
+    setDraft((d) =>
+      d.stops.length >= MAX_STOPS
+        ? d
+        : {
+            ...d,
+            stops: [
+              ...d.stops,
+              {
+                key: stopKey(),
+                experienceId: null,
+                placeName: place.name,
+                address: place.address ?? '',
+                latitude: place.latitude ?? null,
+                longitude: place.longitude ?? null,
+                neighborhood: place.neighborhood ?? null,
+                kind: place.kind ?? null,
+                estimatedCost: null,
+                travelMode: 'walk',
+                crumb: '',
+                photos: [],
+              },
+            ],
+          },
+    )
+  }
+
+  async function addNext(item: NextPlace) {
+    setAdding(item.key)
+    const place = await lookUp(item)
+    setAdding(null)
+    addPlace(place)
+  }
+
+  function reorder(list: StopDraft[]) {
+    tapLight()
+    setUndo({ before: stops.map((s) => s.key), after: list.map((s) => s.key).join('|') })
+    setStops(list)
+  }
+
+  function undoReorder() {
+    if (!undo) return
+    setStops([...stops].sort((a, b) => undo.before.indexOf(a.key) - undo.before.indexOf(b.key)))
+    setUndo(null)
+  }
+
+  function cancel() {
+    if (draft === initial || made) return router.back()
+    const canDraft = !published && count > 0
+    Alert.alert(isEditing ? 'Leave without saving?' : 'Leave this itinerary?', undefined, [
+      ...(canDraft ? [{ text: 'Save draft', onPress: () => confirmSave('draft') }] : []),
+      { text: 'Discard', style: 'destructive' as const, onPress: () => router.back() },
+      { text: 'Keep editing', style: 'cancel' as const },
+    ])
+  }
 
   async function save(status: 'draft' | 'published') {
     if (!api) return
-    if (status === 'published' && !category) return setError('Pick a category first.')
-    if (status === 'published' && category === 'other' && draft.customCategory.trim() === '') return setError('Name your category first.')
     setBusy(status)
     setError(null)
     try {
@@ -294,7 +264,6 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
       if (failed > 0) Alert.alert('Some photo changes didn’t save', 'Your itinerary is saved. Open it again to check its photos.')
       tapSuccess()
       setMade({ id: saved.id, status, visibility: draft.visibility, updated: published && status === 'published' })
-      setStep('made')
     } catch (err) {
       // save_trail()'s own messages (e.g. "Add at least 2 stops") come through the API.
       setError(err instanceof Error && err.message ? err.message : 'Couldn’t save. Check your connection and try again.')
@@ -303,21 +272,15 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     }
   }
 
-  /** Adds a photo to a stop: camera or library, shrunk to a clean JPEG on the phone. */
-  function addStopPhoto(index: number) {
-    choosePhotoSource(async (source) => {
-      const room = MAX_STOP_PHOTOS - (draft.stops[index]?.photos.length ?? 0)
-      if (room <= 0) return
-      const uris = await pickPhotos(source, room).catch(() => [] as string[])
-      if (uris === 'denied') {
-        Alert.alert(source === 'camera' ? 'Camera is off' : 'Photos are off', `Allow ${source === 'camera' ? 'camera' : 'photo'} access in Settings to add photos.`)
-        return
-      }
-      const added = uris.map((uri) => ({ key: `new:${stopKey()}`, uri, savedId: null }))
-      if (added.length > 0) {
-        setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? { ...s, photos: [...s.photos, ...added].slice(0, MAX_STOP_PHOTOS) } : s)) }))
-      }
-    }, draft.stops[index]?.placeName)
+  /** Post needs a category; it's guessed from the stops, so this rarely asks. */
+  function post() {
+    const missing = !category ? 'Pick a category, then post.' : category === 'other' && draft.customCategory.trim() === '' ? 'Name your category, then post.' : null
+    if (missing) {
+      setError(missing)
+      setOptionsOpen(true)
+      return
+    }
+    confirmSave('published')
   }
 
   function confirmSave(status: 'draft' | 'published') {
@@ -329,12 +292,28 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     } else void save(status)
   }
 
+  /** Adds photos to a stop: camera or library, shrunk to clean JPEGs on the phone. */
+  function addStopPhoto(stop: StopDraft) {
+    choosePhotoSource(async (source) => {
+      const room = MAX_STOP_PHOTOS - stop.photos.length
+      if (room <= 0) return
+      const uris = await pickPhotos(source, room).catch(() => [] as string[])
+      if (uris === 'denied') {
+        Alert.alert(source === 'camera' ? 'Camera is off' : 'Photos are off', `Allow ${source === 'camera' ? 'camera' : 'photo'} access in Settings to add photos.`)
+        return
+      }
+      const added = uris.map((uri) => ({ key: `new:${stopKey()}`, uri, savedId: null }))
+      if (added.length === 0) return
+      setDraft((d) => ({ ...d, stops: d.stops.map((s) => (s.key === stop.key ? { ...s, photos: [...s.photos, ...added].slice(0, MAX_STOP_PHOTOS) } : s)) }))
+    }, stop.placeName)
+  }
+
   async function unpublish() {
     if (!api || !editing) return
     setBusy('unpublish')
     try {
       await api.unpublishTrail(editing.id)
-      setDetailsOpen(false)
+      setOptionsOpen(false)
       router.back()
     } catch {
       Alert.alert('Couldn’t unpublish', 'Check your connection and try again.')
@@ -354,10 +333,10 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           setBusy('delete')
           try {
             await api.deleteTrail(editing.id)
-            setDetailsOpen(false)
+            setOptionsOpen(false)
             router.dismissAll()
           } catch {
-            Alert.alert('Couldn’t delete the trail', 'Check your connection and try again.')
+            Alert.alert('Couldn’t delete the itinerary', 'Check your connection and try again.')
             setBusy(null)
           }
         },
@@ -365,263 +344,153 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     ])
   }
 
-  // The list under the search box: what's around the map's middle, or what you typed.
-  const center = { latitude: region.latitude, longitude: region.longitude }
-  const listed: SearchRow[] =
-    trimmed.length >= 2
-      ? (search.rows ?? [])
-      : [...nearby]
-          .sort((a, b) => dist(a, center) - dist(b, center))
-          .map((p) => ({ key: placeId(p)!, title: p.name, subtitle: [kindLabel(p.kind), p.neighborhood].filter(Boolean).join(' · ') || p.address, place: p }))
-  /** The stop a row already is (same place, or same name for a suggestion not yet looked up). */
-  const stopIndexOf = (row: SearchRow) => {
-    const i = row.place ? added.get(placeId(row.place)) : undefined
-    return i ?? draft.stops.findIndex((st) => st.placeName === row.title)
-  }
-
-  async function pick(row: SearchRow) {
-    const i = stopIndexOf(row)
-    if (i >= 0) {
-      tapLight()
-      return removeAt(i)
-    }
-    setResolving(row.key)
-    const place = await search.resolve(row)
-    setResolving(null)
-    if (place) addPlace(place)
-    else Alert.alert('Couldn’t find that place', 'Try another result, or add it as your own place.')
-  }
-  const can = count >= 2
+  const openIndex = openStop ? stops.findIndex((s) => s.key === openStop.key) : -1
+  const photosOf = stops.find((s) => s.key === photoStop)
 
   return (
-    <View style={styles.flex}>
-      <MapView
-        ref={map}
-        style={StyleSheet.absoluteFill}
-        initialRegion={region}
-        onRegionChangeComplete={setRegion}
-        onPress={blur}
-        showsUserLocation
-        showsPointsOfInterests={false}
-        showsCompass={false}
-        pitchEnabled={false}
-        toolbarEnabled={false}
-      >
-        {draft.stops.map((s) => {
-          const route = routes[s.key]
-          return route ? (
-            <Fragment key={`route-${s.key}`}>
-              <Polyline coordinates={route.coordinates} strokeColor={colors.white} strokeWidth={8} lineCap="round" lineJoin="round" />
-              <Polyline coordinates={route.coordinates} strokeColor={colors.crumb} strokeWidth={4} lineCap="round" lineJoin="round" lineDashPattern={[0, 8]} />
-            </Fragment>
-          ) : null
-        })}
-        {draft.stops.map((s, i) =>
-          s.latitude !== null && s.longitude !== null ? (
-            <PlaceMarker key={`${placeId(s)}-${i + 1}`} name={s.placeName} latitude={s.latitude} longitude={s.longitude} number={i + 1} onPress={() => removeAt(i)} />
-          ) : null,
-        )}
-      </MapView>
-
-      <View style={[styles.top, { top: insets.top + 8 }]}>
-        <View style={styles.searchRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={cancel} style={[styles.glass, styles.close]}>
-            <X size={18} strokeWidth={2.4} color={colors.ink} />
-          </Pressable>
-          <View style={[styles.glass, styles.search]}>
-            <Search size={19} strokeWidth={2} color={colors.ink2} />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              onFocus={() => setFocused(true)}
-              placeholder="Add a place"
-              placeholderTextColor={colors.muted}
-              accessibilityLabel="Search for a place to add"
-              returnKeyType="search"
-              autoCorrect={false}
-              clearButtonMode="while-editing"
-              style={styles.searchInput}
-            />
-          </View>
-        </View>
-
-        {focused ? (
-          <Animated.View entering={FadeInDown.duration(200)} exiting={FadeOut.duration(150)} style={styles.results}>
-            <ScrollView keyboardShouldPersistTaps="handled" style={styles.resultsScroll}>
-              <AppText style={styles.resultsTitle}>{trimmed.length >= 2 ? 'RESULTS' : 'NEARBY'}</AppText>
-              {listed.map((row) => {
-                const i = stopIndexOf(row)
-                return (
-                  <Pressable
-                    key={row.key}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${i >= 0 ? 'Remove' : 'Add'} ${row.title}`}
-                    disabled={resolving !== null}
-                    onPress={() => void pick(row)}
-                    style={({ pressed }) => [styles.result, pressed && styles.pressed]}
-                  >
-                    <View style={styles.resultIcon}>
-                      <MapPin size={18} strokeWidth={2} color={colors.muted} />
-                    </View>
-                    <View style={styles.resultText}>
-                      <AppText style={styles.resultName} numberOfLines={1}>
-                        {row.title}
-                      </AppText>
-                      {row.subtitle ? (
-                        <AppText style={styles.resultMeta} numberOfLines={1}>
-                          {row.subtitle}
-                        </AppText>
-                      ) : null}
-                    </View>
-                    {resolving === row.key ? (
-                      <ActivityIndicator color={colors.muted} style={styles.toggle} />
-                    ) : (
-                      <View style={[styles.toggle, i >= 0 && styles.toggleOn]}>
-                        {i >= 0 ? <Check size={15} strokeWidth={3} color={colors.white} /> : <Plus size={12} strokeWidth={3} color={colors.ink} />}
-                      </View>
-                    )}
-                  </Pressable>
-                )
-              })}
-              {search.searching ? <ActivityIndicator color={colors.muted} style={styles.spinner} /> : null}
-              {trimmed.length >= 2 && !search.searching && listed.length === 0 ? (
-                <AppText style={styles.noResults}>No places match “{trimmed}”.</AppText>
-              ) : null}
-              {trimmed.length < 2 && listed.length === 0 ? (
-                <AppText style={styles.noResults}>
-                  {region.latitudeDelta > 0.05 ? 'Zoom in on the map to see places nearby, or type a name.' : 'Type a place, café or park.'}
-                </AppText>
-              ) : null}
-              {trimmed.length >= 2 ? (
-                <Pressable accessibilityRole="button" onPress={() => addPlace({ name: trimmed })} style={({ pressed }) => [styles.result, pressed && styles.pressed]}>
-                  <View style={styles.resultIcon}>
-                    <Plus size={16} strokeWidth={2.4} color={colors.muted} />
-                  </View>
-                  <View style={styles.resultText}>
-                    <AppText style={styles.resultName} numberOfLines={1}>
-                      Add “{trimmed}” as your own place
-                    </AppText>
-                    <AppText style={styles.resultMeta}>No address or map pin</AppText>
-                  </View>
-                </Pressable>
-              ) : null}
-            </ScrollView>
-          </Animated.View>
-        ) : null}
-      </View>
-
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]} accessibilityLabel="Your stops">
-        <View style={styles.handle} />
-        <View style={styles.sheetHead}>
-          <AppText style={styles.sheetTitle} accessibilityRole="header">
-            {isEditing ? 'Edit itinerary' : 'New itinerary'}
-          </AppText>
-          <AppText style={styles.sheetSummary} numberOfLines={1}>
-            {summary}
-          </AppText>
-        </View>
-        {count === 0 ? (
-          <AppText style={styles.empty}>Search above for a place to add. Add them in the order you’d walk.</AppText>
-        ) : null}
-        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-          {draft.stops.map((s, i) => {
-            const next = draft.stops[i + 1]
-            const route = next ? routes[next.key] : undefined
-            const LegIcon = next ? LEG_ICONS[next.travelMode] : null
-            const leg = !next ? null : route && next.travelMode === 'walk' ? routeMinutes(route, 'walk') : next.travelMode !== 'walk' ? TRAVEL_LABELS[next.travelMode] : null
-            const line = [kindLabel(s.kind), s.neighborhood].filter(Boolean).join(' · ') || s.address || (s.latitude === null ? 'Your own place' : '')
-            return (
-              <Animated.View key={s.key} entering={FadeIn.duration(250)} layout={LinearTransition.duration(220)}>
-                <View style={styles.stop}>
-                  <View style={styles.stopNumber}>
-                    <AppText style={styles.stopNumberText}>{i + 1}</AppText>
-                  </View>
-                  <View style={styles.resultText}>
-                    <AppText style={styles.stopName} numberOfLines={1}>
-                      {s.placeName}
-                    </AppText>
-                    {line ? (
-                      <AppText style={styles.resultMeta} numberOfLines={1}>
-                        {line}
-                      </AppText>
-                    ) : null}
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={s.photos.length > 0 ? `${s.photos.length} photos for ${s.placeName}. See and edit them` : `Add a photo of ${s.placeName}`}
-                    // With photos, open them (see, remove, choose the first); without, add one.
-                    onPress={() => (s.photos.length > 0 ? setPhotoStop(s.key) : addStopPhoto(i))}
-                    hitSlop={4}
-                    style={styles.iconButton}
-                  >
-                    {s.photos[0] ? (
-                      <View>
-                        <Image source={{ uri: s.photos[0].uri }} style={styles.stopThumb} accessibilityIgnoresInvertColors />
-                        {s.photos.length > 1 ? (
-                          <View style={styles.thumbCount}>
-                            <AppText style={styles.thumbCountText}>{s.photos.length}</AppText>
-                          </View>
-                        ) : null}
-                      </View>
-                    ) : (
-                      <ImagePlus size={18} strokeWidth={2.1} color={colors.ink2} />
-                    )}
-                  </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel="Move up" disabled={i === 0} onPress={() => moveUp(i)} hitSlop={4} style={styles.iconButton}>
-                    <ChevronUp size={17} strokeWidth={2.4} color={i === 0 ? colors.lineStrong : colors.ink2} />
-                  </Pressable>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${s.placeName}`} onPress={() => removeAt(i)} hitSlop={4} style={[styles.iconButton, styles.remove]}>
-                    <X size={14} strokeWidth={2.6} color={colors.ink2} />
-                  </Pressable>
-                </View>
-                {leg && LegIcon ? (
-                  <View style={styles.leg}>
-                    <LegIcon size={13} strokeWidth={2} color={colors.muted} />
-                    <AppText style={styles.legText}>{leg}</AppText>
-                  </View>
-                ) : null}
-              </Animated.View>
-            )
-          })}
-        </ScrollView>
+    <View style={[styles.flex, { paddingTop: insets.top }]}>
+      <View style={styles.bar}>
+        <Pressable accessibilityRole="button" onPress={cancel} hitSlop={12}>
+          <AppText style={styles.cancel}>Cancel</AppText>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ disabled: !can }}
-          onPress={() => {
-            if (!can) return
-            tapLight()
-            blur()
-            setError(null)
-            setStep('finish')
-          }}
-          style={[styles.next, can && styles.nextOn]}
+          accessibilityState={{ disabled: !canPost, busy: busy === 'published' }}
+          accessibilityHint={count < 2 ? 'Add at least 2 places first' : undefined}
+          disabled={!canPost}
+          onPress={post}
+          style={({ pressed }) => [styles.post, !canPost && styles.postOff, pressed && styles.pressed]}
         >
-          <AppText style={[styles.nextText, can && styles.nextTextOn]}>
-            {count === 0 ? 'Add at least 2 places' : count === 1 ? 'Add one more place' : 'Next'}
-          </AppText>
+          <AppText style={[styles.postText, !canPost && styles.postTextOff]}>{busy === 'published' ? 'Saving…' : published ? 'Update' : 'Post'}</AppText>
         </Pressable>
       </View>
 
-      {step === 'finish' ? (
-        <FinishSheet
-          draft={draft}
-          heading={heading}
-          category={category}
-          summary={summary}
-          published={published}
-          busy={busy === 'draft' || busy === 'published' ? busy : null}
-          error={error}
-          onCategory={(c) => update({ category: c })}
-          onCustomCategory={(customCategory) => update({ customCategory })}
-          onVisibility={(visibility) => update({ visibility })}
-          onDetails={() => setDetailsOpen(true)}
-          onSaveDraft={() => confirmSave('draft')}
-          onPublish={() => confirmSave('published')}
-          onBack={() => setStep('stops')}
-        />
+      <View style={styles.head}>
+        <AppText style={styles.heading} numberOfLines={2} accessibilityRole="header">
+          {count === 0 ? 'Where did you go?' : heading}
+        </AppText>
+        <View style={styles.metaRow}>
+          <AppText style={styles.meta} numberOfLines={1}>
+            {count === 0 ? 'Add places in the order you’d do them.' : summary}
+          </AppText>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Options. ${visibility} can see it`} onPress={() => setOptionsOpen(true)} hitSlop={12} style={styles.options}>
+            <AppText style={styles.optionsText}>{visibility}</AppText>
+            <ChevronDown size={15} strokeWidth={2.2} color={colors.ink} />
+          </Pressable>
+        </View>
+        {error && !optionsOpen ? (
+          <AppText style={styles.error} accessibilityRole="alert">
+            {error}
+          </AppText>
+        ) : null}
+      </View>
+
+      {lastPinned ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Open the map full screen" onPress={() => setBigMap(true)} style={styles.mapBox}>
+          <View pointerEvents="none">
+            <TrailMap stops={mapStops} routes={routes} interactive={false} names={false} style={styles.map} edgePadding={MAP_EDGE} />
+          </View>
+        </Pressable>
       ) : null}
 
-      {step === 'made' && made ? (
+      {canUndo || shorter ? (
+        <View style={styles.tip}>
+          <AppText style={styles.tipText}>{canUndo ? 'Reordered.' : 'There’s a shorter order for these stops.'}</AppText>
+          <Pressable accessibilityRole="button" onPress={canUndo ? undoReorder : () => shorter && reorder(shorter)} hitSlop={12}>
+            <AppText style={styles.tipAction}>{canUndo ? 'Undo' : 'Reorder'}</AppText>
+          </Pressable>
+        </View>
+      ) : null}
+
+      <ScrollView style={styles.flex} scrollEnabled={!dragging} contentContainerStyle={styles.list}>
+        <StopList
+          stops={stops}
+          routes={routes}
+          onReorder={setStops}
+          onOpen={(i) => setOpenStop({ key: stops[i]!.key, typing: false })}
+          onNote={(i) => setOpenStop({ key: stops[i]!.key, typing: true })}
+          // With photos, open them (see, remove, choose the first); without, add some.
+          onPhotos={(i) => (stops[i]!.photos.length > 0 ? setPhotoStop(stops[i]!.key) : addStopPhoto(stops[i]!))}
+          onDragging={setDragging}
+        />
+      </ScrollView>
+
+      <View style={[styles.next, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        {count >= MAX_STOPS ? (
+          <AppText style={styles.full}>{MAX_STOPS} stops is the most. Remove one to add another.</AppText>
+        ) : (
+          <>
+            {next.length > 0 ? (
+              <AppText style={styles.nextTitle} numberOfLines={1}>
+                {nextTitle}
+              </AppText>
+            ) : null}
+            {next.slice(0, shown).map((item) => (
+              <PlaceRow key={item.key} name={item.place.name} line={item.why} busy={adding === item.key} disabled={adding !== null} onPress={() => void addNext(item)} />
+            ))}
+            <Pressable accessibilityRole="search" accessibilityLabel="Search places" onPress={() => setPicking(true)} style={({ pressed }) => [styles.search, pressed && styles.pressed]}>
+              <Search size={18} strokeWidth={2} color={colors.ink2} />
+              <AppText style={styles.searchText}>Search places</AppText>
+            </Pressable>
+          </>
+        )}
+      </View>
+
+      <PlacePicker open={picking} title={nextTitle} next={next} near={lastPinned ? { latitude: lastPinned.latitude!, longitude: lastPinned.longitude! } : undefined} onPick={addPlace} onClose={() => setPicking(false)} />
+
+      <StopSheet
+        stop={stops[openIndex] ?? null}
+        previous={stops[openIndex - 1]?.placeName ?? null}
+        typing={openStop?.typing ?? false}
+        onChange={(patch) => openStop && updateStop(openStop.key, patch)}
+        onRemove={() => {
+          tapLight()
+          setStops(stops.filter((s) => s.key !== openStop?.key))
+          setOpenStop(null)
+        }}
+        onClose={() => setOpenStop(null)}
+      />
+
+      <StopPhotosSheet
+        open={photosOf !== undefined}
+        placeName={photosOf?.placeName ?? ''}
+        photos={photosOf?.photos ?? []}
+        max={MAX_STOP_PHOTOS}
+        coverKey={draft.coverKey}
+        onCover={(coverKey) => update({ coverKey })}
+        onChange={(photos) => photosOf && updateStop(photosOf.key, { photos })}
+        onAdd={() => photosOf && addStopPhoto(photosOf)}
+        onClose={() => setPhotoStop(null)}
+      />
+
+      <OptionsSheet
+        open={optionsOpen}
+        draft={draft}
+        category={category}
+        hadDescription={initial.description !== ''}
+        editing={editing?.status ?? null}
+        busy={busy !== null}
+        error={error}
+        onChange={(patch) => {
+          setError(null)
+          update(patch)
+        }}
+        onUnpublish={() => void unpublish()}
+        onDelete={confirmDelete}
+        onClose={() => {
+          setError(null)
+          setOptionsOpen(false)
+        }}
+      />
+
+      <Modal visible={bigMap} animationType="slide" onRequestClose={() => setBigMap(false)}>
+        <TrailMap stops={mapStops} routes={routes} showsUser style={styles.flex} edgePadding={BIG_MAP_EDGE} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Close the map" onPress={() => setBigMap(false)} style={[styles.close, { top: insets.top + 6 }]}>
+          <X size={20} strokeWidth={2.2} color={colors.ink} />
+        </Pressable>
+      </Modal>
+
+      {made ? (
         <MadeScreen
           made={made}
           name={heading}
@@ -633,42 +502,14 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           onDone={() => router.back()}
         />
       ) : null}
-
-      {(() => {
-        const index = draft.stops.findIndex((st) => st.key === photoStop)
-        const stop = draft.stops[index]
-        return (
-          <StopPhotosSheet
-            open={stop !== undefined}
-            placeName={stop?.placeName ?? ''}
-            photos={stop?.photos ?? []}
-            max={MAX_STOP_PHOTOS}
-            coverKey={draft.coverKey}
-            onCover={(coverKey) => update({ coverKey })}
-            onChange={(photos) => updateStop(index, { photos })}
-            onAdd={() => addStopPhoto(index)}
-            onClose={() => setPhotoStop(null)}
-          />
-        )
-      })()}
-
-      <DetailsSheet
-        open={detailsOpen}
-        draft={draft}
-        initial={initial}
-        editing={editing?.status ?? null}
-        busy={busy !== null}
-        onClose={() => setDetailsOpen(false)}
-        onDescription={(description) => update({ description })}
-        onStop={updateStop}
-        onCost={(cost) => update({ cost })}
-        onAddPhoto={addStopPhoto}
-        onUnpublish={() => void unpublish()}
-        onDelete={confirmDelete}
-      />
     </View>
   )
 }
+
+/** Numbers only on the small map: the list under it has the names. */
+const MAP_EDGE = { top: 28, right: 40, bottom: 28, left: 40 }
+/** Room for the stops' names around the pins. */
+const BIG_MAP_EDGE = { top: 100, right: 70, bottom: 90, left: 70 }
 
 /** Photos a creator can add to one stop while making a trail. */
 const MAX_STOP_PHOTOS = 4
@@ -716,94 +557,32 @@ async function syncStopPhotos(trailId: string, draft: TrailDraft, savedBefore: s
   return failed
 }
 
-/** Rough distance for sorting (degrees; fine across a few blocks). */
-const dist = (a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) =>
-  (a.latitude - b.latitude) ** 2 + ((a.longitude - b.longitude) * 0.74) ** 2
-
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.sand },
-  glass: {
-    backgroundColor: 'rgba(250,249,246,0.94)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.85)',
-    shadowColor: colors.ink,
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
-  },
-  close: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  closeFloating: { position: 'absolute', left: 12 },
-  top: { position: 'absolute', left: 12, right: 12, gap: 8, zIndex: 5 },
-  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, height: 46, paddingHorizontal: 14, borderRadius: 999 },
-  searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: text.md, color: colors.ink },
-  results: {
-    borderRadius: 18,
-    backgroundColor: colors.white,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 12 },
-  },
-  resultsScroll: { maxHeight: 360, paddingVertical: 6 },
-  resultsTitle: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 4, fontFamily: fonts.bold, fontSize: text.xs, letterSpacing: 0.5, color: colors.muted },
-  result: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
-  pressed: { backgroundColor: colors.paper },
-  resultIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
-  resultText: { flex: 1, minWidth: 0, gap: 2 },
-  resultName: { fontFamily: fonts.semibold, fontSize: text.base, color: colors.ink },
-  resultMeta: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
-  toggle: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.sand, alignItems: 'center', justifyContent: 'center' },
-  toggleOn: { backgroundColor: colors.ink },
-  spinner: { paddingVertical: 12 },
-  noResults: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14, fontFamily: fonts.regular, fontSize: 14, color: colors.ink2 },
-  sheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 4,
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    paddingTop: 8,
-    paddingHorizontal: 18,
-    gap: 10,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.14,
-    shadowRadius: 17,
-    shadowOffset: { width: 0, height: -10 },
-  },
-  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 5, backgroundColor: colors.lineStrong },
-  sheetHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  sheetTitle: { fontFamily: fonts.extrabold, fontSize: 20, letterSpacing: -0.4, color: colors.ink },
-  sheetSummary: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: text.sm, color: colors.muted },
-  empty: { paddingTop: 6, paddingBottom: 4, fontFamily: fonts.regular, fontSize: text.base, lineHeight: 22, color: colors.ink2 },
-  list: { maxHeight: 236, flexGrow: 0 },
-  stop: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
-  stopNumber: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5, borderColor: colors.crumb, alignItems: 'center', justifyContent: 'center' },
-  stopNumberText: { fontFamily: fonts.extrabold, fontSize: text.xs, color: colors.ink },
-  stopName: { fontFamily: fonts.bold, fontSize: text.md, color: colors.ink },
-  iconButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  remove: { backgroundColor: colors.sand },
-  stopThumb: { width: 30, height: 30, borderRadius: 8, backgroundColor: colors.sand },
-  thumbCount: {
-    position: 'absolute',
-    right: -5,
-    top: -5,
-    minWidth: 16,
-    height: 16,
-    paddingHorizontal: 3,
-    borderRadius: 8,
-    backgroundColor: colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  thumbCountText: { fontFamily: fonts.bold, fontSize: 10, color: colors.white },
-  leg: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 38, paddingVertical: 2 },
-  legText: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.muted },
-  next: { height: 54, borderRadius: 999, backgroundColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  nextOn: { backgroundColor: colors.ink },
-  nextText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.muted },
-  nextTextOn: { color: colors.white },
+  flex: { flex: 1, backgroundColor: colors.white },
+  pressed: { opacity: 0.7 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10 },
+  cancel: { ...system.regular, fontSize: 17, color: colors.ink },
+  post: { height: 40, paddingHorizontal: 20, borderRadius: 20, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
+  postOff: { backgroundColor: colors.sand },
+  postText: { ...system.semibold, fontSize: 16, color: colors.white },
+  postTextOff: { color: colors.muted },
+  head: { paddingHorizontal: 20, paddingBottom: 12, gap: 4 },
+  heading: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  meta: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  options: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  optionsText: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
+  error: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.crumbDeep },
+  mapBox: { marginHorizontal: 20, borderRadius: 16, overflow: 'hidden' },
+  map: { height: 180 },
+  tip: { marginHorizontal: 20, marginTop: 8, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.crumbTint, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tipText: { flex: 1, ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink },
+  tipAction: { ...system.semibold, fontSize: 14, color: colors.crumbStrong },
+  list: { paddingTop: 4, paddingBottom: 12 },
+  next: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.ink, backgroundColor: colors.white },
+  nextTitle: { ...system.semibold, fontSize: 14, lineHeight: 19, color: colors.ink2 },
+  search: { marginTop: 8, height: 50, borderRadius: 25, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
+  searchText: { ...system.regular, fontSize: 17, color: colors.muted },
+  full: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, paddingVertical: 10 },
+  close: { position: 'absolute', left: 16, width: 44, height: 44, borderRadius: 12, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...floatShadow },
 })

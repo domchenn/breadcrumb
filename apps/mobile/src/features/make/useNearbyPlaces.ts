@@ -1,8 +1,8 @@
 /**
- * The + places on Make a trail's map (prototype Make board): Apple's cafés, parks,
- * museums and other stop-worthy places around the middle of the map
- * (modules/apple-directions nearbyPlaces), asked 600 ms after the map stops moving and
- * only when zoomed in to a few blocks. Only that map point goes to Apple, never your
+ * Apple's cafés, parks, museums and other stop-worthy places around a point (Make: your
+ * last stop, for what might come next)
+ * (modules/apple-directions nearbyPlaces), asked 600 ms after the point stops changing and
+ * only for an area of a few blocks. Only that point goes to Apple, never your
  * location. Answers are kept per spot while the app runs. Empty on builds without it.
  */
 import { useEffect, useState } from 'react'

@@ -4,9 +4,10 @@
  * cycling and driving routes between them from Apple (`routes`, from useStopRoutes). Legs
  * without a real route get no line: never straight lines (PRD §5.5). `showsUser` shows your
  * blue dot, read on the phone only and never stored. Renders nothing without coordinates.
- * Used by TrailPage (still, at the top; full screen when tapped).
+ * Zooms again when the stops change. Used by TrailPage and Make (still, on the page; full
+ * screen when tapped).
  */
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import MapView, { Marker, Polyline, type LatLng } from 'react-native-maps'
 import type { TrailStop } from '@breadcrumb/contracts'
@@ -16,8 +17,11 @@ import { AppText } from './AppText'
 
 type Pin = { id: string; number: number; name: string; coordinate: LatLng }
 
+/** What the map needs of a stop: a trail's stops, or the stops of one being made. */
+export type MapStop = Pick<TrailStop, 'id' | 'placeName' | 'latitude' | 'longitude'>
+
 /** Stops with coordinates, numbered by their place in the trail. */
-export function mappableStops(stops: TrailStop[]): Pin[] {
+export function mappableStops(stops: MapStop[]): Pin[] {
   return stops.flatMap((stop, i) =>
     stop.latitude !== null && stop.longitude !== null
       ? [{ id: stop.id, number: i + 1, name: stop.placeName, coordinate: { latitude: stop.latitude, longitude: stop.longitude } }]
@@ -39,6 +43,9 @@ function labelAbove(pin: Pin, pins: Pin[]): boolean {
  */
 const BOX = { width: 132, height: 92 }
 
+/** How much of the map shows around a single stop. */
+const CLOSE = { latitudeDelta: 0.01, longitudeDelta: 0.01 }
+
 const EDGE = { top: 90, right: 50, bottom: 50, left: 50 }
 
 export function TrailMap({
@@ -48,8 +55,9 @@ export function TrailMap({
   style,
   edgePadding = EDGE,
   interactive = true,
+  names = true,
 }: {
-  stops: TrailStop[]
+  stops: MapStop[]
   /** Real walking, cycling and driving routes, keyed by the stop they arrive at. */
   routes?: Record<string, TravelRoute>
   showsUser?: boolean
@@ -57,22 +65,37 @@ export function TrailMap({
   edgePadding?: typeof EDGE
   /** False for a still map inside a scrolling page, so dragging it scrolls the page. */
   interactive?: boolean
+  /** False for numbers only, where a list beside the map names the stops. */
+  names?: boolean
 }) {
   const ref = useRef<MapView>(null)
   const pins = useMemo(() => mappableStops(stops), [stops])
-  if (pins.length === 0) return null
-
-  const first = pins[0]!.coordinate
-  const fit = () => {
-    if (pins.length > 1) ref.current?.fitToCoordinates(pins.map((p) => p.coordinate), { edgePadding, animated: false })
+  const ready = useRef(false)
+  const fit = (animated: boolean) => {
+    if (pins.length > 1) ref.current?.fitToCoordinates(pins.map((p) => p.coordinate), { edgePadding, animated })
+    else if (pins[0]) ref.current?.animateToRegion({ ...pins[0].coordinate, ...CLOSE }, animated ? 300 : 0)
   }
+
+  // Make adds, removes and reorders stops while the map is up: keep them all in view.
+  const places = pins.map((p) => `${p.coordinate.latitude},${p.coordinate.longitude}`).join('|')
+  useEffect(() => {
+    if (ready.current) fit(true)
+    // `places` captures what fitting depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [places])
+
+  if (pins.length === 0) return null
+  const first = pins[0]!.coordinate
 
   return (
     <MapView
       ref={ref}
       style={style}
-      initialRegion={{ ...first, latitudeDelta: 0.01, longitudeDelta: 0.01 }}
-      onMapReady={fit}
+      initialRegion={{ ...first, ...CLOSE }}
+      onMapReady={() => {
+        ready.current = true
+        fit(false)
+      }}
       showsUserLocation={showsUser}
       showsPointsOfInterests={false}
       showsCompass={false}
@@ -94,13 +117,14 @@ export function TrailMap({
       })}
       {pins.map((pin) => {
         const above = labelAbove(pin, pins)
-        const label = (
+        const label = names ? (
           <AppText style={styles.label} numberOfLines={2}>
             {pin.name}
           </AppText>
-        )
+        ) : null
         return (
-          <Marker key={pin.id} coordinate={pin.coordinate} tracksViewChanges={false}>
+          // Keyed by what it draws, since a still marker only draws once.
+          <Marker key={`${pin.id}-${pin.number}-${above}`} coordinate={pin.coordinate} tracksViewChanges={false}>
             <View collapsable={false} style={styles.marker} accessibilityLabel={`Stop ${pin.number}, ${pin.name}`}>
               <View style={[styles.labelSlot, styles.labelTop]}>{above ? label : null}</View>
               <View style={styles.pin}>

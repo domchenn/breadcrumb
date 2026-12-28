@@ -1,9 +1,9 @@
 /**
  * An itinerary's page, like the canvas board "Itinerary with map" (owner, 2026-12-28): the
  * map runs to the top of the screen (tap it for a full-screen one you can move) with Back,
- * Share and More over it. Then who posted it and a heading made from its length and
- * neighborhood (outingSentence; nobody writes a title), the day, how many would do it again
- * and Follow, then time, cost and getting around (ItineraryFacts). Then the stops with their photos (ItineraryStops) and
+ * Share and More over it. Then who posted it, the day and Follow in one row, a heading made from its length and
+ * neighborhood (outingSentence; nobody writes a title), how many would do it again, and
+ * a small line of time, cost and getting around (ItineraryFacts). Then the stops with their photos (ItineraryStops) and
  * who did it (ItineraryPeople). Open in Maps and Save stay at the bottom. Used by /trail/:id.
  */
 import { useState } from 'react'
@@ -157,30 +157,26 @@ export function TrailPage({
         )}
 
         <View style={styles.head}>
-          {creator ? (
-            <Pressable accessibilityRole="link" accessibilityLabel={`${own ? 'Your' : `${firstName(creator)}’s`} profile`} onPress={() => router.push(own ? '/me' : `/person/${creator.id}`)}>
-              <Avatar person={creator} size={44} />
-            </Pressable>
-          ) : null}
-          <View style={styles.headText}>
-            <AppText style={styles.heading} accessibilityRole="header">
-              {heading}
-            </AppText>
+          <View style={styles.who}>
+            {creator ? (
+              <Pressable accessibilityRole="link" accessibilityLabel={`${own ? 'Your' : `${firstName(creator)}’s`} profile`} onPress={() => router.push(own ? '/me' : `/person/${creator.id}`)}>
+                <Avatar person={creator} size={44} />
+              </Pressable>
+            ) : null}
             <AppText style={styles.day}>{dayLabel(trail.createdAt)}</AppText>
-            <View style={styles.socialRow}>
-              {social ? (
-                <>
-                  <CrumbMark size={20} filled={wouldAgainCrumbs(trail.rating)} />
-                  <AppText style={styles.social}>{social}</AppText>
-                </>
-              ) : (
-                <View style={styles.flex} />
-              )}
-              {creator && !own ? <FollowButton personId={creator.id} follows={follows} small /> : null}
-            </View>
+            {creator && !own ? <FollowButton personId={creator.id} follows={follows} small /> : null}
           </View>
+          <AppText style={styles.heading} accessibilityRole="header">
+            {heading}
+          </AppText>
+          {social ? (
+            <View style={styles.socialRow}>
+              <CrumbMark size={20} filled={wouldAgainCrumbs(trail.rating)} />
+              <AppText style={styles.social}>{social}</AppText>
+            </View>
+          ) : null}
+          <ItineraryFacts trail={trail} routes={routes} />
         </View>
-        <ItineraryFacts trail={trail} routes={routes} />
         {trail.description ? <AppText style={styles.description}>{trail.description}</AppText> : null}
 
         {total === 0 ? <AppText style={styles.empty}>This itinerary doesn’t have any stops yet.</AppText> : null}
@@ -308,11 +304,11 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
   map: { height: MAP_HEIGHT },
-  head: { flexDirection: 'row', gap: 14, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18 },
-  headText: { flex: 1, minWidth: 0 },
+  head: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   heading: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
-  day: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, marginTop: 8 },
-  socialRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  day: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  socialRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
   social: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   description: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, paddingHorizontal: 20, paddingBottom: 18 },
   empty: { ...system.regular, fontSize: 15, color: colors.muted, paddingHorizontal: 20, paddingBottom: 18 },

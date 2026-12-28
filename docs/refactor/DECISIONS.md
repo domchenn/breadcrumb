@@ -390,3 +390,35 @@ Status: owner decision ("it should be would do it again not rate out of 5"), App
 - **The board's confirmation says "It's in Saved, under Done."**, not "on your profile, under Done", because Done is a tab of Saved in the app. Its button is "See it in Saved".
 - **Left out for now:** the board's "Where you went" (mark stops skipped) and "Your photos". Skipped stops need a new table; rating photos need a decision on who may add photos to someone else's trail. Delete my rating stays (not on the board) so you can take a rating back.
 - **Order on staging and production:** apply the migration, then deploy the API, then ship the app. The API must not go first: it selects `sidequest_ratings.verdict` for trail pages and ratings, which fails until the column exists.
+
+## 2026-12-24 — The trail page keeps its route layout; Open in Maps replaces Start trail
+
+Status: owner decision, after comparing the Itinerary board page (#204) with the earlier trail page: "the screenshots are more intuitive; the only things we don't need are the title and Start trail, when we can just open it in Maps."
+
+- **Back from the earlier page:**
+  - the creator with Follow, and the cost · time · stops · walk row;
+  - The route: a map with stops numbered 1…N, then each stop with its crumbs, photos and the leg to the next stop with its mode (walk, bike, bus, T, ferry, drive);
+  - Ratings.
+- **Same layout on every trail (owner, same day):** there's no photo or map header. The creator's photos are a row right after the creator, and the route map always sits in The route.
+- **Gone:**
+  - the photo or map header;
+  - the title, both on the page and in the top bar;
+  - Start trail and the live run (timer, check-offs), which stay removed as in #204.
+- **Open in Maps** respects how the creator said to get to each stop instead of assuming walking (lib/mapsLinks.ts). Apple Maps or Google Maps, then:
+  - "The whole trail, in order" as one route, only when every leg uses the same mode and it isn't transit: neither app takes several stops for transit directions;
+  - each stop on its own, from the stop before it with that leg's mode (the first from where you are).
+- **Ratings** use "would do it again": "6 of 7", with a bar per answer counted from the reviews. Each review shows its answer, and older ratings keep their stars. "I did this" (finish, then Rate) lives in Ratings.
+- **The top line** is "6 of 7 would do it again · Category · Neighborhood". When you came from Home or Search, a line under it says which stop is also on a trail you saved.
+- **ItineraryPage (the board version) is removed.** This supersedes the "Itinerary and ratings" notes in 2026-12-23.
+
+## 2026-12-28 — Itinerary page follows the canvas board "Itinerary with map", with photos
+
+Status: owner decision, after trying a plainer map-and-list version the same day: "lets just do it like the right, but incorporate pictures." Replaces the 2026-12-24 layout ("The trail page keeps its route layout"); its Open in Maps rules stay.
+
+- **Map to the top of the screen**, muted Apple Maps: each stop is a numbered dot with its name, and Apple's real routes (never straight lines). It's still, so dragging scrolls the page; tapping opens a full-screen map you can move. Back, Share and More (Edit on your own) float over it, with no divider line; past the map they get a plain white backing.
+- **Header:** the creator's photo, username and Follow in one row (owner), then a generated sentence, "Maya spent half a day around Back Bay" (`outingSentence`). The board lists every stop there; the owner doesn't want the stops as the title, and nobody should have to name an itinerary. Then "2 of 3 would do it again".
+- **Three facts, always the same, in one small grey line** at the right, across from the day at the left (owner: useful, not the main thing): total time, cost per person, and getting around (the distance when every leg is routed, else the ways you travel). A dash when the creator didn't say.
+- **Stops:** name, street, how you get there from the last stop (kept from the earlier page: not everyone walks), and any note. Each has one small square photo at the right, the creator's first, with a count (owner: a row underneath made stops too tall). Tapping opens them large, to swipe through, delete or report. Add photo is on the square for the creator and anyone who saved, started or finished it (the API's rule).
+- **"3 people did this":** each person's answer, crumbs, note and the photos they took, then I did this. The bar per answer is gone.
+- **Bottom bar:** Open in Maps (orange) and Save.
+- **Make** still fills in a name by itself, because Saved, You, the map and Search still show names.

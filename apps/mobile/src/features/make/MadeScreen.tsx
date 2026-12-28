@@ -1,7 +1,7 @@
 /**
  * Make a trail's last step (prototype Make board, step 3): an orange check that pops in,
- * "Your trail is live" (or shared, saved as a draft, updated), the name and summary, then
- * "See it in My Trails" and Done. Covers the whole screen. Used by src/app/make.tsx.
+ * "Your itinerary is live" (or shared, saved as a draft, updated), the name and summary, then
+ * "See it in Saved" and Done. Covers the whole screen. Used by src/app/make.tsx.
  */
 import { StyleSheet, View } from 'react-native'
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
@@ -16,10 +16,10 @@ export type Made = { id: string; status: 'draft' | 'published'; visibility: Trai
 
 function madeTitle(made: Made): string {
   if (made.status === 'draft') return 'Saved as a draft'
-  if (made.updated) return 'Trail updated'
+  if (made.updated) return 'Itinerary updated'
   if (made.visibility === 'friends') return 'Shared with friends'
   if (made.visibility === 'close_friends') return 'Shared with Close Friends'
-  return 'Your trail is live'
+  return 'Your itinerary is live'
 }
 
 export function MadeScreen({ made, name, summary, onMyTrails, onDone }: { made: Made; name: string; summary: string; onMyTrails: () => void; onDone: () => void }) {
@@ -33,11 +33,11 @@ export function MadeScreen({ made, name, summary, onMyTrails, onDone }: { made: 
         {madeTitle(made)}
       </AppText>
       <AppText style={styles.summary}>
-        “{name}” · {summary}
+        {name} · {summary}
       </AppText>
       <View style={styles.actions}>
         <PressableScale accessibilityRole="button" onPress={onMyTrails} style={styles.primary}>
-          <AppText style={styles.primaryText}>See it in My Trails</AppText>
+          <AppText style={styles.primaryText}>See it in Saved</AppText>
         </PressableScale>
         <PressableScale accessibilityRole="button" onPress={onDone} style={styles.secondary}>
           <AppText style={styles.secondaryText}>Done</AppText>

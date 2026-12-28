@@ -5,10 +5,11 @@
  * map shows only your stops, numbered (owner, 2026-12-02: no + pins). Tap one to take it off.
  * Each stop in the sheet has a photo button: your own photos of the place (up to 4),
  * uploaded to the trail at that stop right after it's saved. With photos, it opens them
- * (StopPhotosSheet: see them large, remove, choose which is first, add more). The "New trail" sheet lists the stops in order with Apple's real
+ * (StopPhotosSheet: see them large, remove, choose which is first, add more). The "New itinerary" sheet lists the stops in order with Apple's real
  * walking time between them (never straight lines), move up and remove. Next opens the
- * finish sheet (name and category guessed from the stops, who can see it, details,
- * Save draft / Publish), then a "Your trail is live" screen. Same data and rules as
+ * finish sheet (category guessed from the stops, who can see it, more options; no name,
+ * description or to-dos to write, owner 2026-12-28: the heading is made by outingLabel;
+ * Save draft / Publish), then a "Your itinerary is live" screen. Same data and rules as
  * before (features/make/draft.ts, POST / PUT /v1/trails).
  */
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -36,7 +37,7 @@ import { FinishSheet } from '@/features/make/FinishSheet'
 import { MadeScreen, type Made } from '@/features/make/MadeScreen'
 import { PlaceMarker } from '@/features/make/PlaceMarker'
 import { StopPhotosSheet } from '@/features/make/StopPhotosSheet'
-import { guessCategory, guessName, kindLabel } from '@/features/make/placeKinds'
+import { guessCategory, kindLabel } from '@/features/make/placeKinds'
 import { useNearbyPlaces } from '@/features/make/useNearbyPlaces'
 import { usePlaceSearch, type SearchRow } from '@/features/make/usePlaceSearch'
 import { LEG_ICONS } from '@/lib/legIcons'
@@ -46,7 +47,7 @@ import { pickPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
-import { formatMinutes, TRAVEL_LABELS } from '@/lib/trailFormat'
+import { formatMinutes, TRAVEL_LABELS, outingLabel } from '@/lib/trailFormat'
 import { routeMinutes, useStopRoutes } from '@/lib/travelRoutes'
 import { colors, fonts, text } from '@/theme/tokens'
 
@@ -68,7 +69,7 @@ async function loadForEditing(id: string, userId: string): Promise<Load> {
   if (!api) return { status: 'error', message: 'The app isn’t set up yet.' }
   try {
     const trail = await api.getTrail(id)
-    if (!trail || trail.creator?.id !== userId) return { status: 'error', message: 'This trail isn’t yours, or it no longer exists.' }
+    if (!trail || trail.creator?.id !== userId) return { status: 'error', message: 'This itinerary isn’t yours, or it no longer exists.' }
     const [library, photoSet] = await Promise.all([api.getStopLibrary(id), api.getTrailPhotoSet(id).catch(() => ({ photos: [], coverPhotoId: null }))])
     const draft = draftFromTrail(trail, library)
     // Your photos at each stop (already in your order), so you can rearrange, remove and add.
@@ -111,8 +112,8 @@ export default function MakeScreen() {
       <Closable>
         <StateView
           kind="message"
-          title="Make a trail"
-          body="Log in to make your own trails."
+          title="Make an itinerary"
+          body="Log in to make your own itineraries."
           action={{ label: 'Log in', onPress: () => router.replace('/sign-in') }}
         />
       </Closable>
@@ -121,7 +122,7 @@ export default function MakeScreen() {
   if (!id) return <TrailMaker key={key} initial={emptyDraft()} editing={null} />
   const current = load?.key === key ? load.value : { status: 'loading' as const }
   if (current.status === 'loading') return <Closable><StateView kind="loading" /></Closable>
-  if (current.status === 'error') return <Closable><StateView kind="message" title="Can’t edit this trail" body={current.message} /></Closable>
+  if (current.status === 'error') return <Closable><StateView kind="message" title="Can’t edit this itinerary" body={current.message} /></Closable>
   return <TrailMaker key={key} initial={current.draft} editing={current.editing} />
 }
 
@@ -158,6 +159,10 @@ function regionFor(stops: StopDraft[]): Region {
   }
 }
 
+/** The heading the itinerary's page will show (outingLabel), also saved as its name. */
+const draftHeading = (draft: TrailDraft, minutes: number | null) =>
+  outingLabel(minutes, draft.stops[0]?.neighborhood ?? null, draft.stops.length).slice(0, 120)
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editing | null }) {
@@ -175,8 +180,6 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   const [made, setMade] = useState<Made | null>(null)
   /** The stop (key) whose photos are open in StopPhotosSheet. */
   const [photoStop, setPhotoStop] = useState<string | null>(null)
-  /** Whether the name field holds your own name (typed, or saved before) rather than the guess. */
-  const [named, setNamed] = useState(initial.title !== '')
   /** The search row being looked up after a tap. */
   const [resolving, setResolving] = useState<string | null>(null)
   const nearby = useNearbyPlaces(region)
@@ -206,11 +209,10 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 
   const guessedCategory = guessCategory(draft.stops)
   const category = draft.category ?? guessedCategory
-  const guessedName = guessName(draft.stops, category)
-  // Once you've typed in the name (or it was saved before), the field shows only what you
-  // typed, even empty; until then it shows the guess. Saving empty uses the guess.
-  const name = named ? draft.title : guessedName
-  const savedName = draft.title.trim() || guessedName
+  // Nobody names an itinerary: its heading is made from its length and where it starts, and
+  // follows the stops as they change. A name someone typed on an older one is kept.
+  const typedName = initial.title.trim() !== '' && initial.title !== draftHeading(initial, initial.durationMinutes)
+  const heading = typedName ? initial.title : draftHeading(draft, minutes)
 
   const added = useMemo(() => new Map(draft.stops.map((s, i) => [placeId(s), i] as const).filter(([k]) => k !== null)), [draft.stops])
 
@@ -268,7 +270,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   function cancel() {
     const changed = draft !== initial
     if (!changed || step === 'made') return router.back()
-    Alert.alert(editing ? 'Discard your changes?' : 'Discard this trail?', undefined, [
+    Alert.alert(editing ? 'Discard your changes?' : 'Discard this itinerary?', undefined, [
       { text: 'Keep editing', style: 'cancel' },
       { text: 'Discard', style: 'destructive', onPress: () => router.back() },
     ])
@@ -284,12 +286,12 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     setBusy(status)
     setError(null)
     try {
-      const body = toSavePayload({ ...draft, title: savedName || 'My trail', category, durationMinutes: minutes }, status)
+      const body = toSavePayload({ ...draft, title: heading, category, durationMinutes: minutes }, status)
       const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(body)
       const failed = await syncStopPhotos(saved.id, draft, editing?.savedPhotoIds ?? [])
       // Cards across the app show the new thumbnail and photos straight away.
       refreshCardPhotos(saved.id)
-      if (failed > 0) Alert.alert('Some photo changes didn’t save', 'Your trail is saved. Open it again to check its photos.')
+      if (failed > 0) Alert.alert('Some photo changes didn’t save', 'Your itinerary is saved. Open it again to check its photos.')
       tapSuccess()
       setMade({ id: saved.id, status, visibility: draft.visibility, updated: published && status === 'published' })
       setStep('made')
@@ -342,7 +344,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 
   function confirmDelete() {
     if (!editing) return
-    Alert.alert('Delete this trail?', 'Its stops, crumbs, everyone’s progress, reviews and photos go with it. This can’t be undone.', [
+    Alert.alert('Delete this itinerary?', 'Its stops, everyone’s progress, reviews and photos go with it. This can’t be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -512,7 +514,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
         <View style={styles.handle} />
         <View style={styles.sheetHead}>
           <AppText style={styles.sheetTitle} accessibilityRole="header">
-            {isEditing ? 'Edit trail' : 'New trail'}
+            {isEditing ? 'Edit itinerary' : 'New itinerary'}
           </AppText>
           <AppText style={styles.sheetSummary} numberOfLines={1}>
             {summary}
@@ -603,16 +605,12 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
       {step === 'finish' ? (
         <FinishSheet
           draft={draft}
-          name={name}
+          heading={heading}
           category={category}
           summary={summary}
           published={published}
           busy={busy === 'draft' || busy === 'published' ? busy : null}
           error={error}
-          onName={(title) => {
-            setNamed(true)
-            update({ title })
-          }}
           onCategory={(c) => update({ category: c })}
           onCustomCategory={(customCategory) => update({ customCategory })}
           onVisibility={(visibility) => update({ visibility })}
@@ -626,7 +624,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
       {step === 'made' && made ? (
         <MadeScreen
           made={made}
-          name={savedName}
+          name={heading}
           summary={summary}
           onMyTrails={() => {
             router.back()
@@ -657,6 +655,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
       <DetailsSheet
         open={detailsOpen}
         draft={draft}
+        initial={initial}
         editing={editing?.status ?? null}
         busy={busy !== null}
         onClose={() => setDetailsOpen(false)}

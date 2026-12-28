@@ -445,4 +445,7 @@ Status: owner decision, after trying a plainer map-and-list version the same day
 - **Stops:** name, street, how you get there from the last stop (kept from the earlier page: not everyone walks), and any note. Each has one small square photo at the right, the creator's first, with a count (owner: a row underneath made stops too tall). Tapping opens them large, to swipe through, delete or report. Add photo is on the square for the creator and anyone who saved, started or finished it (the API's rule).
 - **"3 people did this":** each person's answer, crumbs, note and the photos they took, then I did this. The bar per answer is gone.
 - **Bottom bar:** Open in Maps (orange) and Save.
-- **Make** still fills in a name by itself, because Saved, You, the map and Search still show names.
+- **Make asks for less (owner, same day: titles, descriptions and things to do or see add friction).** Making an itinerary is places, photos, category (guessed) and who can see it:
+  - no name field: the generated heading is saved as its name, so Saved, You, the map and Search match the page, and it updates when the stops change;
+  - no description or to-do fields. Itineraries that already have a typed name, a description or to-dos keep them, on the page and when edited, and their old description and to-do fields still show so they can be cleared;
+  - "Add details" is now "More options": cost, how you get to each stop, photos.

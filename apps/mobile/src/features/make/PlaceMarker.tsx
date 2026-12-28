@@ -38,7 +38,8 @@ export function PlaceMarker({
       accessibilityLabel={number !== null ? `Remove ${name}` : `Add ${name}`}
       zIndex={number !== null ? 5 : 2}
     >
-      <View style={styles.box}>
+      {/* Not collapsable: flattened away, the marker would sit off its place (see TrailMap). */}
+      <View collapsable={false} style={styles.box}>
         <View style={styles.dotArea}>
           {number !== null ? (
             <View style={styles.added}>

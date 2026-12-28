@@ -1,8 +1,9 @@
 /**
- * An itinerary's page (owner, 2026-12-28). There's no title to write: the heading is made
+ * An itinerary's page (owner, 2026-12-28). Who posted it, with Follow, comes first.
+ * There's no title to write: the heading is made
  * from its length and neighborhood ("A couple of hours around Back Bay", outingLabel), with
  * the facts in one line. Then the map with stops 1…N, the same stops as a numbered list
- * (TrailStops), and at the bottom who did it, how they rated it and everyone's photos
+ * (TrailStops), and at the bottom how the people who did it rated it and everyone's photos
  * (TrailRatings). Share and Open in Maps stay at the bottom of the screen. Used by /trail/:id.
  */
 import { useState } from 'react'
@@ -14,7 +15,9 @@ import { Bookmark, ChevronLeft, MoreHorizontal, Navigation, Pencil, Share as Sha
 import type { TrailDetail, TrailPhoto, TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { IconButton } from '@/components/IconButton'
+import { Avatar } from '@/components/PersonRow'
 import { mappableStops, TrailMap } from '@/components/TrailMap'
+import { FollowButton } from '@/features/people/FollowButton'
 import { useFollowing } from '@/features/people/useFollowing'
 import { showContentActions } from '@/features/reports/contentActions'
 import { api } from '@/lib/api'
@@ -22,10 +25,10 @@ import { config } from '@/lib/config'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { routedMode, useStopRoutes, type TravelRoute } from '@/lib/travelRoutes'
-import { categoryLabel, formatCost, formatMinutes, outingLabel, stopCount } from '@/lib/trailFormat'
+import { categoryLabel, dayLabel, formatCost, formatMinutes, outingLabel, stopCount } from '@/lib/trailFormat'
 import { colors, fonts, text } from '@/theme/tokens'
 import { OpenInMapsSheet } from './OpenInMapsSheet'
-import { PhotoViewer, StopPhotosSheet, type ViewedPhoto } from './PhotoViewer'
+import { displayName, PhotoViewer, StopPhotosSheet, type ViewedPhoto } from './PhotoViewer'
 import { TrailRatings } from './TrailRatings'
 import { TrailStops } from './TrailStops'
 import { useTrailActions } from './useTrailActions'
@@ -135,6 +138,20 @@ export function TrailPage({
       <StatusBar style="dark" />
       <ScrollView style={{ marginTop: barHeight }} contentContainerStyle={{ paddingBottom: 130 + insets.bottom }}>
         <View style={styles.head}>
+          {trail.creator ? (
+            <View style={styles.creator}>
+              <Pressable accessibilityRole="link" onPress={() => router.push(`/person/${trail.creator!.id}`)} style={styles.creatorLink}>
+                <Avatar person={trail.creator} size={40} />
+                <View style={styles.creatorText}>
+                  <AppText style={styles.creatorName} numberOfLines={1}>
+                    {own ? 'You' : displayName(trail.creator)}
+                  </AppText>
+                  <AppText style={styles.creatorSub}>{dayLabel(trail.createdAt)}</AppText>
+                </View>
+              </Pressable>
+              {!own ? <FollowButton personId={trail.creator.id} follows={follows} small /> : null}
+            </View>
+          ) : null}
           <AppText style={styles.heading} accessibilityRole="header">
             {outingLabel(trail.estimatedMinutes, trail.neighborhood, total)}
           </AppText>
@@ -184,7 +201,6 @@ export function TrailPage({
           <TrailRatings
             trail={trail}
             userId={userId}
-            follows={follows}
             did={own ? null : { label: finishing ? 'One moment…' : didLabel, busy: finishing, onPress: () => void didThis() }}
             photos={photos.photos}
             photoError={photos.error}
@@ -276,6 +292,11 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
   head: { paddingHorizontal: 20, paddingTop: 16, gap: 8 },
+  creator: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  creatorLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  creatorText: { flex: 1, minWidth: 0, gap: 1 },
+  creatorName: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
+  creatorSub: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
   heading: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 33, letterSpacing: -0.8, color: colors.ink },
   facts: { fontFamily: fonts.regular, fontSize: text.base, lineHeight: 21, color: colors.ink2 },
   hit: { fontFamily: fonts.regular, fontSize: text.sm, lineHeight: 19, color: colors.ink2 },

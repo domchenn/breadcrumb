@@ -5,6 +5,7 @@
 export * from './values.js'
 export * from './trails.js'
 export * from './profiles.js'
+export * from './saved-places.js'
 export * from './progress.js'
 export * from './trail-writes.js'
 export * from './ratings.js'

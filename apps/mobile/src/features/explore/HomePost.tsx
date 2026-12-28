@@ -1,12 +1,11 @@
 /**
- * One post on Home (the App board "Home"): the person's photo, "Maya went to Tatte, the
- * Public Garden, then Trident Booksellers" (a stop that's also on a trail you saved in
- * orange, with "Includes …, on your saved trail …" under it), which people you follow did
- * it, the day, a bookmark and, when the trail has three or more photos, three of them
- * edge to edge. Used by HomeFeed for posts from people you follow and from locals (those
- * get a Follow link next to the neighborhood instead of the day).
+ * One itinerary card on Home (owner, 2026-12-24), in a two-per-row grid or a sideways row:
+ * a picture first (the cover, else the creator's photo, else anyone's, else the route map
+ * with a dot per stop) with a bookmark on it, then who and the day (or time and distance),
+ * then the stops instead of a title ("Tatte → Public Garden +2 more"). A stop that's also
+ * on an itinerary you saved is orange and always shown, with "On your saved itinerary …"
+ * under it. Then who you follow did it, or "2 of 3 would do it again". Used by HomeFeed.
  */
-import { Fragment } from 'react'
 import { Image, Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Bookmark } from 'lucide-react-native'
@@ -14,6 +13,7 @@ import type { FeedTrail, TrailCreator } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
+import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
 import type { SavedStatus } from '@/features/explore/trailData'
 import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
@@ -32,9 +32,20 @@ export function joinNames(names: string[]): string {
 
 export type PostOverlap = { stop: string; savedTitle: string }
 
+/** Most stops named on a card before "+N more". */
+const SHOWN_STOPS = 2
+
+/** The stops to name: the first two, but the saved-trail stop always makes the cut. */
+function shownStops(names: string[], hit: string | null): { names: string[]; more: number } {
+  let shown = names.slice(0, SHOWN_STOPS)
+  if (hit && names.includes(hit) && !shown.includes(hit)) shown = [...shown.slice(0, SHOWN_STOPS - 1), hit]
+  return { names: shown, more: names.length - shown.length }
+}
+
 export function HomePost({
   trail,
   person,
+  width,
   overlap,
   doneBy,
   when,
@@ -44,6 +55,8 @@ export function HomePost({
 }: {
   trail: FeedTrail
   person: TrailCreator
+  /** The card's width (half the row). */
+  width: number
   overlap: PostOverlap | null
   /** First names of people you follow who finished it. */
   doneBy: string[]
@@ -57,102 +70,117 @@ export function HomePost({
   const router = useRouter()
   const photos = useCardPhotos(trail.id)
   const who = firstName(person)
-  const names = trail.places.map((p) => p.name)
-  /** Everyone's answer, not just the people you follow: "6 of 7 would do it again". */
+  const stops = shownStops(
+    trail.places.map((p) => p.name),
+    overlap?.stop ?? null,
+  )
   const again = wouldAgainLabel(trail.rating)
+  const picture =
+    trail.coverImageUrl ?? photos?.find((p) => p.uploader?.id === person.id)?.url ?? photos?.[0]?.url ?? null
+  const height = Math.round(width * 0.95)
   const open = () =>
     router.push(overlap ? { pathname: '/trail/[id]', params: { id: trail.id, hit: overlap.stop, list: overlap.savedTitle } } : `/trail/${trail.id}`)
   const saveLabel = saved === 'in_progress' ? 'Started, open it' : saved ? 'Saved' : 'Save itinerary'
+  const label = [`${who}: ${trail.places.map((p) => p.name).join(', ')}`, when].filter(Boolean).join(', ')
 
   return (
-    <View style={styles.post}>
-      <View style={styles.row}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${who}’s profile`} onPress={() => router.push(`/person/${person.id}`)} style={styles.avatar}>
-          <Avatar person={person} size={40} />
-        </Pressable>
-        <View style={styles.body}>
-          <Pressable accessibilityRole="link" onPress={open} style={({ pressed }) => pressed && styles.pressed}>
-            <AppText style={styles.title}>
-              {who} went to{' '}
-              {names.length === 0
-                ? trail.title
-                : names.map((name, i) => (
-                    <Fragment key={`${i}-${name}`}>
-                      {i === 0 ? '' : i === names.length - 1 ? ', then ' : ', '}
-                      <AppText style={[styles.title, overlap?.stop === name && styles.hit]}>{name}</AppText>
-                    </Fragment>
-                  ))}
-            </AppText>
-          </Pressable>
-          {overlap ? (
-            <AppText style={[styles.small, styles.wide]}>
-              Includes {overlap.stop}, on your saved trail <AppText style={styles.strong}>{overlap.savedTitle}</AppText>
-            </AppText>
-          ) : null}
-          {doneBy.length > 0 ? (
-            <View style={[styles.done, styles.wide]}>
-              <CrumbMark size={18} filled={wouldAgainCrumbs(trail.rating)} />
-              <AppText style={[styles.small, styles.doneText]}>
-                {joinNames(doneBy)} did this.{again ? ` ${again}.` : ''}
-              </AppText>
-            </View>
-          ) : null}
-          {when || follow ? (
-            <View style={styles.whenRow}>
-              {when ? <AppText style={styles.when}>{when}</AppText> : null}
-              {follow ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: follow.on, busy: follow.busy }}
-                  accessibilityLabel={follow.on ? `Following ${who}` : `Follow ${who}`}
-                  disabled={follow.busy}
-                  onPress={follow.onPress}
-                  hitSlop={{ top: 13, bottom: 13 }}
-                  style={when ? styles.followGap : null}
-                >
-                  <AppText style={styles.follow}>{follow.on ? 'Following' : 'Follow'}</AppText>
-                </Pressable>
-              ) : null}
-            </View>
-          ) : null}
+    <View style={{ width }}>
+      <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={open} style={({ pressed }) => pressed && styles.pressed}>
+        <View style={[styles.picture, { height }]}>
+          {picture ? (
+            <Image source={{ uri: picture }} style={styles.fill} accessibilityIgnoresInvertColors />
+          ) : (
+            <TrailThumb id={trail.id} category={trail.category} places={trail.places} width={width} height={height} corner={0} />
+          )}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={saveLabel} accessibilityState={{ selected: saved !== null }} onPress={onToggleSave} style={styles.save}>
-          <Bookmark size={22} strokeWidth={1.9} color={colors.ink} fill={saved ? colors.ink : 'transparent'} />
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={saveLabel}
+        accessibilityState={{ selected: saved !== null }}
+        onPress={onToggleSave}
+        hitSlop={6}
+        style={styles.save}
+      >
+        <Bookmark size={18} strokeWidth={2} color={colors.ink} fill={saved ? colors.ink : 'transparent'} />
+      </Pressable>
+
+      <View style={styles.byline}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${who}’s profile`} onPress={() => router.push(`/person/${person.id}`)} hitSlop={6}>
+          <Avatar person={person} size={22} />
         </Pressable>
+        <AppText style={styles.who} numberOfLines={1}>
+          <AppText style={styles.whoName}>{who}</AppText>
+          {when ? ` · ${when}` : ''}
+        </AppText>
+        {follow ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: follow.on, busy: follow.busy }}
+            accessibilityLabel={follow.on ? `Following ${who}` : `Follow ${who}`}
+            disabled={follow.busy}
+            onPress={follow.onPress}
+            hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }}
+          >
+            <AppText style={styles.follow}>{follow.on ? 'Following' : 'Follow'}</AppText>
+          </Pressable>
+        ) : null}
       </View>
-      {photos && photos.length >= 3 ? (
-        <Pressable accessibilityRole="link" accessibilityLabel={`Photos from ${trail.title}`} onPress={open} style={styles.photos}>
-          {photos.slice(0, 3).map((p) => (
-            <Image key={p.id} source={{ uri: p.url }} accessibilityIgnoresInvertColors style={styles.photo} />
-          ))}
-        </Pressable>
-      ) : (
-        <View style={styles.end} />
-      )}
+
+      <Pressable onPress={open} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <AppText style={styles.stops} numberOfLines={3}>
+          {stops.names.length === 0
+            ? trail.title
+            : stops.names.map((name, i) => (
+                <AppText key={`${i}-${name}`} style={[styles.stops, overlap?.stop === name && styles.hit]}>
+                  {i > 0 ? ' → ' : ''}
+                  {name}
+                </AppText>
+              ))}
+          {stops.more > 0 ? <AppText style={styles.more}> +{stops.more} more</AppText> : null}
+        </AppText>
+      </Pressable>
+      {overlap ? (
+        <AppText style={styles.small} numberOfLines={1}>
+          On your saved itinerary <AppText style={styles.strong}>{overlap.savedTitle}</AppText>
+        </AppText>
+      ) : null}
+      {doneBy.length > 0 || again ? (
+        <View style={styles.done}>
+          <CrumbMark size={14} filled={wouldAgainCrumbs(trail.rating)} />
+          <AppText style={styles.doneText} numberOfLines={2}>
+            {doneBy.length > 0 ? `${joinNames(doneBy)} did this` : again}
+          </AppText>
+        </View>
+      ) : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  post: { paddingTop: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  row: { flexDirection: 'row', gap: 12, paddingHorizontal: 20 },
-  avatar: { borderRadius: 20, alignSelf: 'flex-start' },
-  body: { flex: 1, minWidth: 0 },
-  pressed: { opacity: 0.7 },
-  title: { fontFamily: display.semibold, fontSize: 21, lineHeight: 24, letterSpacing: display.tracking(21), color: colors.ink },
+  pressed: { opacity: 0.8 },
+  picture: { borderRadius: 14, overflow: 'hidden', backgroundColor: colors.sand },
+  fill: { width: '100%', height: '100%' },
+  save: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  byline: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 9 },
+  who: { ...system.regular, flex: 1, fontSize: 13, lineHeight: 17, color: colors.muted },
+  whoName: { ...system.semibold, color: colors.ink },
+  follow: { ...system.semibold, fontSize: 13, lineHeight: 17, color: colors.ink, textDecorationLine: 'underline' },
+  stops: { fontFamily: display.semibold, fontSize: 17, lineHeight: 20, letterSpacing: display.tracking(17), color: colors.ink, marginTop: 5 },
   hit: { color: colors.crumbStrong },
-  /** The board lets these lines run under the bookmark (margin-right -38). */
-  wide: { marginRight: -38 },
-  small: { ...system.regular, fontSize: 13, lineHeight: 17, color: colors.ink2, marginTop: 7 },
+  more: { ...system.regular, fontSize: 14, color: colors.muted },
+  small: { ...system.regular, fontSize: 12, lineHeight: 16, color: colors.ink2, marginTop: 4 },
   strong: { ...system.semibold, color: colors.ink },
-  done: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 7 },
-  doneText: { flex: 1, marginTop: 0 },
-  whenRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
-  when: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.muted },
-  followGap: { marginLeft: 12 },
-  follow: { ...system.semibold, fontSize: 14, lineHeight: 19, color: colors.ink, textDecorationLine: 'underline' },
-  save: { width: 44, height: 44, marginTop: -10, marginRight: -11, marginLeft: -6, alignItems: 'center', justifyContent: 'center' },
-  photos: { flexDirection: 'row', gap: 2, marginTop: 14 },
-  photo: { flex: 1, height: 128, backgroundColor: colors.sand },
-  end: { height: 17 },
+  done: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  doneText: { ...system.regular, flex: 1, fontSize: 12, lineHeight: 16, color: colors.ink2 },
 })

@@ -1,7 +1,8 @@
 /**
  * Where you are, for Explore's Closest sort: asks for location while the app is open
  * (when-in-use) and reads it once. The position is used on the phone only, kept in
- * memory, never stored or sent (owner's privacy rule for location).
+ * memory, never stored or sent to Breadcrumb (owner's privacy rule for location). Home's
+ * city name comes from the phone's own geocoder (cityOf).
  */
 import * as Location from 'expo-location'
 
@@ -22,4 +23,10 @@ export async function getHereIfAllowed(): Promise<Here | null> {
   if (!permission?.granted) return null
   const last = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60_000 }).catch(() => null)
   return last ? { latitude: last.coords.latitude, longitude: last.coords.longitude } : null
+}
+
+/** The city (or town) you're in, from the phone's geocoder; null when it can't tell. Never stored. */
+export async function cityOf(here: Here): Promise<string | null> {
+  const [place] = await Location.reverseGeocodeAsync(here).catch(() => [])
+  return place?.city ?? place?.subregion ?? null
 }

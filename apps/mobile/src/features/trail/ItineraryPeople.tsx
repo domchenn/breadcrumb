@@ -14,6 +14,7 @@ import { Avatar } from '@/components/PersonRow'
 import { firstName } from '@/features/explore/HomePost'
 import { verdictOf } from '@/lib/verdict'
 import { colors, display, system } from '@/theme/tokens'
+import type { ViewedPhotos } from './PhotoViewer'
 
 const FIRST = 5
 
@@ -30,7 +31,7 @@ export function ItineraryPeople({
   photos: TrailPhoto[]
   /** "I did this" / "Rate it" / "Edit your rating"; null on your own itinerary. */
   did: { label: string; busy: boolean; onPress: () => void } | null
-  onView: (photo: TrailPhoto) => void
+  onView: (viewed: ViewedPhotos) => void
   onReport: (review: TrailReview) => void
 }) {
   const [all, setAll] = useState(false)
@@ -81,7 +82,7 @@ function Person({
   review: TrailReview
   mine: boolean
   photos: TrailPhoto[]
-  onView: (photo: TrailPhoto) => void
+  onView: (viewed: ViewedPhotos) => void
   onReport: () => void
 }) {
   const router = useRouter()
@@ -109,8 +110,8 @@ function Person({
         {review.text?.trim() ? <AppText style={styles.text}>{review.text.trim()}</AppText> : null}
         {photos.length > 0 ? (
           <View style={styles.photos}>
-            {photos.slice(0, 4).map((photo) => (
-              <Pressable key={photo.id} accessibilityRole="imagebutton" accessibilityLabel="Open their photo" onPress={() => onView(photo)}>
+            {photos.slice(0, 4).map((photo, index) => (
+              <Pressable key={photo.id} accessibilityRole="imagebutton" accessibilityLabel="Open their photo" onPress={() => onView({ photos, index })}>
                 <Image source={{ uri: photo.url }} style={styles.photo} accessibilityIgnoresInvertColors />
               </Pressable>
             ))}

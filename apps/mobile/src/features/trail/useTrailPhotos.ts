@@ -11,7 +11,7 @@ import { useFocusEffect } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import type { TrailPhoto, TrailStop } from '@breadcrumb/contracts'
-import type { PhotoSource } from '@/components/PhotoStrip'
+import type { PhotoSource } from '@/components/choosePhotoSource'
 import { refreshCardPhotos } from '@/features/explore/FeedCard'
 import { api, statusOf } from '@/lib/api'
 
@@ -56,7 +56,7 @@ export async function pickPhoto(source: PhotoSource): Promise<string | null | 'd
   return picked === 'denied' ? 'denied' : (picked[0] ?? null)
 }
 
-export function useTrailPhotos(trailId: string, userId: string | null) {
+export function useTrailPhotos(trailId: string) {
   const [photos, setPhotos] = useState<TrailPhoto[]>([])
   /** The stop a photo is uploading for, if any. */
   const [uploading, setUploading] = useState<string | null>(null)
@@ -133,8 +133,5 @@ export function useTrailPhotos(trailId: string, userId: string | null) {
     }
   }, [photos, trailId])
 
-  /** Whether a photo is one of yours (you can delete it). */
-  const isMine = useCallback((photo: TrailPhoto) => userId !== null && photo.uploader?.id === userId, [userId])
-
-  return { photos, uploading, error, add, remove, isMine, reload }
+  return { photos, uploading, error, add, remove, reload }
 }

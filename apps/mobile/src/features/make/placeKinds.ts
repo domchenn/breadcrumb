@@ -1,7 +1,7 @@
 /**
  * Make a trail's guesses from the places you add (prototype Make board): a readable kind
- * for Apple's place categories ("Cafe" → "Café"), the trail category most stops fit, and
- * a starting name like "Back Bay Café Crawl". Only guesses: you can change any of them.
+ * for Apple's place categories ("Cafe" → "Café") and the category most stops fit (only a
+ * guess: you can change it).
  * Used by src/app/make.tsx. No React here.
  */
 import type { Category } from '@breadcrumb/contracts'
@@ -62,25 +62,4 @@ type Guessable = { kind: string | null; neighborhood: string | null }
 /** The category most of your stops fit, or null when none of them say. */
 export function guessCategory(stops: Guessable[]): Category | null {
   return mostCommon(stops.map((s) => (s.kind ? KIND_CATEGORIES[s.kind] : null))) as Category | null
-}
-
-/** A starting name from the main neighborhood and the kind of trail: "Back Bay Café Crawl". */
-export function guessName(stops: Guessable[], category: Category | null): string {
-  const hood = mostCommon(stops.map((s) => s.neighborhood))
-  const kind = mostCommon(stops.map((s) => s.kind))
-  const word =
-    category === 'food_drink'
-      ? kind === 'Cafe' || kind === 'Bakery'
-        ? 'Café Crawl'
-        : kind === 'Nightlife' || kind === 'Brewery' || kind === 'Winery'
-          ? 'Night Out'
-          : 'Food Crawl'
-      : category === 'outdoors'
-        ? 'Park Walk'
-        : category === 'arts_culture'
-          ? 'Culture Walk'
-          : category === 'shopping'
-            ? 'Shopping Walk'
-            : 'Walk'
-  return hood ? `${hood} ${word}` : 'My trail'
 }

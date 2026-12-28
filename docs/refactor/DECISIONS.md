@@ -443,4 +443,7 @@ Status: owner request. Refines "The trail page keeps its route layout" (2026-12-
 - **Facts are one line** under the heading (category · stops · time · cost · walk), replacing the four-column row.
 - **Order:** who posted it (photo, name, day, Follow; the owner moved this to the top the same day), heading, map with stops 1…N, the same stops as a vertical list (the numbers use the map's ink squares), then "Who did this".
 - **"Who did this"** is last: "2 of 3 would do it again"; I did this; each person's answer and note; then everyone's photos (tap to open). The creator's photo row at the top is gone: their photos are beside each stop and in Photos.
-- **Make** still fills in a name by itself, because Saved, You, the map and Search still show names.
+- **Make asks for less (owner, same day: titles, descriptions and things to do or see add friction).** Making an itinerary is places, photos, category (guessed) and who can see it:
+  - no name field: the generated heading is saved as its name, so Saved, You, the map and Search match the page, and it updates when the stops change;
+  - no description or to-do fields. Itineraries that already have a typed name, a description or to-dos keep them, on the page and when edited, and their old description and to-do fields still show so they can be cleared;
+  - "Add details" is now "More options": cost, how you get to each stop, photos.

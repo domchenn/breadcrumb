@@ -1,11 +1,11 @@
 /**
  * Make a trail's finish sheet (prototype Make board, step 2): the trail's map thumbnail,
- * its name (filled in from your stops until you type one), the summary, the category
- * (picked from your stops; Custom asks for a name), who can see it, "Add details", and
+ * the heading made from its length and neighborhood (nothing to name), the summary, the category
+ * (picked from your stops; Custom asks for a name), who can see it, "More options", and
  * Save draft / Publish. Slides up over the map; tapping the dimmed map goes back to the
  * stops. Used by src/app/make.tsx, which owns the draft and saving.
  */
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import Animated, { Easing, FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronRight } from 'lucide-react-native'
@@ -33,13 +33,12 @@ const PUBLISH_LABELS: Record<TrailVisibility, string> = {
 
 export function FinishSheet({
   draft,
-  name,
+  heading,
   category,
   summary,
   published,
   busy,
   error,
-  onName,
   onCategory,
   onCustomCategory,
   onVisibility,
@@ -49,8 +48,8 @@ export function FinishSheet({
   onBack,
 }: {
   draft: TrailDraft
-  /** The name shown: yours, or the one guessed from your stops. */
-  name: string
+  /** What the itinerary's page will say, e.g. "Half a day around Back Bay". */
+  heading: string
   /** The category shown: yours, or the one guessed from your stops. */
   category: Category | null
   summary: string
@@ -58,7 +57,6 @@ export function FinishSheet({
   published: boolean
   busy: 'draft' | 'published' | null
   error: string | null
-  onName: (name: string) => void
   onCategory: (category: Category) => void
   onCustomCategory: (name: string) => void
   onVisibility: (visibility: TrailVisibility) => void
@@ -80,7 +78,7 @@ export function FinishSheet({
           entering={SlideInDown.duration(350).easing(Easing.bezier(0.2, 0.8, 0.2, 1))}
           exiting={SlideOutDown}
           accessibilityViewIsModal
-          accessibilityLabel="Finish your trail"
+          accessibilityLabel="Finish your itinerary"
           style={[styles.sheet, { paddingBottom: insets.bottom + 12 }]}
         >
           <View style={styles.handle} />
@@ -88,15 +86,7 @@ export function FinishSheet({
             <View style={styles.head}>
               <TrailThumb id="make-draft" category={category} places={places} size={64} corner={14} />
               <View style={styles.headText}>
-                <AppText style={styles.label}>NAME</AppText>
-                <TextInput
-                  value={name}
-                  onChangeText={onName}
-                  accessibilityLabel="Trail name"
-                  maxLength={120}
-                  style={styles.name}
-                  selectTextOnFocus
-                />
+                <AppText style={styles.name}>{heading}</AppText>
                 <AppText style={styles.summary}>{summary}</AppText>
               </View>
             </View>
@@ -139,8 +129,8 @@ export function FinishSheet({
 
             <Pressable accessibilityRole="button" onPress={onDetails} style={({ pressed }) => [styles.details, pressed && styles.pressed]}>
               <View style={styles.fill}>
-                <AppText style={styles.detailsTitle}>Add details</AppText>
-                <AppText style={styles.summary}>Description, crumb ideas, cost · optional</AppText>
+                <AppText style={styles.detailsTitle}>More options</AppText>
+                <AppText style={styles.summary}>Cost, how you get to each stop</AppText>
               </View>
               <ChevronRight size={18} strokeWidth={2.2} color={colors.lineStrong} />
             </Pressable>
@@ -155,7 +145,7 @@ export function FinishSheet({
               ) : null}
               <PressableScale accessibilityRole="button" haptic disabled={busy !== null} onPress={onPublish} style={styles.publish}>
                 <AppText style={styles.publishText}>
-                  {busy === 'published' ? 'Saving…' : published ? 'Update trail' : PUBLISH_LABELS[draft.visibility]}
+                  {busy === 'published' ? 'Saving…' : published ? 'Update itinerary' : PUBLISH_LABELS[draft.visibility]}
                 </AppText>
               </PressableScale>
             </View>
@@ -187,16 +177,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, gap: 18 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   headText: { flex: 1, minWidth: 0, gap: 4 },
-  label: { fontFamily: fonts.bold, fontSize: text.xs, letterSpacing: 0.5, color: colors.muted },
-  name: {
-    paddingVertical: 2,
-    fontFamily: fonts.extrabold,
-    fontSize: 22,
-    letterSpacing: -0.4,
-    color: colors.ink,
-    borderBottomWidth: 1.5,
-    borderBottomColor: colors.line,
-  },
+  name: { fontFamily: fonts.extrabold, fontSize: 22, lineHeight: 27, letterSpacing: -0.4, color: colors.ink },
   summary: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
   group: { gap: 10 },
   groupTitle: { fontFamily: fonts.bold, fontSize: text.sm, color: colors.ink },

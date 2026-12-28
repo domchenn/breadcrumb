@@ -1,7 +1,7 @@
 /**
  * The three facts in an itinerary's header, always the same three in the same order: how
  * long it takes, what it costs per person, and getting around. One small grey line with
- * icons, because they're handy rather than the main thing (owner, 2026-12-28). A dash
+ * icons, right-aligned across from the day, because they're handy rather than the main thing (owner, 2026-12-28). A dash
  * means the creator didn't say; nothing is guessed. Used by TrailPage.
  */
 import { StyleSheet, View } from 'react-native'
@@ -46,7 +46,7 @@ function Fact({ icon: Icon, value, label }: { icon: LucideIcon; value: string; l
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 4, marginTop: 10 },
+  row: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', columnGap: 14, rowGap: 4 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   value: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
 })

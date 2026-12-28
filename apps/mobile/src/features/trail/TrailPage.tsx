@@ -1,9 +1,9 @@
 /**
  * An itinerary's page, like the canvas board "Itinerary with map" (owner, 2026-12-28): the
  * map runs to the top of the screen (tap it for a full-screen one you can move) with Back,
- * Share and More over it. Then who posted it, the day and Follow in one row, a heading made from its length and
+ * Share and More over it. Then who posted it and Follow in one row, a heading made from its length and
  * neighborhood (outingSentence; nobody writes a title), how many would do it again, and
- * a small line of time, cost and getting around (ItineraryFacts). Then the stops with their photos (ItineraryStops) and
+ * a small line with the day at the left and time, cost and getting around at the right (ItineraryFacts). Then the stops with their photos (ItineraryStops) and
  * who did it (ItineraryPeople). Open in Maps and Save stay at the bottom. Used by /trail/:id.
  */
 import { useState } from 'react'
@@ -33,7 +33,7 @@ import { ItineraryFacts } from './ItineraryFacts'
 import { ItineraryPeople } from './ItineraryPeople'
 import { ItineraryStops } from './ItineraryStops'
 import { OpenInMapsSheet } from './OpenInMapsSheet'
-import { PhotoViewer, type ViewedPhotos } from './PhotoViewer'
+import { displayName, PhotoViewer, type ViewedPhotos } from './PhotoViewer'
 import { StopPhoto } from './StopPhoto'
 import { useTrailActions } from './useTrailActions'
 import { useTrailPhotos } from './useTrailPhotos'
@@ -148,7 +148,7 @@ export function TrailPage({
                 interactive={false}
                 style={styles.map}
                 // MapKit adds the status bar's height itself.
-                edgePadding={{ top: 108, right: 70, bottom: 56, left: 70 }}
+                edgePadding={{ top: 108, right: 70, bottom: 80, left: 70 }}
               />
             </View>
           </Pressable>
@@ -163,7 +163,9 @@ export function TrailPage({
                 <Avatar person={creator} size={44} />
               </Pressable>
             ) : null}
-            <AppText style={styles.day}>{dayLabel(trail.createdAt)}</AppText>
+            <AppText style={styles.username} numberOfLines={1}>
+              {creator ? (creator.username ? `@${creator.username}` : displayName(creator)) : ''}
+            </AppText>
             {creator && !own ? <FollowButton personId={creator.id} follows={follows} small /> : null}
           </View>
           <AppText style={styles.heading} accessibilityRole="header">
@@ -175,7 +177,10 @@ export function TrailPage({
               <AppText style={styles.social}>{social}</AppText>
             </View>
           ) : null}
-          <ItineraryFacts trail={trail} routes={routes} />
+          <View style={styles.factsRow}>
+            <AppText style={styles.day}>{dayLabel(trail.createdAt)}</AppText>
+            <ItineraryFacts trail={trail} routes={routes} />
+          </View>
         </View>
         {trail.description ? <AppText style={styles.description}>{trail.description}</AppText> : null}
 
@@ -307,7 +312,9 @@ const styles = StyleSheet.create({
   head: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   heading: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
-  day: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  username: { flex: 1, ...system.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
+  factsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 10 },
+  day: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
   socialRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
   social: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   description: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, paddingHorizontal: 20, paddingBottom: 18 },

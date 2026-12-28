@@ -1,10 +1,10 @@
 /**
- * An itinerary's page (owner, 2026-12-28). Who posted it, with Follow, comes first.
- * There's no title to write: the heading is made
+ * An itinerary's page (owner, 2026-12-28). There's no title to write: the heading is made
  * from its length and neighborhood ("A couple of hours around Back Bay", outingLabel), with
- * the facts in one line. Then the map with stops 1…N, the same stops as a numbered list
- * (TrailStops), and at the bottom how the people who did it rated it and everyone's photos
- * (TrailRatings). Share and Open in Maps stay at the bottom of the screen. Used by /trail/:id.
+ * the facts in one line. Then the map with stops 1…N, who posted it with Follow, the same
+ * stops as a numbered list (TrailStops), and at the bottom how the people who did it rated
+ * it and everyone's photos (TrailRatings). Share and Open in Maps stay at the bottom of the
+ * screen. Used by /trail/:id.
  */
 import { useState } from 'react'
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
@@ -138,20 +138,6 @@ export function TrailPage({
       <StatusBar style="dark" />
       <ScrollView style={{ marginTop: barHeight }} contentContainerStyle={{ paddingBottom: 130 + insets.bottom }}>
         <View style={styles.head}>
-          {trail.creator ? (
-            <View style={styles.creator}>
-              <Pressable accessibilityRole="link" onPress={() => router.push(`/person/${trail.creator!.id}`)} style={styles.creatorLink}>
-                <Avatar person={trail.creator} size={40} />
-                <View style={styles.creatorText}>
-                  <AppText style={styles.creatorName} numberOfLines={1}>
-                    {own ? 'You' : displayName(trail.creator)}
-                  </AppText>
-                  <AppText style={styles.creatorSub}>{dayLabel(trail.createdAt)}</AppText>
-                </View>
-              </Pressable>
-              {!own ? <FollowButton personId={trail.creator.id} follows={follows} small /> : null}
-            </View>
-          ) : null}
           <AppText style={styles.heading} accessibilityRole="header">
             {outingLabel(trail.estimatedMinutes, trail.neighborhood, total)}
           </AppText>
@@ -170,6 +156,21 @@ export function TrailPage({
           {hasMap ? (
             <View style={styles.mapBox}>
               <TrailMap stops={trail.stops} routes={routes} style={styles.map} edgePadding={MAP_EDGE} />
+            </View>
+          ) : null}
+
+          {trail.creator ? (
+            <View style={styles.creator}>
+              <Pressable accessibilityRole="link" onPress={() => router.push(`/person/${trail.creator!.id}`)} style={styles.creatorLink}>
+                <Avatar person={trail.creator} size={40} />
+                <View style={styles.creatorText}>
+                  <AppText style={styles.creatorName} numberOfLines={1}>
+                    {own ? 'You' : displayName(trail.creator)}
+                  </AppText>
+                  <AppText style={styles.creatorSub}>{dayLabel(trail.createdAt)}</AppText>
+                </View>
+              </Pressable>
+              {!own ? <FollowButton personId={trail.creator.id} follows={follows} small /> : null}
             </View>
           ) : null}
 
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
   head: { paddingHorizontal: 20, paddingTop: 16, gap: 8 },
-  creator: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  creator: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   creatorLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   creatorText: { flex: 1, minWidth: 0, gap: 1 },
   creatorName: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
@@ -322,8 +323,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: colors.white,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
   },
   topRight: { flexDirection: 'row', gap: 8 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingTop: 12, gap: 8, backgroundColor: colors.white },

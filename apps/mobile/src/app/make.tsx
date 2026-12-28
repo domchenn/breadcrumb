@@ -4,12 +4,12 @@
  * heading the app writes (nobody names it) and who can see it (opens OptionsSheet); a map
  * of the stops with Apple's real routes, which redraws as you add and reorder (tap it for
  * full screen); an offer to reorder when a clearly shorter order exists; the stops
- * (StopList: drag to reorder, notes and photos are optional); then what might come next
- * and Search places. Leaving offers Save draft. Same data and rules as before
+ * (StopList: drag to reorder, notes and photos are optional), then what might come next,
+ * scrolling together; Search places stays at the bottom. Leaving offers Save draft. Same data and rules as before
  * (features/make/draft.ts, POST / PUT /v1/trails); photos upload right after it's saved.
  */
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronDown, Search, X } from 'lucide-react-native'
@@ -139,10 +139,9 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [bigMap, setBigMap] = useState(false)
   const [dragging, setDragging] = useState(false)
-  /** The stop (key) open in StopSheet, and whether it opened from Add note. */
-  const [openStop, setOpenStop] = useState<{ key: string; typing: boolean } | null>(null)
-  /** The stop (key) whose photos are open in StopPhotosSheet. */
-  const [photoStop, setPhotoStop] = useState<string | null>(null)
+  /** The stop (key) open in StopSheet, and whether its photos are open over that. */
+  const [openStop, setOpenStop] = useState<string | null>(null)
+  const [photosOpen, setPhotosOpen] = useState(false)
   /** The suggestion being looked up after a tap. */
   const [adding, setAdding] = useState<string | null>(null)
   /** The order before Reorder was tapped (stop keys), to undo it. */
@@ -150,6 +149,9 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 
   const { stops } = draft
   const count = stops.length
+  const scroll = useRef<ScrollViewInstance>(null)
+  /** After adding a place, stay at the end as its suggestions load, until you scroll. */
+  const followEnd = useRef(false)
   const next = useNextPlaces(stops, userId)
 
   // Real routes between the stops (Apple), keyed by the stop they arrive at.
@@ -186,8 +188,6 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
   const canPost = count >= 2 && busy === null
   const visibility = VISIBILITY_CHOICES.find((v) => v.value === draft.visibility)!.label
   const lastPinned = [...stops].reverse().find((s) => s.latitude !== null && s.longitude !== null)
-  // More ideas while the list is short; then the stops need the room.
-  const shown = count === 0 ? 5 : count < 3 ? 2 : 1
   const nextTitle = count > 0 ? `After ${stops[count - 1]!.placeName}` : 'Places to start'
 
   const update = (patch: Partial<TrailDraft>) => setDraft((d) => ({ ...d, ...patch }))
@@ -196,6 +196,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 
   function addPlace(place: { name: string; address?: string; latitude?: number; longitude?: number; neighborhood?: string | null; kind?: string | null }) {
     tapLight()
+    followEnd.current = count > 0
     setDraft((d) =>
       d.stops.length >= MAX_STOPS
         ? d
@@ -222,6 +223,12 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     )
   }
 
+  /** Dragged into a new order, or one removed: stay where the list is. */
+  function moveStops(list: StopDraft[]) {
+    followEnd.current = false
+    setStops(list)
+  }
+
   async function addNext(item: NextPlace) {
     setAdding(item.key)
     const place = await lookUp(item)
@@ -231,6 +238,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
 
   function reorder(list: StopDraft[]) {
     tapLight()
+    followEnd.current = false
     setUndo({ before: stops.map((s) => s.key), after: list.map((s) => s.key).join('|') })
     setStops(list)
   }
@@ -344,8 +352,8 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     ])
   }
 
-  const openIndex = openStop ? stops.findIndex((s) => s.key === openStop.key) : -1
-  const photosOf = stops.find((s) => s.key === photoStop)
+  const openIndex = stops.findIndex((s) => s.key === openStop)
+  const opened = stops[openIndex] ?? null
 
   return (
     <View style={[styles.flex, { paddingTop: insets.top }]}>
@@ -402,66 +410,70 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
         </View>
       ) : null}
 
-      <ScrollView style={styles.flex} scrollEnabled={!dragging} contentContainerStyle={styles.list}>
-        <StopList
-          stops={stops}
-          routes={routes}
-          onReorder={setStops}
-          onOpen={(i) => setOpenStop({ key: stops[i]!.key, typing: false })}
-          onNote={(i) => setOpenStop({ key: stops[i]!.key, typing: true })}
-          // With photos, open them (see, remove, choose the first); without, add some.
-          onPhotos={(i) => (stops[i]!.photos.length > 0 ? setPhotoStop(stops[i]!.key) : addStopPhoto(stops[i]!))}
-          onDragging={setDragging}
-        />
+      <ScrollView
+        ref={scroll}
+        style={styles.flex}
+        scrollEnabled={!dragging}
+        contentContainerStyle={styles.list}
+        onScrollBeginDrag={() => {
+          followEnd.current = false
+        }}
+        onContentSizeChange={() => {
+          if (followEnd.current) scroll.current?.scrollToEnd({ animated: true })
+        }}
+      >
+        <StopList stops={stops} routes={routes} onReorder={moveStops} onOpen={(i) => setOpenStop(stops[i]!.key)} onDragging={setDragging} />
+        {count < MAX_STOPS && next.length > 0 ? (
+          <View style={styles.next}>
+            <AppText style={styles.nextTitle} numberOfLines={1}>
+              {nextTitle}
+            </AppText>
+            {next.slice(0, count === 0 ? 6 : 3).map((item) => (
+              <PlaceRow key={item.key} name={item.place.name} line={item.why} busy={adding === item.key} disabled={adding !== null} onPress={() => void addNext(item)} />
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
 
-      <View style={[styles.next, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         {count >= MAX_STOPS ? (
           <AppText style={styles.full}>{MAX_STOPS} stops is the most. Remove one to add another.</AppText>
         ) : (
-          <>
-            {next.length > 0 ? (
-              <AppText style={styles.nextTitle} numberOfLines={1}>
-                {nextTitle}
-              </AppText>
-            ) : null}
-            {next.slice(0, shown).map((item) => (
-              <PlaceRow key={item.key} name={item.place.name} line={item.why} busy={adding === item.key} disabled={adding !== null} onPress={() => void addNext(item)} />
-            ))}
-            <Pressable accessibilityRole="search" accessibilityLabel="Search places" onPress={() => setPicking(true)} style={({ pressed }) => [styles.search, pressed && styles.pressed]}>
-              <Search size={18} strokeWidth={2} color={colors.ink2} />
-              <AppText style={styles.searchText}>Search places</AppText>
-            </Pressable>
-          </>
+          <Pressable accessibilityRole="search" accessibilityLabel="Search places" onPress={() => setPicking(true)} style={({ pressed }) => [styles.search, pressed && styles.pressed]}>
+            <Search size={18} strokeWidth={2} color={colors.ink2} />
+            <AppText style={styles.searchText}>Search places</AppText>
+          </Pressable>
         )}
       </View>
 
       <PlacePicker open={picking} title={nextTitle} next={next} near={lastPinned ? { latitude: lastPinned.latitude!, longitude: lastPinned.longitude! } : undefined} onPick={addPlace} onClose={() => setPicking(false)} />
 
       <StopSheet
-        stop={stops[openIndex] ?? null}
+        stop={opened}
         previous={stops[openIndex - 1]?.placeName ?? null}
-        typing={openStop?.typing ?? false}
-        onChange={(patch) => openStop && updateStop(openStop.key, patch)}
+        maxPhotos={MAX_STOP_PHOTOS}
+        onChange={(patch) => opened && updateStop(opened.key, patch)}
+        onAddPhoto={() => opened && addStopPhoto(opened)}
+        onOpenPhotos={() => setPhotosOpen(true)}
         onRemove={() => {
           tapLight()
-          setStops(stops.filter((s) => s.key !== openStop?.key))
+          moveStops(stops.filter((s) => s.key !== openStop))
           setOpenStop(null)
         }}
         onClose={() => setOpenStop(null)}
-      />
-
-      <StopPhotosSheet
-        open={photosOf !== undefined}
-        placeName={photosOf?.placeName ?? ''}
-        photos={photosOf?.photos ?? []}
-        max={MAX_STOP_PHOTOS}
-        coverKey={draft.coverKey}
-        onCover={(coverKey) => update({ coverKey })}
-        onChange={(photos) => photosOf && updateStop(photosOf.key, { photos })}
-        onAdd={() => photosOf && addStopPhoto(photosOf)}
-        onClose={() => setPhotoStop(null)}
-      />
+      >
+        <StopPhotosSheet
+          open={photosOpen}
+          placeName={opened?.placeName ?? ''}
+          photos={opened?.photos ?? []}
+          max={MAX_STOP_PHOTOS}
+          coverKey={draft.coverKey}
+          onCover={(coverKey) => update({ coverKey })}
+          onChange={(photos) => opened && updateStop(opened.key, { photos })}
+          onAdd={() => opened && addStopPhoto(opened)}
+          onClose={() => setPhotosOpen(false)}
+        />
+      </StopSheet>
 
       <OptionsSheet
         open={optionsOpen}
@@ -560,28 +572,29 @@ async function syncStopPhotos(trailId: string, draft: TrailDraft, savedBefore: s
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
   pressed: { opacity: 0.7 },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6, paddingBottom: 14 },
   cancel: { ...system.regular, fontSize: 17, color: colors.ink },
   post: { height: 40, paddingHorizontal: 20, borderRadius: 20, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
   postOff: { backgroundColor: colors.sand },
   postText: { ...system.semibold, fontSize: 16, color: colors.white },
   postTextOff: { color: colors.muted },
-  head: { paddingHorizontal: 20, paddingBottom: 12, gap: 4 },
+  head: { paddingHorizontal: 20, paddingBottom: 16, gap: 6 },
   heading: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   meta: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   options: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   optionsText: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
   error: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.crumbDeep },
-  mapBox: { marginHorizontal: 20, borderRadius: 16, overflow: 'hidden' },
+  mapBox: { marginHorizontal: 20, marginBottom: 8, borderRadius: 16, overflow: 'hidden' },
   map: { height: 180 },
-  tip: { marginHorizontal: 20, marginTop: 8, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.crumbTint, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tip: { marginHorizontal: 20, marginBottom: 8, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.crumbTint, flexDirection: 'row', alignItems: 'center', gap: 12 },
   tipText: { flex: 1, ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink },
   tipAction: { ...system.semibold, fontSize: 14, color: colors.crumbStrong },
-  list: { paddingTop: 4, paddingBottom: 12 },
-  next: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.ink, backgroundColor: colors.white },
+  list: { paddingBottom: 20 },
+  next: { paddingHorizontal: 20, paddingTop: 22, gap: 6 },
   nextTitle: { ...system.semibold, fontSize: 14, lineHeight: 19, color: colors.ink2 },
-  search: { marginTop: 8, height: 50, borderRadius: 25, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
+  footer: { paddingHorizontal: 20, paddingTop: 10, backgroundColor: colors.white },
+  search: { height: 50, borderRadius: 25, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
   searchText: { ...system.regular, fontSize: 17, color: colors.muted },
   full: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, paddingVertical: 10 },
   close: { position: 'absolute', left: 16, width: 44, height: 44, borderRadius: 12, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...floatShadow },

@@ -1,15 +1,15 @@
 /**
  * Make's stops in order (canvas board "Add an itinerary"): number, name, then how far it
- * is from the stop before (Apple's distance and time; a long walk is orange) and the note
- * if there is one. Tap a stop for its note, how you get there and Remove; the camera adds
- * or opens its photos; drag the grip to reorder (VoiceOver: Move up / Move down). Rows are
- * one fixed height so dragging can tell where a stop lands. Used by src/app/make.tsx.
+ * is from the stop before (Apple's distance and time; a long walk is orange) and its note,
+ * or Add note. Tap a stop for its note, photos, how you get there and Remove; its first
+ * photo shows at the right; drag the grip to reorder (VoiceOver: Move up / Move down). Rows
+ * are one fixed height so dragging can tell where a stop lands. Used by src/app/make.tsx.
  */
 import { useEffect, useState } from 'react'
 import { Image, Pressable, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { Camera, GripVertical } from 'lucide-react-native'
+import { GripVertical } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { tapLight } from '@/lib/haptics'
 import { TRAVEL_LABELS } from '@/lib/trailFormat'
@@ -18,16 +18,16 @@ import { colors, display, motion, system } from '@/theme/tokens'
 import type { StopDraft } from './draft'
 import { kindLabel } from './placeKinds'
 
-export const ROW = 68
+const ROW = 78
 /** A walk this long between two stops is pointed out. */
 const LONG_WALK_SECONDS = 25 * 60
 
-/** "0.4 mi, 9 min walk", or how you get there when Apple has no route for it. */
+/** "0.4 mi, 9 min walk" (just the time when it's next door), or how you get there when Apple has no route for it. */
 function legText(stop: StopDraft, route: TravelRoute | undefined): { text: string; long: boolean } {
   const mode = routedMode(stop.travelMode)
   if (!route || !mode) return { text: TRAVEL_LABELS[stop.travelMode], long: false }
   const miles = route.meters / 1609.344
-  return { text: `${miles < 0.1 ? 'Next door' : `${miles.toFixed(1)} mi`}, ${routeMinutes(route, mode)}`, long: mode === 'walk' && route.seconds >= LONG_WALK_SECONDS }
+  return { text: miles < 0.1 ? routeMinutes(route, mode) : `${miles.toFixed(1)} mi, ${routeMinutes(route, mode)}`, long: mode === 'walk' && route.seconds >= LONG_WALK_SECONDS }
 }
 
 const move = <T,>(list: T[], from: number, to: number): T[] => {
@@ -42,8 +42,6 @@ export function StopList({
   routes,
   onReorder,
   onOpen,
-  onNote,
-  onPhotos,
   onDragging,
 }: {
   stops: StopDraft[]
@@ -51,8 +49,6 @@ export function StopList({
   routes: Record<string, TravelRoute>
   onReorder: (stops: StopDraft[]) => void
   onOpen: (index: number) => void
-  onNote: (index: number) => void
-  onPhotos: (index: number) => void
   /** The page stops scrolling while a stop is dragged. */
   onDragging: (dragging: boolean) => void
 }) {
@@ -77,8 +73,6 @@ export function StopList({
           y={drag?.from === i ? i * ROW + drag.dy : slot(i) * ROW}
           dragged={drag?.from === i}
           onOpen={() => onOpen(i)}
-          onNote={() => onNote(i)}
-          onPhotos={() => onPhotos(i)}
           onMove={stops.length > 1 ? (by) => stops[i + by] && onReorder(move(stops, i, i + by)) : undefined}
           onDragStart={() => {
             tapLight()
@@ -108,8 +102,6 @@ function StopRow({
   y,
   dragged,
   onOpen,
-  onNote,
-  onPhotos,
   onMove,
   onDragStart,
   onDrag,
@@ -121,8 +113,6 @@ function StopRow({
   y: number
   dragged: boolean
   onOpen: () => void
-  onNote: () => void
-  onPhotos: () => void
   /** Moves the stop one place (VoiceOver); undefined with a single stop. */
   onMove?: (by: -1 | 1) => void
   onDragStart: () => void
@@ -143,51 +133,29 @@ function StopRow({
     .onFinalize(onDragEnd)
 
   const note = stop.crumb.trim()
-  const where = [kindLabel(stop.kind), stop.neighborhood].filter(Boolean).join(' · ') || stop.address
+  const where = [kindLabel(stop.kind), stop.neighborhood].filter(Boolean).join(' · ')
   const first = stop.photos[0]
 
   return (
     <Animated.View entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)} style={[styles.row, dragged && styles.dragged, placed]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${number}. ${stop.placeName}`} accessibilityHint="Note, how you get there, remove" onPress={onOpen} style={styles.main}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${number}. ${stop.placeName}`} accessibilityHint="Note, photos, how you get there, remove" onPress={onOpen} style={styles.main}>
         <AppText style={styles.number}>{number}</AppText>
         <View style={styles.flex}>
           <AppText style={styles.name} numberOfLines={1}>
             {stop.placeName}
           </AppText>
-          {leg || where || note ? (
-            <AppText style={styles.line} numberOfLines={1}>
-              {leg ? <AppText style={[styles.line, leg.long && styles.long]}>{leg.text}</AppText> : note ? '' : where}
-              {leg && note ? ' · ' : ''}
-              {note}
-            </AppText>
-          ) : null}
+          <AppText style={styles.line} numberOfLines={1}>
+            {leg ? <AppText style={[styles.line, leg.long && styles.long]}>{leg.text}</AppText> : where}
+            {leg || where ? ' · ' : ''}
+            {note || <AppText style={[styles.line, styles.addNote]}>Add note</AppText>}
+          </AppText>
         </View>
       </Pressable>
-      {note ? null : (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Add a note to ${stop.placeName}`} onPress={onNote} hitSlop={{ top: 14, bottom: 14, left: 6, right: 4 }}>
-          <AppText style={styles.addNote}>Add note</AppText>
+      {first ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${stop.photos.length === 1 ? '1 photo' : `${stop.photos.length} photos`} of ${stop.placeName}`} onPress={onOpen}>
+          <Image source={{ uri: first.uri }} style={styles.thumb} accessibilityIgnoresInvertColors />
         </Pressable>
-      )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={first ? `${stop.photos.length} photos of ${stop.placeName}. See and edit them` : `Add a photo of ${stop.placeName}`}
-        onPress={onPhotos}
-        hitSlop={6}
-        style={styles.photo}
-      >
-        {first ? (
-          <>
-            <Image source={{ uri: first.uri }} style={styles.thumb} accessibilityIgnoresInvertColors />
-            {stop.photos.length > 1 ? (
-              <View style={styles.count}>
-                <AppText style={styles.countText}>{stop.photos.length}</AppText>
-              </View>
-            ) : null}
-          </>
-        ) : (
-          <Camera size={20} strokeWidth={1.9} color={colors.muted} />
-        )}
-      </Pressable>
+      ) : null}
       {onMove ? (
         <GestureDetector gesture={pan}>
           <View
@@ -222,21 +190,18 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     backgroundColor: colors.white,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
   },
   dragged: { zIndex: 2, shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
-  main: { flex: 1, minWidth: 0, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 6 },
+  main: { flex: 1, minWidth: 0, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 8 },
   number: { width: 20, ...system.regular, fontSize: 15, color: colors.muted },
   name: { fontFamily: display.semibold, fontSize: 20, lineHeight: 25, letterSpacing: display.tracking(20), color: colors.ink },
-  line: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.muted },
+  line: { ...system.regular, fontSize: 15, lineHeight: 21, color: colors.muted },
   long: { ...system.semibold, color: colors.crumbStrong },
-  addNote: { ...system.regular, fontSize: 14, color: colors.ink2 },
-  photo: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center' },
-  thumb: { width: 36, height: 36, borderRadius: 8, backgroundColor: colors.sand },
-  count: { position: 'absolute', right: -4, top: -2, minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  countText: { ...system.semibold, fontSize: 10, lineHeight: 13, color: colors.white },
+  addNote: { color: colors.ink2 },
+  thumb: { width: 48, height: 48, borderRadius: 10, backgroundColor: colors.sand },
   grip: { width: 36, height: ROW, alignItems: 'center', justifyContent: 'center' },
 })

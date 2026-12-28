@@ -25,7 +25,13 @@ const SAVED_MILES = 1.5
 const SAME_MILES = 0.15
 const MOST = 12
 
-const norm = (name: string) => name.trim().toLowerCase()
+/** "Trident Booksellers & Café" and "… and Cafe" are one name. */
+const norm = (name: string) =>
+  name
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^\p{L}\p{N}]/gu, '')
 type Spot = { name: string; latitude: number | null; longitude: number | null }
 const spotOf = (s: StopDraft): Spot => ({ name: s.placeName, latitude: s.latitude, longitude: s.longitude })
 

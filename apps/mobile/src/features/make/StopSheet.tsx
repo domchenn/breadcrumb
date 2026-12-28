@@ -1,10 +1,12 @@
 /**
  * One stop while making an itinerary: its optional note (one line, "Get the hot
- * chocolate"), how you get there from the stop before, and Remove. Opened by tapping a
- * stop, or Add note (which starts typing). Changes apply as you type. The note is the
- * stop's crumb in the database. Used by src/app/make.tsx.
+ * chocolate"), photos (tap one for StopPhotosSheet, passed as children so it opens over
+ * this sheet), how you get there from the stop before, and Remove. Opened by tapping a
+ * stop. Changes apply as you type. The note is the stop's crumb in the database. Used by src/app/make.tsx.
  */
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Camera } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Chip } from '@/components/Chip'
@@ -15,20 +17,25 @@ import { TRAVEL_OPTIONS, type StopDraft } from './draft'
 export function StopSheet({
   stop,
   previous,
-  typing,
+  maxPhotos,
   onChange,
+  onAddPhoto,
+  onOpenPhotos,
   onRemove,
   onClose,
+  children,
 }: {
   /** null when closed. */
   stop: StopDraft | null
   /** The stop before it; null for the first. */
   previous: string | null
-  /** Opened from Add note: start typing straight away. */
-  typing: boolean
+  maxPhotos: number
   onChange: (patch: Partial<StopDraft>) => void
+  onAddPhoto: () => void
+  onOpenPhotos: () => void
   onRemove: () => void
   onClose: () => void
+  children: ReactNode
 }) {
   return (
     <Modal visible={stop !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -50,10 +57,24 @@ export function StopSheet({
               onChangeText={(crumb) => onChange({ crumb })}
               placeholder="Get the hot chocolate"
               maxLength={200}
-              autoFocus={typing}
               returnKeyType="done"
               onSubmitEditing={onClose}
             />
+            <View style={styles.group}>
+              <AppText style={styles.label}>Photos (optional)</AppText>
+              <View style={styles.photos}>
+                {stop.photos.map((photo, i) => (
+                  <Pressable key={photo.key} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1} of ${stop.photos.length}. See and edit`} onPress={onOpenPhotos}>
+                    <Image source={{ uri: photo.uri }} style={styles.photo} accessibilityIgnoresInvertColors />
+                  </Pressable>
+                ))}
+                {stop.photos.length < maxPhotos ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Add a photo of ${stop.placeName}`} onPress={onAddPhoto} style={[styles.photo, styles.addPhoto]}>
+                    <Camera size={22} strokeWidth={1.9} color={colors.ink2} />
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
             {previous ? (
               <View style={styles.group}>
                 <AppText style={styles.label}>Getting here from {previous}</AppText>
@@ -66,6 +87,7 @@ export function StopSheet({
             ) : null}
             <Button label="Remove this stop" variant="ghost" onPress={onRemove} />
           </ScrollView>
+          {children}
         </KeyboardAvoidingView>
       ) : null}
     </Modal>
@@ -77,9 +99,12 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 6 },
   title: { flex: 1, fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
   done: { ...system.semibold, fontSize: 17, lineHeight: 26, color: colors.ink },
-  content: { paddingHorizontal: 20, paddingBottom: 32, gap: 20 },
+  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 20 },
   address: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.muted },
   group: { gap: 10 },
   label: { ...system.semibold, fontSize: 15, color: colors.ink },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  photo: { width: 72, height: 72, borderRadius: 12, backgroundColor: colors.sand },
+  addPhoto: { alignItems: 'center', justifyContent: 'center' },
   modes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 })

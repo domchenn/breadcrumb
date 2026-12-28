@@ -21,6 +21,7 @@ import { firstName } from '@/features/explore/HomePost'
 import { FollowButton } from '@/features/people/FollowButton'
 import { useFollowing } from '@/features/people/useFollowing'
 import { showContentActions } from '@/features/reports/contentActions'
+import { useSavedPlaces } from '@/features/saved/useSavedPlaces'
 import { api } from '@/lib/api'
 import { config } from '@/lib/config'
 import { tapLight, tapSuccess } from '@/lib/haptics'
@@ -58,6 +59,7 @@ export function TrailPage({
   const follows = useFollowing()
   const routes = useStopRoutes(trail.stops)
 
+  const savedPlaces = useSavedPlaces()
   const [viewed, setViewed] = useState<ViewedPhotos | null>(null)
   const [mapsOpen, setMapsOpen] = useState(false)
   const [bigMap, setBigMap] = useState(false)
@@ -192,6 +194,8 @@ export function TrailPage({
           hit={hit}
           canAdd={canAddPhoto}
           uploading={photos.uploading}
+          isSaved={(stop) => savedPlaces.find({ name: stop.placeName, latitude: stop.latitude, longitude: stop.longitude }) !== null}
+          onToggleSave={(stop) => void savedPlaces.toggle({ name: stop.placeName, address: stop.address, latitude: stop.latitude, longitude: stop.longitude })}
           onAdd={(stop, source) => void photos.add(stop, source)}
           onView={setViewed}
         />

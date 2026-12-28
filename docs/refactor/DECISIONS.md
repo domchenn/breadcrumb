@@ -462,3 +462,14 @@ Status: owner decision: "maybe it can look more like this with a map somewhere t
 - **Why a place is suggested is always true:** "Maya went here next" (the next stop on a real itinerary with your last stop), "On an itinerary you saved", or its kind and distance from Apple. Suggestions use the last stop's position, never the person's.
 - **Roomier (owner, same day: "a little cramped").** Each row is the name, one line (distance, then the note or Add note), the first photo if there is one, and the drag handle; adding photos moved into the stop's sheet. Suggestions scroll after the last stop, so only Search places stays at the bottom. The version before this is the git tag `explore-v1`.
 - **Post publishes directly.** Who can see it, category (guessed) and cost are behind the visibility label; Post opens them only when no category could be guessed. Leaving offers Save draft.
+
+## 2026-12-28 — Saved has itineraries and single places
+
+Status: owner request: "update the saved section with saved itineraries, and individual places as well as tabs."
+
+- **Tabs:** Itineraries · Places · Done · Made. The owner named the first two; Done and Made stay because nothing else in the app lists them. Counts are dropped so four labels fit. The page is titled Saved, like its tab, and uses the App boards' type.
+- **Saving a place:** the bookmark beside a stop's name on an itinerary, or Add a place in the Places tab (Apple's search, or your own place without a pin). The itinerary's own Save is unchanged.
+- **A saved place** opens to a map, its address, Apple Maps / Google Maps, and real itineraries that go there.
+- **Make** suggests your saved places first when nothing is added yet, then those within a mile and a half of your last stop, as "You saved this".
+- **Data:** new table `saved_places` (additive), private to its owner by RLS, removed with the account. It copies the place's details because stops are replaced whenever their itinerary is saved. It never stores where you are. The same name at the same spot can't be saved twice.
+- **Not included:** named lists ("Date ideas", "Boston list"), and Home or Search highlighting itineraries that include a place you saved.

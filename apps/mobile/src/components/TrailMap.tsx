@@ -56,6 +56,7 @@ export function TrailMap({
   edgePadding = EDGE,
   interactive = true,
   names = true,
+  numbered = true,
 }: {
   stops: MapStop[]
   /** Real walking, cycling and driving routes, keyed by the stop they arrive at. */
@@ -67,6 +68,8 @@ export function TrailMap({
   interactive?: boolean
   /** False for numbers only, where a list beside the map names the stops. */
   names?: boolean
+  /** False for a single place, which has no order. */
+  numbered?: boolean
 }) {
   const ref = useRef<MapView>(null)
   const pins = useMemo(() => mappableStops(stops), [stops])
@@ -125,10 +128,10 @@ export function TrailMap({
         return (
           // Keyed by what it draws, since a still marker only draws once.
           <Marker key={`${pin.id}-${pin.number}-${above}`} coordinate={pin.coordinate} tracksViewChanges={false}>
-            <View collapsable={false} style={styles.marker} accessibilityLabel={`Stop ${pin.number}, ${pin.name}`}>
+            <View collapsable={false} style={styles.marker} accessibilityLabel={numbered ? `Stop ${pin.number}, ${pin.name}` : pin.name}>
               <View style={[styles.labelSlot, styles.labelTop]}>{above ? label : null}</View>
               <View style={styles.pin}>
-                <AppText style={styles.number}>{pin.number}</AppText>
+                {numbered ? <AppText style={styles.number}>{pin.number}</AppText> : null}
               </View>
               <View style={styles.labelSlot}>{above ? null : label}</View>
             </View>

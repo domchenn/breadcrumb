@@ -1,11 +1,11 @@
 /**
- * My Trails (prototype My Trails board), on white. "My Trails" with a Search button (it
- * shrinks to a centred title once you scroll), then CONTINUE: trails you're partway
- * through, with the next stop from this phone, a progress bar and Resume. Below, sticky
- * Saved · Done · Made tabs with counts and a sliding underline; swipe sideways between
- * them. Saved: ★ rating · neighborhood, creator · stops, and a bookmark to unsave. Done:
- * the day you finished and your rating. Made: Draft (opens the editor) or who can see it.
- * Search looks across all of them. The route stays /saved so links keep working.
+ * Saved (owner, 2026-12-28; first the prototype My Trails board), on white. "Saved" with a
+ * Search button (it shrinks to a centred title once you scroll), then Continue:
+ * itineraries you're partway through. Below, sticky Itineraries · Places · Done · Made
+ * tabs with a sliding underline; swipe sideways between them. Itineraries: what people
+ * thought · neighborhood, creator · stops, and a bookmark to unsave. Places: single places
+ * you saved (features/saved/PlacesTab). Done: the day you finished and your rating. Made:
+ * Draft (opens the editor) or who can see it. Search looks across all of them.
  */
 import { useCallback, useRef, useState, type ComponentRef } from 'react'
 import { Animated as RNAnimated, Image, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
@@ -13,6 +13,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Bookmark, ChevronRight, Globe, Play, Search, Star, UserCheck, Users, X } from 'lucide-react-native'
+import type { SavedPlace } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { CrumbMark } from '@/components/Logo'
 import { HeaderSwap } from '@/components/HeaderSwap'
@@ -20,26 +21,31 @@ import { StateView } from '@/components/StateView'
 import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
 import { loadMyTrails, matches, type Kind, type MyTrail } from '@/features/mytrails/myTrails'
+import { kindLabel } from '@/features/make/placeKinds'
+import { PlaceSheet } from '@/features/saved/PlaceSheet'
+import { bodyOf, PlaceSavedRow, PlacesTab } from '@/features/saved/PlacesTab'
+import { useSavedPlaces } from '@/features/saved/useSavedPlaces'
 import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { categoryLabel, stopCount } from '@/lib/trailFormat'
 import { verdictOf } from '@/lib/verdict'
-import { colors, fonts, motion, text } from '@/theme/tokens'
+import { colors, display, fonts, motion, system, text } from '@/theme/tokens'
 
 type State = { status: 'loading' } | { status: 'ready'; trails: MyTrail[] } | { status: 'error' }
-type Tab = 'saved' | 'done' | 'made'
+type Tab = 'saved' | 'places' | 'done' | 'made'
 
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'saved', label: 'Saved' },
+  { value: 'saved', label: 'Itineraries' },
+  { value: 'places', label: 'Places' },
   { value: 'done', label: 'Done' },
   { value: 'made', label: 'Made' },
 ]
 
-const EMPTY: Record<Tab, [string, string]> = {
-  saved: ['Nothing saved yet', 'Tap the bookmark on any trail to keep it here for later.'],
-  done: ['No finished trails yet', 'Finish a trail and it lands here.'],
-  made: ['Nothing made yet', 'Tap + to make your first trail.'],
+const EMPTY: Record<Exclude<Tab, 'places'>, [string, string]> = {
+  saved: ['No itineraries saved yet', 'Tap the bookmark on any itinerary to keep it here for later.'],
+  done: ['Nothing done yet', 'Tap “I did this” on an itinerary and it lands here.'],
+  made: ['Nothing made yet', 'Tap + to make your first itinerary.'],
 }
 
 const VISIBILITY = {
@@ -58,12 +64,15 @@ export default function MyTrailsScreen() {
   const userId = session?.user.id ?? null
   const [state, setState] = useState<{ userId: string; value: State } | null>(null)
   const [page, setPage] = useState(0)
-  const [heights, setHeights] = useState<number[]>([0, 0, 0])
+  const [heights, setHeights] = useState<number[]>(TABS.map(() => 0))
   const [collapsed, setCollapsed] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const [pagerX] = useState(() => new RNAnimated.Value(0))
+  const places = useSavedPlaces()
+  /** The place opened from search. */
+  const [openPlace, setOpenPlace] = useState<SavedPlace | null>(null)
   const pager = useRef<ComponentRef<typeof ScrollView>>(null)
 
   const load = useCallback(async () => {
@@ -86,8 +95,8 @@ export default function MyTrailsScreen() {
     return (
       <StateView
         kind="message"
-        title="My Trails"
-        body="Log in to keep the trails you save, start, finish and make."
+        title="Saved"
+        body="Log in to keep the itineraries and places you save, do and make."
         action={{ label: 'Log in', onPress: () => router.push('/sign-in') }}
       />
     )
@@ -132,8 +141,8 @@ export default function MyTrailsScreen() {
   }
 
   const underlineX = pagerX.interpolate({
-    inputRange: [0, 2 * width],
-    outputRange: [width / 6 - UNDERLINE / 2, (5 * width) / 6 - UNDERLINE / 2],
+    inputRange: [0, (TABS.length - 1) * width],
+    outputRange: [width / TABS.length / 2 - UNDERLINE / 2, width - width / TABS.length / 2 - UNDERLINE / 2],
     extrapolate: 'clamp',
   })
 
@@ -142,7 +151,7 @@ export default function MyTrailsScreen() {
       refreshing={refreshing}
       onRefresh={async () => {
         setRefreshing(true)
-        await load()
+        await Promise.all([load(), places.reload()])
         setRefreshing(false)
       }}
       tintColor={colors.muted}
@@ -155,7 +164,7 @@ export default function MyTrailsScreen() {
       return (
         <StateView
           kind="message"
-          title="Couldn’t load your trails"
+          title="Couldn’t load your itineraries"
           body="Check your connection and try again."
           action={{ label: 'Try again', onPress: () => void load() }}
         />
@@ -168,24 +177,29 @@ export default function MyTrailsScreen() {
       const found = (['progress', 'saved', 'done', 'made'] as Kind[])
         .flatMap(of)
         .filter((t) => !seen.has(t.id) && matches(t, q) && seen.add(t.id))
+      const foundPlaces = (places.places ?? []).filter((p) => [p.name, p.neighborhood, kindLabel(p.kind)].some((s) => s?.toLowerCase().includes(q)))
+      const count = found.length + foundPlaces.length
       return (
         <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
-          {found.length > 0 ? (
+          {count > 0 ? (
             <>
               <AppText style={styles.heading}>
-                {found.length} {found.length === 1 ? 'RESULT' : 'RESULTS'}
+                {count} {count === 1 ? 'result' : 'results'}
               </AppText>
+              {foundPlaces.map((p) => (
+                <PlaceSavedRow key={p.id} place={p} onPress={() => setOpenPlace(p)} onRemove={() => void places.toggle(bodyOf(p))} />
+              ))}
               {found.map((t) => row(t, true))}
             </>
           ) : (
-            <Empty title={`No trails match “${query.trim()}”`} body="Try a neighborhood, a category or a stop name." />
+            <Empty title={`Nothing matches “${query.trim()}”`} body="Try a neighborhood, a category or a stop name." />
           )}
         </ScrollView>
       )
     }
 
     const progress = of('progress')
-    const lists: Record<Tab, MyTrail[]> = { saved: of('saved'), done: of('done'), made: of('made') }
+    const lists: Record<Exclude<Tab, 'places'>, MyTrail[]> = { saved: of('saved'), done: of('done'), made: of('made') }
     return (
       <ScrollView
         stickyHeaderIndices={[1]}
@@ -199,7 +213,7 @@ export default function MyTrailsScreen() {
         <View>
           {progress.length > 0 ? (
             <View style={styles.continue}>
-              <AppText style={styles.heading}>CONTINUE</AppText>
+              <AppText style={styles.heading}>Continue</AppText>
               {progress.map((t, i) => row(t, i === 0))}
             </View>
           ) : null}
@@ -211,7 +225,7 @@ export default function MyTrailsScreen() {
             {TABS.map((tab, i) => (
               <Pressable key={tab.value} accessibilityRole="tab" accessibilityState={{ selected: page === i }} onPress={() => goTo(i)} style={styles.tab}>
                 <AppText style={[styles.tabText, page === i && styles.tabTextOn]}>
-                  {tab.label} <AppText style={[styles.tabCount, page === i && styles.tabTextOn]}>{lists[tab.value].length}</AppText>
+                  {tab.label}
                 </AppText>
               </Pressable>
             ))}
@@ -234,14 +248,19 @@ export default function MyTrailsScreen() {
           {TABS.map((tab, i) => (
             <View
               key={tab.value}
-              style={[{ width }, styles.page, tab.value !== 'saved' && styles.pageTop]}
+              style={[{ width }, styles.page]}
               onLayout={(e) => {
                 const h = e.nativeEvent.layout.height
                 setHeights((prev) => (prev[i] === h ? prev : prev.map((v, j) => (j === i ? h : v))))
               }}
             >
-              {tab.value === 'saved' && lists.saved.length > 0 ? <AppText style={[styles.heading, styles.savedHeading]}>ALL SAVED</AppText> : null}
-              {lists[tab.value].length > 0 ? lists[tab.value].map((t) => row(t)) : <Empty title={EMPTY[tab.value][0]} body={EMPTY[tab.value][1]} />}
+              {tab.value === 'places' ? (
+                <PlacesTab saved={places} />
+              ) : lists[tab.value].length > 0 ? (
+                lists[tab.value].map((t) => row(t))
+              ) : (
+                <Empty title={EMPTY[tab.value][0]} body={EMPTY[tab.value][1]} />
+              )}
             </View>
           ))}
         </RNAnimated.ScrollView>
@@ -255,17 +274,17 @@ export default function MyTrailsScreen() {
         <View style={styles.titleRow}>
           <HeaderSwap
             collapsed={collapsed && !searchOpen}
-            balance={44 + 6 - 16}
+            balance={44 + 6 - 20}
             big={
               <AppText style={styles.title} accessibilityRole="header">
-                My Trails
+                Saved
               </AppText>
             }
-            small={<AppText style={styles.smallTitleText}>My Trails</AppText>}
+            small={<AppText style={styles.smallTitleText}>Saved</AppText>}
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={searchOpen ? 'Close search' : 'Search your trails'}
+            accessibilityLabel={searchOpen ? 'Close search' : 'Search what you’ve saved'}
             onPress={() => {
               if (searchOpen) setQuery('')
               setSearchOpen(!searchOpen)
@@ -281,9 +300,9 @@ export default function MyTrailsScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Search your trails"
+              placeholder="Search what you’ve saved"
               placeholderTextColor={colors.muted}
-              accessibilityLabel="Search your trails"
+              accessibilityLabel="Search what you’ve saved"
               returnKeyType="search"
               clearButtonMode="while-editing"
               autoCorrect={false}
@@ -294,6 +313,14 @@ export default function MyTrailsScreen() {
         ) : null}
       </View>
       {body()}
+      <PlaceSheet
+        place={openPlace}
+        onRemove={(p) => {
+          setOpenPlace(null)
+          void places.toggle(bodyOf(p))
+        }}
+        onClose={() => setOpenPlace(null)}
+      />
     </View>
   )
 }
@@ -436,11 +463,11 @@ function MadeRow({ trail, onPress }: { trail: MyTrail; onPress: () => void }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   bar: { backgroundColor: colors.white, zIndex: 2 },
-  titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 16, paddingRight: 6 },
-  title: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -1.1, color: colors.ink },
-  smallTitleText: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink },
+  titleRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 6 },
+  title: { fontFamily: display.semibold, fontSize: 30, lineHeight: 34, letterSpacing: display.tracking(30), color: colors.ink },
+  smallTitleText: { fontFamily: display.semibold, fontSize: 19, color: colors.ink },
   headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  searchWrap: { paddingHorizontal: 16, paddingBottom: 8 },
+  searchWrap: { paddingHorizontal: 20, paddingBottom: 8 },
   search: {
     height: 44,
     backgroundColor: colors.paper,
@@ -450,8 +477,8 @@ const styles = StyleSheet.create({
     fontSize: text.md,
     color: colors.ink,
   },
-  heading: { fontFamily: fonts.bold, fontSize: text.sm, letterSpacing: 0.5, color: colors.muted, marginBottom: 2 },
-  continue: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 18 },
+  heading: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink2, marginBottom: 2 },
+  continue: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 18 },
   continueRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
   continueLine: { borderTopWidth: 1, borderTopColor: colors.line },
   track: { height: 3, borderRadius: 3, backgroundColor: colors.sand, overflow: 'hidden' },
@@ -460,29 +487,26 @@ const styles = StyleSheet.create({
   play: { marginLeft: 2 },
   tabs: { flexDirection: 'row', backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
   tab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
-  tabText: { fontFamily: fonts.bold, fontSize: text.md, color: colors.muted },
+  tabText: { ...system.semibold, fontSize: 15, color: colors.muted },
   tabTextOn: { color: colors.ink },
-  tabCount: { fontFamily: fonts.semibold, fontSize: text.md, color: colors.muted, opacity: 0.55 },
   underline: { position: 'absolute', left: 0, bottom: -1, width: UNDERLINE, height: 3, borderRadius: 3, backgroundColor: colors.ink },
   pagerContent: { alignItems: 'flex-start' },
-  page: { paddingHorizontal: 16, paddingBottom: 140 },
-  pageTop: { paddingTop: 4 },
-  savedHeading: { paddingTop: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.line },
+  page: { paddingHorizontal: 20, paddingBottom: 140 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
   pressed: { opacity: 0.7 },
   rowBody: { flex: 1, minWidth: 0, gap: 4 },
-  rowTitle: { fontFamily: fonts.bold, fontSize: text.md, letterSpacing: -0.2, color: colors.ink },
+  rowTitle: { fontFamily: display.semibold, fontSize: 19, lineHeight: 23, letterSpacing: display.tracking(19), color: colors.ink },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   verdict: { gap: 6, marginTop: 2 },
-  muted: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
-  ink2: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.ink2 },
+  muted: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.muted },
+  ink2: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
   small: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted, marginRight: 4 },
   bookmark: { width: 40, height: 40, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
   draft: { fontFamily: fonts.bold, fontSize: text.xs, color: colors.crumbStrong },
   visText: { fontFamily: fonts.semibold, fontSize: text.xs, color: colors.ink2 },
   continueText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   empty: { paddingVertical: 60, paddingHorizontal: 20, alignItems: 'center', gap: 8 },
-  emptyTitle: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, textAlign: 'center' },
-  emptyBody: { fontFamily: fonts.regular, fontSize: 14, color: colors.ink2, textAlign: 'center', lineHeight: 21, maxWidth: 260 },
+  emptyTitle: { fontFamily: display.semibold, fontSize: 20, lineHeight: 25, color: colors.ink, textAlign: 'center' },
+  emptyBody: { ...system.regular, fontSize: 15, color: colors.ink2, textAlign: 'center', lineHeight: 21, maxWidth: 260 },
 })

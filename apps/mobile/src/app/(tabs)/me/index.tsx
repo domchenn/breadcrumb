@@ -130,7 +130,7 @@ function YouView({ userId }: { userId: string }) {
     photos === null ? <StateView key="c" kind="loading" /> : <Crumbs key="c" photos={photos} />,
     <View key="t" style={styles.trails}>
       {published.length === 0 && data ? (
-        <Empty title="No trails yet" body="Trails you publish show here. Drafts stay in My Trails." />
+        <Empty title="No itineraries yet" body="Itineraries you publish show here. Drafts stay in Saved, under Made." />
       ) : (
         published.map((t) => <PublishedRow key={t.id} trail={t} onPress={() => router.push(`/trail/${t.id}`)} />)
       )}

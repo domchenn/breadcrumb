@@ -1,17 +1,18 @@
 /**
  * The itinerary page's stops in order (canvas board "Itinerary with map"): the number it
  * has on the map, its name, its street and how you get there from the stop before
- * (Apple's time, or "Take the T here"), the note, then everyone's photos of it, the
- * creator's first, with Add photo when you may add one. A stop that's also on an
+ * (Apple's time, or "Take the T here"), and the note, with a small square photo
+ * at the right (StopPhoto; the creator's first, tap to see everyone's). A stop that's also on an
  * itinerary you saved (`hit`) is orange. Used by TrailPage.
  */
 import { StyleSheet, View } from 'react-native'
 import type { TrailDetail, TrailPhoto, TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
-import { PhotoStrip, type PhotoSource } from '@/components/PhotoStrip'
+import type { PhotoSource } from '@/components/choosePhotoSource'
 import { legLabel, type TravelRoute } from '@/lib/travelRoutes'
 import { colors, display, system } from '@/theme/tokens'
-import type { ViewedPhoto } from './PhotoViewer'
+import type { ViewedPhotos } from './PhotoViewer'
+import { StopPhoto } from './StopPhoto'
 
 /** "70 Charles St, Boston, MA 02114" → "Charles St": the street, as the board's "Charles Street". */
 function streetOf(address: string | null): string | null {
@@ -32,11 +33,8 @@ export function ItineraryStops({
   hit,
   canAdd,
   uploading,
-  isMine,
   onAdd,
   onView,
-  onDelete,
-  onReport,
 }: {
   trail: TrailDetail
   routes: Record<string, TravelRoute>
@@ -45,11 +43,8 @@ export function ItineraryStops({
   canAdd: boolean
   /** The stop a photo is uploading for, if any. */
   uploading: string | null
-  isMine: (photo: TrailPhoto) => boolean
   onAdd: (stop: TrailStop, source: PhotoSource) => void
-  onView: (viewed: ViewedPhoto) => void
-  onDelete: (photo: TrailPhoto) => void
-  onReport: (photo: TrailPhoto) => void
+  onView: (viewed: ViewedPhotos) => void
 }) {
   const creatorId = trail.creator?.id
   return (
@@ -63,34 +58,32 @@ export function ItineraryStops({
         const isHit = hit?.stop === stop.placeName
         return (
           <View key={stop.id} style={styles.stop}>
-            <View style={styles.nameRow}>
-              <View style={styles.dot}>
-                <AppText style={styles.number}>{i + 1}</AppText>
+            <View style={styles.body}>
+              <View style={styles.nameRow}>
+                <View style={styles.dot}>
+                  <AppText style={styles.number}>{i + 1}</AppText>
+                </View>
+                <AppText style={[styles.name, isHit && styles.hit]}>{stop.placeName}</AppText>
               </View>
-              <AppText style={[styles.name, isHit && styles.hit]}>{stop.placeName}</AppText>
+              {line ? <AppText style={styles.line}>{line}</AppText> : null}
+              {notes.map((note) => (
+                <AppText key={note} style={styles.note}>
+                  {note}
+                </AppText>
+              ))}
+              {isHit ? (
+                <AppText style={styles.onList}>
+                  On your saved itinerary <AppText style={styles.strong}>{hit.list}</AppText>
+                </AppText>
+              ) : null}
             </View>
-            {line ? <AppText style={styles.line}>{line}</AppText> : null}
-            {notes.map((note) => (
-              <AppText key={note} style={styles.note}>
-                {note}
-              </AppText>
-            ))}
-            {isHit ? (
-              <AppText style={styles.onList}>
-                On your saved itinerary <AppText style={styles.strong}>{hit.list}</AppText>
-              </AppText>
-            ) : null}
-            {ordered.length > 0 || canAdd ? (
-              <PhotoStrip
-                photos={ordered}
-                isMine={isMine}
-                onView={(photo) => onView({ photo, where: stop.placeName })}
-                onAdd={canAdd ? (source) => onAdd(stop, source) : undefined}
-                uploading={uploading === stop.id}
-                onDelete={onDelete}
-                onReport={onReport}
-              />
-            ) : null}
+            <StopPhoto
+              photos={ordered}
+              place={stop.placeName}
+              onOpen={() => onView({ photos: ordered, index: 0 })}
+              onAdd={canAdd ? (source) => onAdd(stop, source) : undefined}
+              uploading={uploading === stop.id}
+            />
           </View>
         )
       })}
@@ -100,7 +93,8 @@ export function ItineraryStops({
 
 const styles = StyleSheet.create({
   list: { paddingHorizontal: 20 },
-  stop: { paddingVertical: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong },
+  stop: { flexDirection: 'row', gap: 14, paddingVertical: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong },
+  body: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   dot: { width: 22, height: 22, borderRadius: 11, marginTop: 2, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
   number: { ...system.semibold, fontSize: 12, lineHeight: 15, color: colors.white },

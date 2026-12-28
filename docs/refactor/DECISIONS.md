@@ -417,6 +417,6 @@ Status: owner request. Refines "The trail page keeps its route layout" (2026-12-
 
 - **Nobody has to name an itinerary, and the stops aren't the title.** The heading is made from the recorded length and neighborhood (`outingLabel`): "A couple of hours around Back Bay". Without a length: "3 stops around Back Bay". Without a neighborhood: "About an hour, 2 stops". Names people typed stay in the database but don't show on this page.
 - **Facts are one line** under the heading (category · stops · time · cost · walk), replacing the four-column row.
-- **Order:** heading, map with stops 1…N, the same stops as a vertical list (the numbers use the map's ink squares), then "Who did this".
-- **"Who did this"** is last: who posted it and when, with Follow; "2 of 3 would do it again"; I did this; each person's answer and note; then everyone's photos (tap to open). The creator's photo row at the top is gone: their photos are beside each stop and in Photos.
+- **Order:** who posted it (photo, name, day, Follow; the owner moved this to the top the same day), heading, map with stops 1…N, the same stops as a vertical list (the numbers use the map's ink squares), then "Who did this".
+- **"Who did this"** is last: "2 of 3 would do it again"; I did this; each person's answer and note; then everyone's photos (tap to open). The creator's photo row at the top is gone: their photos are beside each stop and in Photos.
 - **Make** still fills in a name by itself, because Saved, You, the map and Search still show names.

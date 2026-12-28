@@ -1,6 +1,5 @@
 /**
- * The bottom of an itinerary's page, "Who did this": the person who posted it (with
- * Follow), "6 of 7 would do it again" with a bar for each answer, "I did this" or "Rate
+ * The bottom of an itinerary's page, "Who did this": "6 of 7 would do it again" with a bar for each answer, "I did this" or "Rate
  * it", each person's answer and note, then everyone's photos (tap to open; add yours once
  * you've saved or finished it; long-press to delete or report). Older ratings show their
  * stars. Three reviews show first; long-press one to report it.
@@ -14,10 +13,8 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
-import { FollowButton } from '@/features/people/FollowButton'
-import type { useFollowing } from '@/features/people/useFollowing'
 import { PhotoStrip, type PhotoSource } from '@/components/PhotoStrip'
-import { dayLabel, timeAgo } from '@/lib/trailFormat'
+import { timeAgo } from '@/lib/trailFormat'
 import { VERDICTS, verdictOf, wouldAgainCrumbs } from '@/lib/verdict'
 import { colors, fonts, text } from '@/theme/tokens'
 import { displayName } from './PhotoViewer'
@@ -38,7 +35,6 @@ function Stars({ value }: { value: number }) {
 export function TrailRatings({
   trail,
   userId,
-  follows,
   did,
   photos,
   photoError,
@@ -52,7 +48,6 @@ export function TrailRatings({
 }: {
   trail: TrailDetail
   userId: string | null
-  follows: ReturnType<typeof useFollowing>
   /** "I did this" / "Rate it" / "Edit your rating"; null on your own trail. */
   did: { label: string; busy: boolean; onPress: () => void } | null
   photos: TrailPhoto[]
@@ -66,9 +61,6 @@ export function TrailRatings({
   onReportPhoto: (photo: TrailPhoto) => void
   onReportReview: (review: TrailReview) => void
 }) {
-  const router = useRouter()
-  const creator = trail.creator
-  const own = creator !== null && creator.id === userId
   const [all, setAll] = useState(false)
   const { count, verdictCount, wouldAgain, average } = trail.rating
   const reviews = all ? trail.reviews : trail.reviews.slice(0, FIRST_REVIEWS)
@@ -84,25 +76,10 @@ export function TrailRatings({
         <AppText style={styles.title}>Who did this</AppText>
         {count > 0 ? (
           <AppText style={styles.count}>
-            {count} {count === 1 ? 'person' : 'people'} did this
+            {count} {count === 1 ? 'person' : 'people'}
           </AppText>
         ) : null}
       </View>
-
-      {creator ? (
-        <View style={styles.creator}>
-          <Pressable accessibilityRole="link" onPress={() => router.push(`/person/${creator.id}`)} style={styles.creatorLink}>
-            <Avatar person={creator} size={40} />
-            <View style={styles.creatorText}>
-              <AppText style={styles.reviewName} numberOfLines={1}>
-                {own ? 'You' : displayName(creator)}
-              </AppText>
-              <AppText style={styles.creatorSub}>Posted this · {dayLabel(trail.createdAt)}</AppText>
-            </View>
-          </Pressable>
-          {!own ? <FollowButton personId={creator.id} follows={follows} small /> : null}
-        </View>
-      ) : null}
 
       {verdictCount > 0 ? (
         <View style={styles.summary}>
@@ -195,10 +172,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   title: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.ink, letterSpacing: -0.4 },
   count: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink2 },
-  creator: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  creatorLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  creatorText: { flex: 1, minWidth: 0, gap: 1 },
-  creatorSub: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 20 },
   big: { alignItems: 'center', width: 110 },
   bigValue: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, color: colors.ink, letterSpacing: -1, marginTop: 6 },

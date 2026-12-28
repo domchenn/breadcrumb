@@ -49,23 +49,28 @@ export const TRAVEL_LABELS: Record<TravelMode, string> = {
  * Back Bay"; without a neighborhood, "A couple of hours, 3 stops". Only what's recorded.
  */
 export function outingLabel(minutes: number | null, neighborhood: string | null, stops: number): string {
-  const length =
-    minutes === null
-      ? null
-      : minutes < 45
-        ? 'A quick outing'
-        : minutes < 90
-          ? 'About an hour'
-          : minutes < 180
-            ? 'A couple of hours'
-            : minutes < 330
-              ? 'Half a day'
-              : minutes <= 720
-                ? 'A full day'
-                : 'More than a day'
+  const length = outingLength(minutes)
   const where = neighborhood?.trim()
   if (where) return `${length ?? stopCount(stops)} around ${where}`
   return length ? `${length}, ${stopCount(stops)}` : stopCount(stops)
+}
+
+/** The page's heading, with who posted it: "Maya spent half a day around Back Bay". */
+export function outingSentence(who: string, minutes: number | null, neighborhood: string | null, stops: number): string {
+  const length = outingLength(minutes)
+  const where = neighborhood?.trim() ? `around ${neighborhood.trim()}` : null
+  if (!length) return [who, 'went to', stopCount(stops), where].filter(Boolean).join(' ')
+  const verb = minutes !== null && minutes < 45 ? 'went on' : 'spent'
+  return `${who} ${verb} ${length[0]!.toLowerCase()}${length.slice(1)} ${where ?? `at ${stopCount(stops)}`}`
+}
+
+function outingLength(minutes: number | null): string | null {
+  if (minutes === null) return null
+  if (minutes < 45) return 'A quick outing'
+  if (minutes < 90) return 'About an hour'
+  if (minutes < 180) return 'A couple of hours'
+  if (minutes < 330) return 'Half a day'
+  return minutes <= 720 ? 'A full day' : 'More than a day'
 }
 
 /** "3 stops" / "1 stop". */

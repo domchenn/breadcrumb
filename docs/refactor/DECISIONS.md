@@ -411,13 +411,13 @@ Status: owner decision, after comparing the Itinerary board page (#204) with the
 - **The top line** is "6 of 7 would do it again · Category · Neighborhood". When you came from Home or Search, a line under it says which stop is also on a trail you saved.
 - **ItineraryPage (the board version) is removed.** This supersedes the "Itinerary and ratings" notes in 2026-12-23.
 
-## 2026-12-28 — Itinerary page: a generated heading, map, numbered stops, then who did it
+## 2026-12-28 — Itinerary page follows the canvas board "Itinerary with map", with photos
 
-Status: owner request. Refines "The trail page keeps its route layout" (2026-12-24).
+Status: owner decision, after trying a plainer map-and-list version the same day: "lets just do it like the right, but incorporate pictures." Replaces the 2026-12-24 layout ("The trail page keeps its route layout"); its Open in Maps rules stay.
 
-- **Nobody has to name an itinerary, and the stops aren't the title.** The heading is made from the recorded length and neighborhood (`outingLabel`): "A couple of hours around Back Bay". Without a length: "3 stops around Back Bay". Without a neighborhood: "About an hour, 2 stops". Names people typed stay in the database but don't show on this page.
-- **Facts are one line** under the heading (category · stops · time · cost · walk), replacing the four-column row.
-- **Order:** heading, map with stops 1…N, who posted it (photo, name, day, Follow; the owner placed it between the map and the list), the same stops as a vertical list (the numbers use the map's ink squares), then "Who did this".
-- **No divider line** under the back, save and more buttons (owner).
-- **"Who did this"** is last: "2 of 3 would do it again"; I did this; each person's answer and note; then everyone's photos (tap to open). The creator's photo row at the top is gone: their photos are beside each stop and in Photos.
+- **Map to the top of the screen**, muted Apple Maps: each stop is a numbered dot with its name, and Apple's real routes (never straight lines). It's still, so dragging scrolls the page; tapping opens a full-screen map you can move. Back, Share and More (Edit on your own) float over it, with no divider line; past the map they get a plain white backing.
+- **Header:** the creator's photo and a generated sentence, "Maya spent half a day around Back Bay" (`outingSentence`). The board lists every stop there; the owner doesn't want the stops as the title, and nobody should have to name an itinerary. Then the day, the walk and the cost; "2 of 3 would do it again"; Follow.
+- **Stops:** name, street, how you get there from the last stop (kept from the earlier page: not everyone walks), and any note. Each has its photos in a row, the creator's first, with Add photo for the creator and anyone who saved, started or finished it (the API's rule).
+- **"3 people did this":** each person's answer, crumbs, note and the photos they took, then I did this. The bar per answer is gone.
+- **Bottom bar:** Open in Maps (orange) and Save.
 - **Make** still fills in a name by itself, because Saved, You, the map and Search still show names.

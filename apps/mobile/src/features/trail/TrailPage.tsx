@@ -2,8 +2,8 @@
  * An itinerary's page, like the canvas board "Itinerary with map" (owner, 2026-12-28): the
  * map runs to the top of the screen (tap it for a full-screen one you can move) with Back,
  * Share and More over it. Then who posted it and a heading made from its length and
- * neighborhood (outingSentence; nobody writes a title), the day, the walk and the cost, how
- * many would do it again and Follow. Then the stops with their photos (ItineraryStops) and
+ * neighborhood (outingSentence; nobody writes a title), the day, how many would do it again
+ * and Follow, then time, cost and getting around (ItineraryFacts). Then the stops with their photos (ItineraryStops) and
  * who did it (ItineraryPeople). Open in Maps and Save stay at the bottom. Used by /trail/:id.
  */
 import { useState } from 'react'
@@ -16,7 +16,6 @@ import type { TrailDetail, TrailPhoto } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
-import { PhotoStrip } from '@/components/PhotoStrip'
 import { mappableStops, TrailMap } from '@/components/TrailMap'
 import { firstName } from '@/features/explore/HomePost'
 import { FollowButton } from '@/features/people/FollowButton'
@@ -26,27 +25,20 @@ import { api } from '@/lib/api'
 import { config } from '@/lib/config'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
-import { dayLabel, formatCost, outingLabel, outingSentence } from '@/lib/trailFormat'
-import { routedMode, useStopRoutes, type TravelRoute } from '@/lib/travelRoutes'
+import { dayLabel, outingLabel, outingSentence } from '@/lib/trailFormat'
+import { useStopRoutes } from '@/lib/travelRoutes'
 import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
 import { colors, display, floatShadow, system } from '@/theme/tokens'
+import { ItineraryFacts } from './ItineraryFacts'
 import { ItineraryPeople } from './ItineraryPeople'
 import { ItineraryStops } from './ItineraryStops'
 import { OpenInMapsSheet } from './OpenInMapsSheet'
-import { PhotoViewer, type ViewedPhoto } from './PhotoViewer'
+import { PhotoViewer, type ViewedPhotos } from './PhotoViewer'
+import { StopPhoto } from './StopPhoto'
 import { useTrailActions } from './useTrailActions'
 import { useTrailPhotos } from './useTrailPhotos'
 
 const MAP_HEIGHT = 372
-
-/** "0.6 miles, about 15 minutes of walking" when Apple has routed every walked leg, else null. */
-function walkLabel(trail: TrailDetail, routes: Record<string, TravelRoute>): string | null {
-  const walked = trail.stops.filter((s, i) => i > 0 && routedMode(s.travelModeToStop) === 'walk')
-  if (walked.length === 0 || walked.some((s) => !routes[s.id])) return null
-  const miles = (walked.reduce((sum, s) => sum + routes[s.id]!.meters, 0) / 1609.344).toFixed(1)
-  const minutes = Math.max(1, Math.ceil(walked.reduce((sum, s) => sum + routes[s.id]!.seconds, 0) / 60))
-  return `${miles} ${miles === '1.0' ? 'mile' : 'miles'}, about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of walking`
-}
 
 export function TrailPage({
   trail,
@@ -61,12 +53,12 @@ export function TrailPage({
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const userId = useSession().session?.user.id ?? null
-  const photos = useTrailPhotos(trail.id, userId)
+  const photos = useTrailPhotos(trail.id)
   const actions = useTrailActions(trail.id)
   const follows = useFollowing()
   const routes = useStopRoutes(trail.stops)
 
-  const [viewed, setViewed] = useState<ViewedPhoto | null>(null)
+  const [viewed, setViewed] = useState<ViewedPhotos | null>(null)
   const [mapsOpen, setMapsOpen] = useState(false)
   const [bigMap, setBigMap] = useState(false)
   const [finishing, setFinishing] = useState(false)
@@ -91,14 +83,12 @@ export function TrailPage({
   const heading = creator
     ? outingSentence(own ? 'You' : firstName(creator), trail.estimatedMinutes, trail.neighborhood, total)
     : outingLabel(trail.estimatedMinutes, trail.neighborhood, total)
-  const facts = [dayLabel(trail.createdAt), walkLabel(trail, routes), trail.estimatedCost !== null ? formatCost(trail.estimatedCost) : null]
   const again = wouldAgainLabel(trail.rating)
   const count = trail.rating.count
   const social = again ?? (count > 0 ? `${count} ${count === 1 ? 'person' : 'people'} did this` : null)
 
   /** Reporting needs an account: signed out, it opens Log in instead. */
   const signedInThen = (action: () => void) => (userId ? action() : router.push('/sign-in'))
-  const viewPhoto = (photo: TrailPhoto) => setViewed({ photo, where: stopName(photo.stopId) })
   const reportPhoto = (photo: TrailPhoto) =>
     signedInThen(() =>
       showContentActions({
@@ -106,6 +96,7 @@ export function TrailPage({
         id: photo.id,
         person: photo.uploader,
         onBlocked: () => {
+          setViewed(null)
           onChanged()
           photos.reload()
         },
@@ -175,7 +166,7 @@ export function TrailPage({
             <AppText style={styles.heading} accessibilityRole="header">
               {heading}
             </AppText>
-            <AppText style={styles.facts}>{facts.filter(Boolean).join('. ')}</AppText>
+            <AppText style={styles.day}>{dayLabel(trail.createdAt)}</AppText>
             <View style={styles.socialRow}>
               {social ? (
                 <>
@@ -187,9 +178,10 @@ export function TrailPage({
               )}
               {creator && !own ? <FollowButton personId={creator.id} follows={follows} small /> : null}
             </View>
-            {trail.description ? <AppText style={styles.description}>{trail.description}</AppText> : null}
           </View>
         </View>
+        <ItineraryFacts trail={trail} routes={routes} />
+        {trail.description ? <AppText style={styles.description}>{trail.description}</AppText> : null}
 
         {total === 0 ? <AppText style={styles.empty}>This itinerary doesn’t have any stops yet.</AppText> : null}
         <ItineraryStops
@@ -199,11 +191,8 @@ export function TrailPage({
           hit={hit}
           canAdd={canAddPhoto}
           uploading={photos.uploading}
-          isMine={photos.isMine}
           onAdd={(stop, source) => void photos.add(stop, source)}
           onView={setViewed}
-          onDelete={(photo) => void photos.remove(photo)}
-          onReport={reportPhoto}
         />
 
         {trail.betweenStopCrumbs.length > 0 ? (
@@ -218,9 +207,9 @@ export function TrailPage({
         ) : null}
 
         {loose.length > 0 ? (
-          <View style={styles.extra}>
-            <AppText style={styles.extraTitle}>More photos</AppText>
-            <PhotoStrip photos={loose} isMine={photos.isMine} onView={viewPhoto} onDelete={(photo) => void photos.remove(photo)} onReport={reportPhoto} />
+          <View style={[styles.extra, styles.extraRow]}>
+            <AppText style={[styles.extraTitle, styles.flex]}>More photos</AppText>
+            <StopPhoto photos={loose} place="this itinerary" onOpen={() => setViewed({ photos: loose, index: 0 })} />
           </View>
         ) : null}
 
@@ -229,7 +218,7 @@ export function TrailPage({
           userId={userId}
           photos={photos.photos}
           did={own ? null : { label: finishing ? 'One moment…' : didLabel, busy: finishing, onPress: () => void didThis() }}
-          onView={viewPhoto}
+          onView={setViewed}
           onReport={(review) =>
             signedInThen(() => showContentActions({ target: 'review', id: review.id, person: review.reviewer, onBlocked: onChanged }))
           }
@@ -294,7 +283,14 @@ export function TrailPage({
         </View>
       </Modal>
       <OpenInMapsSheet stops={trail.stops} open={mapsOpen} onClose={() => setMapsOpen(false)} />
-      <PhotoViewer viewed={viewed} userId={userId} onClose={() => setViewed(null)} />
+      <PhotoViewer
+        viewed={viewed}
+        userId={userId}
+        placeOf={(photo) => stopName(photo.stopId)}
+        onClose={() => setViewed(null)}
+        onDelete={(photo) => void photos.remove(photo)}
+        onReport={reportPhoto}
+      />
     </View>
   )
 }
@@ -315,12 +311,13 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', gap: 14, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 18 },
   headText: { flex: 1, minWidth: 0 },
   heading: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
-  facts: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, marginTop: 8 },
+  day: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, marginTop: 8 },
   socialRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   social: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
-  description: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 12 },
+  description: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, paddingHorizontal: 20, paddingBottom: 18 },
   empty: { ...system.regular, fontSize: 15, color: colors.muted, paddingHorizontal: 20, paddingBottom: 18 },
   extra: { marginHorizontal: 20, paddingVertical: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong },
+  extraRow: { flexDirection: 'row', gap: 14 },
   extraTitle: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
   extraText: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 6 },
   backing: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.white },

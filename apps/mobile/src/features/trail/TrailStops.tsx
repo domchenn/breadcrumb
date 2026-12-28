@@ -132,13 +132,13 @@ function StopItem({
     <View
       style={[
         styles.marker,
-        done ? styles.markerDone : isNext || !live ? styles.markerOn : styles.markerAhead,
+        done ? styles.markerDone : !live ? styles.markerPin : isNext ? styles.markerOn : styles.markerAhead,
       ]}
     >
       {done ? (
         <Check size={15} strokeWidth={3} color={colors.white} />
       ) : (
-        <AppText style={[styles.markerText, live && !isNext && styles.markerTextAhead]}>{index + 1}</AppText>
+        <AppText style={[styles.markerText, !live && styles.markerTextPin, live && !isNext && styles.markerTextAhead]}>{index + 1}</AppText>
       )}
     </View>
   )
@@ -333,10 +333,13 @@ const styles = StyleSheet.create({
   item: { flexDirection: 'row', gap: 14 },
   rail: { width: 28, alignItems: 'center' },
   marker: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
+  /** The same ink square as the stop's pin on the map (TrailMap). */
+  markerPin: { borderRadius: 8, backgroundColor: colors.ink },
   markerOn: { borderWidth: 2.5, borderColor: colors.crumb },
   markerDone: { backgroundColor: colors.crumb },
   markerAhead: { borderWidth: 2, borderColor: colors.lineStrong },
   markerText: { fontFamily: fonts.extrabold, fontSize: text.sm, color: colors.ink },
+  markerTextPin: { color: colors.white },
   markerTextAhead: { color: colors.muted },
   line: { flex: 1, width: 2, marginVertical: 4, minHeight: 18, backgroundColor: colors.line },
   lineDone: { backgroundColor: colors.crumb },

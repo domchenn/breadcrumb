@@ -43,6 +43,31 @@ export const TRAVEL_LABELS: Record<TravelMode, string> = {
   drive: 'Drive here',
 }
 
+/**
+ * An itinerary's heading, so nobody has to name one: its length and the neighborhood it
+ * starts in ("A couple of hours around Back Bay"). Without a length it's "3 stops around
+ * Back Bay"; without a neighborhood, "A couple of hours, 3 stops". Only what's recorded.
+ */
+export function outingLabel(minutes: number | null, neighborhood: string | null, stops: number): string {
+  const length =
+    minutes === null
+      ? null
+      : minutes < 45
+        ? 'A quick outing'
+        : minutes < 90
+          ? 'About an hour'
+          : minutes < 180
+            ? 'A couple of hours'
+            : minutes < 330
+              ? 'Half a day'
+              : minutes <= 720
+                ? 'A full day'
+                : 'More than a day'
+  const where = neighborhood?.trim()
+  if (where) return `${length ?? stopCount(stops)} around ${where}`
+  return length ? `${length}, ${stopCount(stops)}` : stopCount(stops)
+}
+
 /** "3 stops" / "1 stop". */
 export function stopCount(count: number): string {
   return `${count} ${count === 1 ? 'stop' : 'stops'}`

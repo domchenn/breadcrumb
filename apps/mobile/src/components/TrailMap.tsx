@@ -64,7 +64,7 @@ export function TrailMap({
       showsCompass={false}
       toolbarEnabled={false}
       userInterfaceStyle="light"
-      accessibilityLabel="Map of the trail's stops"
+      accessibilityLabel="Map of the itinerary's stops, numbered in order"
     >
       {stops.map((stop, i) => {
         const route = routes[stop.id]

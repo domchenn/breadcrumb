@@ -414,3 +414,33 @@ Status: owner decisions. The owner compared the board's Home list with the earli
 - **Map:** the dark Map pill is back, 8 pt above the tab bar. It slides up the map (ExploreMap), which you drag down to close. Filters apply to the map only, because the Home header has no Filters button.
 - **Removed:** the board's "Boston · N new from people you follow this week" line.
 - **Vocabulary:** user-facing copy says "itinerary", not "trail". Code, routes (/trail/:id) and database names stay as they are (AGENTS.md: no renames for aesthetics). New copy follows this now; the rest of the app's copy is fixed in its own pass.
+
+## 2026-12-24 — The trail page keeps its route layout; Open in Maps replaces Start trail
+
+Status: owner decision, after comparing the Itinerary board page (#204) with the earlier trail page: "the screenshots are more intuitive; the only things we don't need are the title and Start trail, when we can just open it in Maps."
+
+- **Back from the earlier page:**
+  - the creator with Follow, and the cost · time · stops · walk row;
+  - The route: a map with stops numbered 1…N, then each stop with its crumbs, photos and the leg to the next stop with its mode (walk, bike, bus, T, ferry, drive);
+  - Ratings.
+- **Same layout on every trail (owner, same day):** there's no photo or map header. The creator's photos are a row right after the creator, and the route map always sits in The route.
+- **Gone:**
+  - the photo or map header;
+  - the title, both on the page and in the top bar;
+  - Start trail and the live run (timer, check-offs), which stay removed as in #204.
+- **Open in Maps** respects how the creator said to get to each stop instead of assuming walking (lib/mapsLinks.ts). Apple Maps or Google Maps, then:
+  - "The whole trail, in order" as one route, only when every leg uses the same mode and it isn't transit: neither app takes several stops for transit directions;
+  - each stop on its own, from the stop before it with that leg's mode (the first from where you are).
+- **Ratings** use "would do it again": "6 of 7", with a bar per answer counted from the reviews. Each review shows its answer, and older ratings keep their stars. "I did this" (finish, then Rate) lives in Ratings.
+- **The top line** is "6 of 7 would do it again · Category · Neighborhood". When you came from Home or Search, a line under it says which stop is also on a trail you saved.
+- **ItineraryPage (the board version) is removed.** This supersedes the "Itinerary and ratings" notes in 2026-12-23.
+
+## 2026-12-28 — Itinerary page: a generated heading, map, numbered stops, then who did it
+
+Status: owner request. Refines "The trail page keeps its route layout" (2026-12-24).
+
+- **Nobody has to name an itinerary, and the stops aren't the title.** The heading is made from the recorded length and neighborhood (`outingLabel`): "A couple of hours around Back Bay". Without a length: "3 stops around Back Bay". Without a neighborhood: "About an hour, 2 stops". Names people typed stay in the database but don't show on this page.
+- **Facts are one line** under the heading (category · stops · time · cost · walk), replacing the four-column row.
+- **Order:** heading, map with stops 1…N, the same stops as a vertical list (the numbers use the map's ink squares), then "Who did this".
+- **"Who did this"** is last: who posted it and when, with Follow; "2 of 3 would do it again"; I did this; each person's answer and note; then everyone's photos (tap to open). The creator's photo row at the top is gone: their photos are beside each stop and in Photos.
+- **Make** still fills in a name by itself, because Saved, You, the map and Search still show names.

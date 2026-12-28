@@ -148,7 +148,7 @@ export function TrailPage({
                 interactive={false}
                 style={styles.map}
                 // MapKit adds the status bar's height itself.
-                edgePadding={{ top: 80, right: 70, bottom: 60, left: 70 }}
+                edgePadding={{ top: 108, right: 70, bottom: 56, left: 70 }}
               />
             </View>
           </Pressable>

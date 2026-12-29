@@ -10,7 +10,7 @@ import type { TrailDetail, TravelMode } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { formatCost, formatMinutes } from '@/lib/trailFormat'
 import type { TravelRoute } from '@/lib/travelRoutes'
-import { colors, system } from '@/theme/tokens'
+import { colors, fonts } from '@/theme/tokens'
 
 const MODE_WORDS: Record<TravelMode, string> = { walk: 'Walk', bike: 'Bike', bus: 'Bus', train: 'T', ferry: 'Ferry', drive: 'Drive' }
 const TRIPS: Record<TravelMode, string> = { walk: 'walk', bike: 'bike ride', bus: 'by bus', train: 'on the T', ferry: 'by ferry', drive: 'drive' }
@@ -48,5 +48,5 @@ function Fact({ icon: Icon, value, label }: { icon: LucideIcon; value: string; l
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', columnGap: 14, rowGap: 4 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  value: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
+  value: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
 })

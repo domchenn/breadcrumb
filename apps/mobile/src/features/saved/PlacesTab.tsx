@@ -11,7 +11,7 @@ import { AppText } from '@/components/AppText'
 import { StateView } from '@/components/StateView'
 import { kindLabel } from '@/features/make/placeKinds'
 import { PlacePicker } from '@/features/make/PlacePicker'
-import { colors, system } from '@/theme/tokens'
+import { colors, fonts } from '@/theme/tokens'
 import { PlaceSheet } from './PlaceSheet'
 import { savedStyles } from './savedStyles'
 import type { useSavedPlaces } from './useSavedPlaces'
@@ -113,5 +113,5 @@ function PlaceRow({ place, onPress, onRemove }: { place: SavedPlace; onPress: ()
 
 const styles = StyleSheet.create({
   add: { marginHorizontal: 20, marginTop: 16, marginBottom: 6, height: 48, borderRadius: 24, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
-  addText: { ...system.regular, fontSize: 17, color: colors.ink2 },
+  addText: { fontFamily: fonts.regular, fontSize: 17, color: colors.ink2 },
 })

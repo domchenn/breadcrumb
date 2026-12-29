@@ -14,7 +14,7 @@ import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
 import { categoryLabel, dayLabel } from '@/lib/trailFormat'
 import { verdictOf } from '@/lib/verdict'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 const VISIBILITY = {
   public: { label: 'Everyone', Icon: Globe },
@@ -132,16 +132,16 @@ function Row({ trail, onPress, children }: { trail: ProfileTrail; onPress: () =>
 
 const styles = StyleSheet.create({
   section: { paddingTop: 18 },
-  label: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  label: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong },
   pressed: { opacity: 0.7 },
   photo: { width: 64, height: 64, borderRadius: 12, backgroundColor: colors.sand },
   body: { flex: 1, minWidth: 0, gap: 3 },
-  name: { fontFamily: display.semibold, fontSize: 19, lineHeight: 23, letterSpacing: display.tracking(19), color: colors.ink },
-  line: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.muted },
-  draft: { ...system.semibold, fontSize: 14, lineHeight: 19, color: colors.crumbStrong },
+  name: { fontFamily: display.semibold, fontSize: 17, lineHeight: 23, letterSpacing: display.tracking(17), color: colors.ink },
+  line: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.muted },
+  draft: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: colors.crumbStrong },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   empty: { paddingVertical: 60, paddingHorizontal: 20, alignItems: 'center', gap: 8 },
-  emptyTitle: { fontFamily: display.semibold, fontSize: 20, lineHeight: 25, color: colors.ink, textAlign: 'center' },
-  emptyBody: { ...system.regular, fontSize: 15, lineHeight: 21, color: colors.ink2, textAlign: 'center', maxWidth: 260 },
+  emptyTitle: { fontFamily: display.semibold, fontSize: 18, lineHeight: 25, color: colors.ink, textAlign: 'center' },
+  emptyBody: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.ink2, textAlign: 'center', maxWidth: 260 },
 })

@@ -12,7 +12,7 @@ import type { TrailDetail, TrailPhoto, TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import type { PhotoSource } from '@/components/choosePhotoSource'
 import { legLabel, type TravelRoute } from '@/lib/travelRoutes'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 import type { ViewedPhotos } from './PhotoViewer'
 import { StopPhoto } from './StopPhoto'
 
@@ -114,12 +114,12 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   dot: { width: 22, height: 22, borderRadius: 11, marginTop: 2, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
-  number: { ...system.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
-  name: { flex: 1, fontFamily: display.semibold, fontSize: 22, lineHeight: 26, letterSpacing: display.tracking(22), color: colors.ink },
+  number: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
+  name: { flex: 1, fontFamily: display.semibold, fontSize: 20, lineHeight: 26, letterSpacing: display.tracking(20), color: colors.ink },
   save: { marginTop: 3 },
   hit: { color: colors.crumbStrong },
-  line: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.muted, marginTop: 4 },
-  note: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 8 },
-  onList: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2, marginTop: 6 },
-  strong: { ...system.semibold, color: colors.ink },
+  line: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.muted, marginTop: 4 },
+  note: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 8 },
+  onList: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2, marginTop: 6 },
+  strong: { fontFamily: fonts.semibold, color: colors.ink },
 })

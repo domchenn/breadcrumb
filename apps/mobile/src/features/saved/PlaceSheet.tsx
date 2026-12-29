@@ -16,7 +16,7 @@ import { kindLabel } from '@/features/make/placeKinds'
 import { api } from '@/lib/api'
 import { placeLink } from '@/lib/mapsLinks'
 import { samePlace } from '@/lib/samePlace'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 /** "Tatte, Public Garden, then the ICA". */
 const stopNames = (trail: FeedTrail) => trail.places.map((p, i, all) => (i === 0 ? '' : i === all.length - 1 ? ', then ' : ', ') + p.name).join('')
@@ -109,16 +109,16 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.6 },
   bar: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 6 },
-  title: { flex: 1, fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
-  done: { ...system.semibold, fontSize: 17, lineHeight: 26, color: colors.ink },
+  title: { flex: 1, fontFamily: display.semibold, fontSize: 23, lineHeight: 28, letterSpacing: display.tracking(23), color: colors.ink },
+  done: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 26, color: colors.ink },
   content: { paddingHorizontal: 20, paddingBottom: 40, gap: 18 },
-  line: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.muted },
+  line: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.muted },
   mapBox: { borderRadius: 16, overflow: 'hidden' },
   map: { height: 200 },
   buttons: { flexDirection: 'row', gap: 10 },
   section: { paddingTop: 8 },
-  label: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  label: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   trail: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong },
-  who: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.muted },
-  names: { ...system.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
+  who: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.muted },
+  names: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
 })

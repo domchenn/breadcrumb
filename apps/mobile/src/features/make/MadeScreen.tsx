@@ -50,7 +50,7 @@ export function MadeScreen({ made, name, summary, onMyTrails, onDone }: { made: 
 const styles = StyleSheet.create({
   screen: { zIndex: 30, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 32 },
   check: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.crumb, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.extrabold, fontSize: 26, letterSpacing: -0.8, color: colors.ink, textAlign: 'center' },
+  title: { fontFamily: fonts.bold, fontSize: 26, letterSpacing: -0.8, color: colors.ink, textAlign: 'center' },
   summary: { fontFamily: fonts.regular, fontSize: text.base, lineHeight: 22, color: colors.ink2, textAlign: 'center' },
   actions: { alignSelf: 'stretch', gap: 10, marginTop: 18 },
   primary: { height: 54, borderRadius: 999, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },

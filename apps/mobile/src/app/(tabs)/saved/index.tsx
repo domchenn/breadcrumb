@@ -16,7 +16,7 @@ import { PlacesTab } from '@/features/saved/PlacesTab'
 import { useSavedPlaces } from '@/features/saved/useSavedPlaces'
 import { tapLight } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 const TABS = ['Itineraries', 'Places'] as const
 
@@ -92,10 +92,10 @@ function SavedView() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.white },
-  title: { paddingHorizontal: 20, paddingTop: 8, fontFamily: display.semibold, fontSize: 32, lineHeight: 38, letterSpacing: display.tracking(32), color: colors.ink },
+  title: { paddingHorizontal: 20, paddingTop: 8, fontFamily: display.semibold, fontSize: 29, lineHeight: 38, letterSpacing: display.tracking(29), color: colors.ink },
   tabs: { flexDirection: 'row', gap: 22, paddingHorizontal: 20, paddingTop: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong },
   tab: { height: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabOn: { borderBottomColor: colors.ink },
-  tabText: { ...system.regular, fontWeight: '500', fontSize: 16, color: colors.muted },
+  tabText: { fontFamily: fonts.medium, fontSize: 16, color: colors.muted },
   tabTextOn: { color: colors.ink },
 })

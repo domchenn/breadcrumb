@@ -476,3 +476,11 @@ Status: owner request: "update the saved section with saved itineraries, and ind
 - **Make** suggests your saved places first when nothing is added yet, then those within a mile and a half of your last stop, as "You saved this".
 - **Data:** new table `saved_places` (additive), private to its owner by RLS, removed with the account. It copies the place's details because stops are replaced whenever their itinerary is saved. It never stores where you are. The same name at the same spot can't be saved twice.
 - **Not included:** named lists ("Date ideas", "Boston list"), and Home or Search highlighting itineraries that include a place you saved.
+
+## 2026-12-28 — One typeface: Inter
+
+Status: owner decision: "the font needs to be uniform throughout the app so use this font" (a screenshot of Inter on You). Supersedes the type in 2026-12-23 (Familjen Grotesk headlines over the system font).
+
+- **Everything the app draws is Inter**, as the style guide says. Headings are Inter bold, slightly tightened and about 8% smaller than before because Inter runs wider; `display` in theme/tokens.ts is the one place to change them. The wordmark and the welcome keep extrabold. Text Apple draws, such as map labels and system alerts, keeps Apple's font.
+- The `system` token is gone and Familjen Grotesk is no longer loaded. Its package stays installed until the owner is settled on this; the website is unchanged.
+- **You:** followers and following sit under your name; made, done, neighborhoods and crumbs are icons like Home's tiles, each opening its tab. They replace the inline counts and the separate strip of numbers.

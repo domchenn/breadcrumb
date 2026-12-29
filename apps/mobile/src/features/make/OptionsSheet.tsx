@@ -12,7 +12,7 @@ import { Button } from '@/components/Button'
 import { Chip } from '@/components/Chip'
 import { Segmented } from '@/components/Segmented'
 import { TextField } from '@/components/TextField'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 import { CATEGORY_OPTIONS, MAX_CUSTOM_CATEGORY, suggestedCost, type TrailDraft } from './draft'
 
 /** The database's visibilities (it has no "only you": that's a draft). */
@@ -124,13 +124,13 @@ export function OptionsSheet({
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 22, paddingBottom: 12 },
-  title: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
-  done: { ...system.semibold, fontSize: 17, color: colors.ink },
+  title: { fontFamily: display.semibold, fontSize: 23, lineHeight: 28, letterSpacing: display.tracking(23), color: colors.ink },
+  done: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 24 },
   group: { gap: 10 },
-  label: { ...system.semibold, fontSize: 15, color: colors.ink },
+  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   multiline: { minHeight: 90, textAlignVertical: 'top', paddingTop: 12 },
   danger: { gap: 8 },
-  error: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.crumbDeep },
+  error: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.crumbDeep },
 })

@@ -29,7 +29,7 @@ import { useSession } from '@/lib/session'
 import { dayLabel, outingLabel, outingSentence } from '@/lib/trailFormat'
 import { useStopRoutes } from '@/lib/travelRoutes'
 import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
-import { colors, display, floatShadow, system } from '@/theme/tokens'
+import { colors, display, floatShadow, fonts } from '@/theme/tokens'
 import { ItineraryFacts } from './ItineraryFacts'
 import { ItineraryPeople } from './ItineraryPeople'
 import { ItineraryStops } from './ItineraryStops'
@@ -315,18 +315,18 @@ const styles = StyleSheet.create({
   map: { height: MAP_HEIGHT },
   head: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 18 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
-  heading: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
-  username: { flex: 1, ...system.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
+  heading: { fontFamily: display.semibold, fontSize: 23, lineHeight: 28, letterSpacing: display.tracking(23), color: colors.ink },
+  username: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
   factsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 10 },
-  day: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
+  day: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
   socialRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  social: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
-  description: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, paddingHorizontal: 20, paddingBottom: 18 },
-  empty: { ...system.regular, fontSize: 15, color: colors.muted, paddingHorizontal: 20, paddingBottom: 18 },
+  social: { flex: 1, fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  description: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink, paddingHorizontal: 20, paddingBottom: 18 },
+  empty: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted, paddingHorizontal: 20, paddingBottom: 18 },
   extra: { marginHorizontal: 20, paddingVertical: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong },
   extraRow: { flexDirection: 'row', gap: 14 },
-  extraTitle: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
-  extraText: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 6 },
+  extraTitle: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
+  extraText: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 6 },
   backing: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.white },
   topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', gap: 8 },
   float: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...floatShadow },
@@ -345,9 +345,9 @@ const styles = StyleSheet.create({
   },
   buttons: { flexDirection: 'row', gap: 10 },
   maps: { flex: 1.6, height: 52, borderRadius: 26, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
-  mapsText: { ...system.semibold, fontSize: 17, color: colors.white },
+  mapsText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
   save: { flex: 1, height: 52, borderRadius: 26, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  saveText: { ...system.semibold, fontSize: 17, color: colors.ink },
+  saveText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
   pressed: { opacity: 0.7 },
-  error: { ...system.regular, fontSize: 14, color: colors.crumbDeep },
+  error: { fontFamily: fonts.regular, fontSize: 14, color: colors.crumbDeep },
 })

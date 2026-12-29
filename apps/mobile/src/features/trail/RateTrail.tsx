@@ -16,7 +16,7 @@ import { firstName } from '@/features/explore/HomePost'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { VERDICTS, verdictOf } from '@/lib/verdict'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -193,10 +193,10 @@ export function RateTrail({ trail, onCancel }: { trail: TrailDetail; onCancel: (
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
   cancel: { height: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: 20 },
-  cancelText: { ...system.regular, fontSize: 17, color: colors.ink },
+  cancelText: { fontFamily: fonts.regular, fontSize: 17, color: colors.ink },
   title: {
     fontFamily: display.semibold,
-    fontSize: 36,
+    fontSize: 33,
     lineHeight: 37,
     letterSpacing: -0.04 * 36,
     color: colors.ink,
@@ -216,12 +216,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   optionOn: { backgroundColor: colors.paper },
-  optionLabel: { flex: 1, fontFamily: display.semibold, fontSize: 25, letterSpacing: display.tracking(25), color: colors.ink },
-  picked: { ...system.semibold, fontSize: 15, color: colors.ink },
+  optionLabel: { flex: 1, fontFamily: display.semibold, fontSize: 23, letterSpacing: display.tracking(23), color: colors.ink },
+  picked: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   more: { paddingTop: 22, paddingHorizontal: 20 },
-  label: { ...system.semibold, fontSize: 15, color: colors.ink2 },
+  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink2 },
   input: {
-    ...system.regular,
+    fontFamily: fonts.regular,
     fontSize: 17,
     color: colors.ink,
     minHeight: 46,
@@ -231,26 +231,26 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.ink,
   },
   delete: { marginTop: 24, alignSelf: 'flex-start' },
-  deleteText: { ...system.semibold, fontSize: 15, color: colors.crumbDeep },
+  deleteText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.crumbDeep },
   bar: { paddingTop: 12, paddingHorizontal: 20, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.line },
-  error: { ...system.regular, fontSize: 14, color: colors.crumbDeep, marginBottom: 8 },
+  error: { fontFamily: fonts.regular, fontSize: 14, color: colors.crumbDeep, marginBottom: 8 },
   save: { height: 52, borderRadius: 26, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
   saveOff: { backgroundColor: colors.line },
-  saveText: { ...system.semibold, fontSize: 17, color: colors.white },
+  saveText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
   saveTextOff: { color: colors.ink2 },
   done: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 20 },
   doneBody: { flex: 1, justifyContent: 'center' },
   doneTitle: {
     fontFamily: display.semibold,
-    fontSize: 38,
+    fontSize: 35,
     lineHeight: 40,
     letterSpacing: -0.04 * 38,
     color: colors.ink,
     marginTop: 24,
   },
-  doneText: { ...system.regular, fontSize: 17, color: colors.ink2, marginTop: 12 },
+  doneText: { fontFamily: fonts.regular, fontSize: 17, color: colors.ink2, marginTop: 12 },
   primary: { height: 54, borderRadius: 27, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { ...system.semibold, fontSize: 17, color: colors.white },
+  primaryText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
   secondary: { height: 48, marginTop: 6, alignItems: 'center', justifyContent: 'center' },
-  secondaryText: { ...system.semibold, fontSize: 16, color: colors.ink },
+  secondaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
 })

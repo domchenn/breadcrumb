@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     paddingTop: 22,
     paddingHorizontal: 20,
   },
-  title: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.ink, letterSpacing: -0.4 },
+  title: { fontFamily: fonts.bold, fontSize: 20, color: colors.ink, letterSpacing: -0.4 },
   apps: { flexDirection: 'row', gap: 8, marginTop: 14, marginBottom: 8 },
   app: { flex: 1, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
   appOn: { backgroundColor: colors.ink, borderColor: colors.ink },

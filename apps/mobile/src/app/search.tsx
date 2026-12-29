@@ -25,7 +25,7 @@ import { useFollowing } from '@/features/people/useFollowing'
 import { useSession } from '@/lib/session'
 import { categoryLabel, dayLabel, formatCost, formatMinutes } from '@/lib/trailFormat'
 import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 /** A plan: which days fit it, and why each one does (from what the trail records). */
 type Plan = { text: string; fits: (t: FeedTrail) => boolean; why: (t: FeedTrail) => string }
@@ -290,33 +290,32 @@ const styles = StyleSheet.create({
     height: 44,
     borderBottomWidth: 2,
     borderBottomColor: colors.ink,
-    ...system.regular,
-    fontWeight: '500',
+    fontFamily: fonts.medium,
     fontSize: 18,
     color: colors.ink,
   },
   section: { paddingTop: 20, paddingHorizontal: 20 },
   sectionGap: { paddingTop: 30 },
-  label: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  label: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   labelGap: { marginBottom: 6 },
   plan: { paddingVertical: 11 },
-  planText: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28.5, letterSpacing: display.tracking(25), color: colors.ink },
+  planText: { fontFamily: display.semibold, fontSize: 23, lineHeight: 28.5, letterSpacing: display.tracking(23), color: colors.ink },
   person: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  personName: { ...system.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
-  personAbout: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
-  followBig: { ...system.semibold, fontSize: 15, color: colors.ink, textDecorationLine: 'underline' },
-  followSmall: { ...system.semibold, fontSize: 14, color: colors.ink, textDecorationLine: 'underline', paddingHorizontal: 2 },
+  personName: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 21, color: colors.ink },
+  personAbout: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
+  followBig: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink, textDecorationLine: 'underline' },
+  followSmall: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink, textDecorationLine: 'underline', paddingHorizontal: 2 },
   following: { color: colors.muted },
-  none: { ...system.regular, fontSize: 15, lineHeight: 21, color: colors.ink2, padding: 20, paddingTop: 24 },
+  none: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.ink2, padding: 20, paddingTop: 24 },
   result: { paddingTop: 18, paddingHorizontal: 20, paddingBottom: 20, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   resultTop: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 18 },
-  who: { ...system.semibold, fontSize: 14, color: colors.ink },
-  when: { ...system.regular, fontSize: 14, color: colors.muted },
+  who: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+  when: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
   save: { width: 44, height: 44, marginRight: -11, alignItems: 'center', justifyContent: 'center' },
-  places: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28.5, letterSpacing: display.tracking(25), color: colors.ink, marginTop: 8 },
+  places: { fontFamily: display.semibold, fontSize: 23, lineHeight: 28.5, letterSpacing: display.tracking(23), color: colors.ink, marginTop: 8 },
   hit: { color: colors.crumbStrong },
-  why: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2, marginTop: 9 },
+  why: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2, marginTop: 9 },
   again: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
-  againText: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
-  strong: { ...system.semibold, color: colors.ink },
+  againText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
+  strong: { fontFamily: fonts.semibold, color: colors.ink },
 })

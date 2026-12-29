@@ -12,7 +12,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import MapView, { Marker, Polyline, type LatLng } from 'react-native-maps'
 import type { TrailStop } from '@breadcrumb/contracts'
 import type { TravelRoute } from '@/lib/travelRoutes'
-import { colors, system } from '@/theme/tokens'
+import { colors, fonts } from '@/theme/tokens'
 import { AppText } from './AppText'
 
 type Pin = { id: string; number: number; name: string; coordinate: LatLng }
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   labelSlot: { height: 34, justifyContent: 'flex-start', paddingTop: 1 },
   labelTop: { justifyContent: 'flex-end', paddingTop: 0, paddingBottom: 1 },
   label: {
-    ...system.semibold,
+    fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 15,
     textAlign: 'center',
@@ -167,5 +167,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  number: { ...system.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
+  number: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
 })

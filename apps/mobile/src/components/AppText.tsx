@@ -17,7 +17,7 @@ export function AppText({ variant = 'body', style, ...props }: TextProps & { var
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.extrabold, fontSize: text.xxxl, color: colors.ink, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.bold, fontSize: text.xxxl, color: colors.ink, letterSpacing: -0.6 },
   heading: { fontFamily: fonts.bold, fontSize: text.xl, color: colors.ink },
   cardTitle: { fontFamily: fonts.bold, fontSize: text.xl, color: colors.ink, letterSpacing: -0.2 },
   body: { fontFamily: fonts.regular, fontSize: text.base, color: colors.ink, lineHeight: 21 },

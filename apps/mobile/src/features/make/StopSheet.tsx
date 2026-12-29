@@ -11,7 +11,7 @@ import { AppText } from '@/components/AppText'
 import { Button } from '@/components/Button'
 import { Chip } from '@/components/Chip'
 import { TextField } from '@/components/TextField'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 import { TRAVEL_OPTIONS, type StopDraft } from './draft'
 
 export function StopSheet({
@@ -97,12 +97,12 @@ export function StopSheet({
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
   bar: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 6 },
-  title: { flex: 1, fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
-  done: { ...system.semibold, fontSize: 17, lineHeight: 26, color: colors.ink },
+  title: { flex: 1, fontFamily: display.semibold, fontSize: 23, lineHeight: 28, letterSpacing: display.tracking(23), color: colors.ink },
+  done: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 26, color: colors.ink },
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32, gap: 20 },
-  address: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.muted },
+  address: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.muted },
   group: { gap: 10 },
-  label: { ...system.semibold, fontSize: 15, color: colors.ink },
+  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   photo: { width: 72, height: 72, borderRadius: 12, backgroundColor: colors.sand },
   addPhoto: { alignItems: 'center', justifyContent: 'center' },

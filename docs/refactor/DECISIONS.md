@@ -504,6 +504,15 @@ Status: owner request after research on why it still looked generic. Changes the
 - **Order:** How it works now comes straight after the hero and starts on the Home screen.
 - **Copy:** more like a person talking ("Steal their Saturday", "Fair questions"). Claims about the app are unchanged.
 
+## 2026-12-28 — Landing page: the saved cards become the map, then a remix
+
+Status: owner request: "add remixing itineraries in the app and also the landing page … there's kind of a disconnect between the saved places and itinerary (end up with a whole day)". Changes "Start with one place" and "End up with a whole day" in the entry below.
+
+- **One story:** scrolling on from the cards, the four that are on the map shrink onto their pins with the same photos, and the others fade. Jamaica Pond's photo stays on its pin while your roommate's itinerary appears around it.
+- **Remix:** after the whole day, the heading becomes "Then make it yours" and the last stop is swapped for the Boston Public Library, one of the places you saved. The ride ends at Copley, on the same OpenStreetMap track, so no line is made up. No new time or cost is claimed.
+- **Release order:** the page now describes remixing, which the app gets in feat/remix-itineraries. Merge that first, or together with this.
+- **Reduced motion:** nothing flies or pins; the finished day is on the map and the remix is written beside it.
+
 ## 2026-12-28 — The landing page shows the real app
 
 Status: owner request: "update the landing page with actual visuals of the app … this shouldnt be a walking first app. i dont want specific names". Supersedes 2026-12-23 "The landing page is the owner's breadcrumb-site.html, used as it is".

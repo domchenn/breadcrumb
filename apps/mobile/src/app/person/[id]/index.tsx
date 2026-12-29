@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   content: { padding: 16, gap: 14, paddingBottom: 40 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   who: { flex: 1, gap: 2 },
-  name: { fontFamily: fonts.extrabold, fontSize: text.xl, color: colors.ink },
+  name: { fontFamily: fonts.bold, fontSize: text.xl, color: colors.ink },
   sub: { fontFamily: fonts.regular, fontSize: text.base, color: colors.muted },
   badge: { fontFamily: fonts.semibold, fontSize: text.sm, color: colors.blue },
   bio: { fontFamily: fonts.regular, fontSize: text.md, color: colors.ink, lineHeight: 22 },

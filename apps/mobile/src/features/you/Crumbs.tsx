@@ -50,7 +50,7 @@ export function Crumbs({ photos }: { photos: MyPhoto[] }) {
     return (
       <View style={styles.empty}>
         <AppText style={styles.emptyTitle}>No crumbs yet</AppText>
-        <AppText style={styles.emptyBody}>Photos you add at stops on a trail collect here.</AppText>
+        <AppText style={styles.emptyBody}>Photos you add at stops on an itinerary collect here.</AppText>
       </View>
     )
   }

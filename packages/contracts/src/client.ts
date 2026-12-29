@@ -15,6 +15,7 @@ import {
   type MyProfileBody,
   type MyTrailsQuery,
 } from './profiles.js'
+import { SavedPlace, SavedPlaceList, SavedPlaceRemoved, type SavePlaceBody } from './saved-places.js'
 import { CrumbState, TickedCrumbs, TrailProgress, type TrailAction } from './progress.js'
 import { MyPhotoList, PhotoAdded, PhotoDeleted, PhotoOrderSaved, TrailCover, TrailPhotoList, type AddPhotoQuery } from './photos.js'
 import { AccountDeleted } from './account.js'
@@ -427,6 +428,21 @@ export function createApiClient(options: ApiClientOptions) {
     /** The caller's Saved page: saved and in-progress trails (requires sign-in). */
     async getSavedTrails() {
       return (await get('/v1/me/saved-trails', SavedTrailList)).trails
+    },
+
+    /** The caller's saved places, newest first (requires sign-in). */
+    async getSavedPlaces() {
+      return (await get('/v1/me/saved-places', SavedPlaceList)).places
+    },
+
+    /** Save one place; saving it again returns the one already saved. Requires sign-in. */
+    async savePlace(body: SavePlaceBody) {
+      return (await send('POST', '/v1/me/saved-places', SavedPlace, false, body))!
+    },
+
+    /** Remove a saved place (fine if it's already gone). Requires sign-in. */
+    async removeSavedPlace(placeId: string) {
+      return (await send('DELETE', `/v1/me/saved-places/${encodeURIComponent(placeId)}`, SavedPlaceRemoved))!
     },
   }
 }

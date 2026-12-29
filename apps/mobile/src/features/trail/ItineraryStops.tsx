@@ -3,14 +3,16 @@
  * has on the map, its name, its street and how you get there from the stop before
  * (Apple's time, or "Take the T here"), and the note, with a small square photo
  * at the right (StopPhoto; the creator's first, tap to see everyone's). A stop that's also on an
- * itinerary you saved (`hit`) is orange. Used by TrailPage.
+ * itinerary you saved (`hit`) is orange. The bookmark by a stop's name saves just that
+ * place (Saved → Places). Used by TrailPage.
  */
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Bookmark } from 'lucide-react-native'
 import type { TrailDetail, TrailPhoto, TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import type { PhotoSource } from '@/components/choosePhotoSource'
 import { legLabel, type TravelRoute } from '@/lib/travelRoutes'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 import type { ViewedPhotos } from './PhotoViewer'
 import { StopPhoto } from './StopPhoto'
 
@@ -33,6 +35,8 @@ export function ItineraryStops({
   hit,
   canAdd,
   uploading,
+  isSaved,
+  onToggleSave,
   onAdd,
   onView,
 }: {
@@ -43,6 +47,8 @@ export function ItineraryStops({
   canAdd: boolean
   /** The stop a photo is uploading for, if any. */
   uploading: string | null
+  isSaved: (stop: TrailStop) => boolean
+  onToggleSave: (stop: TrailStop) => void
   onAdd: (stop: TrailStop, source: PhotoSource) => void
   onView: (viewed: ViewedPhotos) => void
 }) {
@@ -56,6 +62,7 @@ export function ItineraryStops({
         const line = [streetOf(stop.address), leg].filter(Boolean).join(' · ')
         const notes = notesOf(stop)
         const isHit = hit?.stop === stop.placeName
+        const saved = isSaved(stop)
         return (
           <View key={stop.id} style={styles.stop}>
             <View style={styles.body}>
@@ -64,6 +71,16 @@ export function ItineraryStops({
                   <AppText style={styles.number}>{i + 1}</AppText>
                 </View>
                 <AppText style={[styles.name, isHit && styles.hit]}>{stop.placeName}</AppText>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: saved }}
+                  accessibilityLabel={saved ? `Remove ${stop.placeName} from saved places` : `Save ${stop.placeName} to your places`}
+                  onPress={() => onToggleSave(stop)}
+                  hitSlop={{ top: 10, bottom: 12, left: 12, right: 10 }}
+                  style={styles.save}
+                >
+                  <Bookmark size={20} strokeWidth={1.9} color={saved ? colors.ink : colors.muted} fill={saved ? colors.ink : 'transparent'} />
+                </Pressable>
               </View>
               {line ? <AppText style={styles.line}>{line}</AppText> : null}
               {notes.map((note) => (
@@ -97,11 +114,12 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0 },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   dot: { width: 22, height: 22, borderRadius: 11, marginTop: 2, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
-  number: { ...system.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
-  name: { flex: 1, fontFamily: display.semibold, fontSize: 22, lineHeight: 26, letterSpacing: display.tracking(22), color: colors.ink },
+  number: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
+  name: { flex: 1, fontFamily: display.semibold, fontSize: 20, lineHeight: 26, letterSpacing: display.tracking(20), color: colors.ink },
+  save: { marginTop: 3 },
   hit: { color: colors.crumbStrong },
-  line: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.muted, marginTop: 4 },
-  note: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 8 },
-  onList: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink2, marginTop: 6 },
-  strong: { ...system.semibold, color: colors.ink },
+  line: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.muted, marginTop: 4 },
+  note: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 8 },
+  onList: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2, marginTop: 6 },
+  strong: { fontFamily: fonts.semibold, color: colors.ink },
 })

@@ -1,17 +1,17 @@
 /**
  * Places to add next while making an itinerary (canvas board "Add an itinerary"), each
  * with a true reason: "Maya went here next" (the next stop on someone's itinerary that
- * also has your last stop), "On your saved itinerary …" (within a mile and a half), or
- * "Café · 0.2 mi away" (Apple's places around your last stop, a different kind first).
- * With no stops yet: where other itineraries start. Only the stop's position goes to
+ * also has your last stop), "You saved this" or "On an itinerary you saved" (within a mile
+ * and a half), or "Café · 0.2 mi away" (Apple's places around your last stop, a different
+ * kind first). With no stops yet: your saved places, then where other itineraries start. Only the stop's position goes to
  * Apple, never yours. lookUp() asks Apple for a place's address, area and kind when it
  * came from an itinerary. Used by src/app/make.tsx.
  */
 import { useEffect, useMemo, useState } from 'react'
-import type { FeedPlace, FeedTrail } from '@breadcrumb/contracts'
+import type { FeedPlace, FeedTrail, SavedPlace } from '@breadcrumb/contracts'
 import { firstName } from '@/features/explore/HomePost'
 import { api } from '@/lib/api'
-import { milesBetween } from '@/lib/mbta'
+import { milesApart, SAME_MILES, samePlace, type Spot } from '@/lib/samePlace'
 import { AppleDirections, type FoundPlace } from '../../../modules/apple-directions'
 import type { StopDraft } from './draft'
 import { kindLabel } from './placeKinds'
@@ -21,30 +21,14 @@ export type NextPlace = { key: string; why: string; place: FoundPlace; /** Came 
 
 /** How far a saved stop may be from your last one. */
 const SAVED_MILES = 1.5
-/** Two places with the same name this close are the same place. */
-const SAME_MILES = 0.15
 const MOST = 12
 
-/** "Trident Booksellers & Café" and "… and Cafe" are one name. */
-const norm = (name: string) =>
-  name
-    .normalize('NFD')
-    .toLowerCase()
-    .replace(/&/g, 'and')
-    .replace(/[^\p{L}\p{N}]/gu, '')
-type Spot = { name: string; latitude: number | null; longitude: number | null }
 const spotOf = (s: StopDraft): Spot => ({ name: s.placeName, latitude: s.latitude, longitude: s.longitude })
-
-function milesApart(a: Spot, b: Spot): number | null {
-  if (a.latitude === null || a.longitude === null || b.latitude === null || b.longitude === null) return null
-  return milesBetween({ latitude: a.latitude, longitude: a.longitude }, { latitude: b.latitude, longitude: b.longitude })
-}
-/** Same name, and not somewhere else (a chain's other branch). */
-const samePlace = (a: Spot, b: Spot) => norm(a.name) === norm(b.name) && (milesApart(a, b) ?? 0) <= SAME_MILES
 
 export function useNextPlaces(stops: StopDraft[], userId: string | null): NextPlace[] {
   const [trails, setTrails] = useState<FeedTrail[]>([])
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
+  const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([])
 
   useEffect(() => {
     if (!api) return
@@ -56,6 +40,10 @@ export function useNextPlaces(stops: StopDraft[], userId: string | null): NextPl
     if (userId) {
       api.getSavedTrails().then(
         (list) => !cancelled && setSavedIds(new Set(list.map((t) => t.id))),
+        () => undefined,
+      )
+      api.getSavedPlaces().then(
+        (list) => !cancelled && setSavedPlaces(list),
         () => undefined,
       )
     }
@@ -78,8 +66,15 @@ export function useNextPlaces(stops: StopDraft[], userId: string | null): NextPl
     const fromFeed = (p: FeedPlace, neighborhood: string | null): FoundPlace | null =>
       p.latitude === null || p.longitude === null ? null : { name: p.name, address: '', latitude: p.latitude, longitude: p.longitude, neighborhood }
 
+    const mine = savedPlaces.flatMap((p) =>
+      p.latitude === null || p.longitude === null
+        ? []
+        : [{ partial: p.kind === null, place: { name: p.name, address: p.address ?? '', latitude: p.latitude, longitude: p.longitude, neighborhood: p.neighborhood, kind: p.kind } }],
+    )
     const others = trails.filter((t) => t.creator !== null && t.creator.id !== userId)
     if (!last) {
+      // A few of yours, leaving room for other people's.
+      for (const m of mine.slice(0, 3)) add(m.place, 'You saved this', m.partial)
       for (const t of others) {
         const place = t.places[0] ? fromFeed(t.places[0], t.neighborhood) : null
         if (place) add(place, `${firstName(t.creator!)} started here`, true)
@@ -97,6 +92,12 @@ export function useNextPlaces(stops: StopDraft[], userId: string | null): NextPl
 
     if (pinned) {
       const here = spotOf(pinned)
+      const mineNear = mine
+        .map((m) => ({ ...m, miles: milesApart(here, m.place)! }))
+        .filter((m) => m.miles <= SAVED_MILES)
+        .sort((a, b) => a.miles - b.miles)
+      for (const m of mineNear) add(m.place, 'You saved this', m.partial)
+
       const saved = trails
         .filter((t) => savedIds.has(t.id))
         .flatMap((t) => t.places.flatMap((p) => fromFeed(p, null) ?? []))
@@ -114,7 +115,7 @@ export function useNextPlaces(stops: StopDraft[], userId: string | null): NextPl
       }
     }
     return found.slice(0, MOST)
-  }, [trails, savedIds, stops, last, pinned, nearby, userId])
+  }, [trails, savedIds, savedPlaces, stops, last, pinned, nearby, userId])
 }
 
 /** Fills in the address, area and kind of a place from an itinerary; as it was if Apple has no match there. */

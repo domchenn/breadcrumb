@@ -10,7 +10,7 @@ export const stackScreenOptions = {
   headerStyle: { backgroundColor: colors.white },
   headerTintColor: colors.crumbStrong,
   headerTitleStyle: { color: colors.ink, fontFamily: fonts.bold },
-  headerLargeTitleStyle: { color: colors.ink, fontFamily: fonts.extrabold },
+  headerLargeTitleStyle: { color: colors.ink, fontFamily: fonts.bold },
   headerShadowVisible: false,
   headerLargeTitleShadowVisible: false,
   contentStyle: { backgroundColor: colors.white },

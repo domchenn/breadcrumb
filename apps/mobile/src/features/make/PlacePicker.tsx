@@ -8,7 +8,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
 import { Plus, Search } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
-import { colors, system } from '@/theme/tokens'
+import { colors, fonts } from '@/theme/tokens'
 import { PlaceRow } from './PlaceRow'
 import { lookUp, type NextPlace } from './useNextPlaces'
 import { usePlaceSearch, type FoundPlace, type SearchRow } from './usePlaceSearch'
@@ -116,13 +116,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10 },
   field: { flex: 1, height: 48, borderRadius: 24, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 },
-  input: { flex: 1, ...system.regular, fontSize: 17, color: colors.ink },
-  cancel: { ...system.regular, fontSize: 17, color: colors.ink },
+  input: { flex: 1, fontFamily: fonts.regular, fontSize: 17, color: colors.ink },
+  cancel: { fontFamily: fonts.regular, fontSize: 17, color: colors.ink },
   list: { paddingHorizontal: 20, paddingBottom: 32 },
-  title: { ...system.semibold, fontSize: 14, color: colors.ink2, paddingTop: 10, paddingBottom: 4 },
-  empty: { ...system.regular, fontSize: 15, lineHeight: 21, color: colors.ink2, paddingVertical: 14 },
+  title: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink2, paddingTop: 10, paddingBottom: 4 },
+  empty: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.ink2, paddingVertical: 14 },
   spinner: { paddingVertical: 14 },
   own: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 14 },
-  ownText: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  ownText: { flex: 1, fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   pressed: { opacity: 0.6 },
 })

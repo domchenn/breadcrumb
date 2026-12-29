@@ -462,3 +462,28 @@ Status: owner decision: "maybe it can look more like this with a map somewhere t
 - **Why a place is suggested is always true:** "Maya went here next" (the next stop on a real itinerary with your last stop), "On an itinerary you saved", or its kind and distance from Apple. Suggestions use the last stop's position, never the person's.
 - **Roomier (owner, same day: "a little cramped").** Each row is the name, one line (distance, then the note or Add note), the first photo if there is one, and the drag handle; adding photos moved into the stop's sheet. Suggestions scroll after the last stop, so only Search places stays at the bottom. The version before this is the git tag `explore-v1`.
 - **Post publishes directly.** Who can see it, category (guessed) and cost are behind the visibility label; Post opens them only when no category could be guessed. Leaving offers Save draft.
+
+## 2026-12-28 — Saved has itineraries and single places
+
+Status: owner request: "update the saved section with saved itineraries, and individual places as well as tabs."
+
+- **Follows the canvas board "Saved"** (owner, same day: "more uniform with the rest of the app"): the title, Itineraries · Places tabs, and itineraries written like Home's days, "Jules went to Rowes Wharf, the Harborwalk, then the ICA", with the day you saved it. Stops that are in your Places are orange.
+- **Done and Made moved to You**, in its Itineraries tab (was Trails): Drafts, Made, Done. The board leaves them out and nothing else listed drafts or what you did. Make and Rate now say "See it on your profile" and open that tab.
+- **Gone from Saved:** search, the Continue section (one you've started is in the list, marked Started, without a bookmark because unsaving would end it), thumbnails, ratings and titles.
+- **API:** GET /v1/me/saved-trails also sends every stop, the creator's id, name and photo, and whether it's the team's own (additive). With an older API the stops between the first and last are counted, not named.
+- **Saving a place:** the bookmark beside a stop's name on an itinerary, or Add a place in the Places tab (Apple's search, or your own place without a pin). The itinerary's own Save is unchanged.
+- **A saved place** opens to a map, its address, Apple Maps / Google Maps, and real itineraries that go there.
+- **Places is a list only** (owner, same day): a map of just your saved places was tried and taken out for now.
+- **Which itineraries go to a saved place** shows under its name ("On Jules’s itinerary", "On 3 itineraries") and is listed when you open it. Matched on the phone against the feed by name and distance, so it only covers published itineraries you're allowed to see.
+- **Each saved itinerary** also says its neighborhood and length, and the team's own show the Breadcrumb logo.
+- **Make** suggests your saved places first when nothing is added yet, then those within a mile and a half of your last stop, as "You saved this".
+- **Data:** new table `saved_places` (additive), private to its owner by RLS, removed with the account. It copies the place's details because stops are replaced whenever their itinerary is saved. It never stores where you are. The same name at the same spot can't be saved twice.
+- **Not included:** named lists ("Date ideas", "Boston list"), and Home or Search highlighting itineraries that include a place you saved.
+
+## 2026-12-28 — One typeface: Inter
+
+Status: owner decision: "the font needs to be uniform throughout the app so use this font" (a screenshot of Inter on You). Supersedes the type in 2026-12-23 (Familjen Grotesk headlines over the system font).
+
+- **Everything the app draws is Inter**, as the style guide says. Headings are Inter bold, slightly tightened and about 8% smaller than before because Inter runs wider; `display` in theme/tokens.ts is the one place to change them. The wordmark and the welcome keep extrabold. Text Apple draws, such as map labels and system alerts, keeps Apple's font.
+- The `system` token is gone and Familjen Grotesk is no longer loaded. Its package stays installed until the owner is settled on this; the website is unchanged.
+- **You:** followers and following sit under your name; made, done, neighborhoods and crumbs are icons like Home's tiles, each opening its tab. They replace the inline counts and the separate strip of numbers.

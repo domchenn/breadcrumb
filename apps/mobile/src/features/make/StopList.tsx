@@ -14,7 +14,7 @@ import { AppText } from '@/components/AppText'
 import { tapLight } from '@/lib/haptics'
 import { TRAVEL_LABELS } from '@/lib/trailFormat'
 import { routedMode, routeMinutes, type TravelRoute } from '@/lib/travelRoutes'
-import { colors, display, motion, system } from '@/theme/tokens'
+import { colors, display, fonts, motion } from '@/theme/tokens'
 import type { StopDraft } from './draft'
 import { kindLabel } from './placeKinds'
 
@@ -197,10 +197,10 @@ const styles = StyleSheet.create({
   },
   dragged: { zIndex: 2, shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   main: { flex: 1, minWidth: 0, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 8 },
-  number: { width: 20, ...system.regular, fontSize: 15, color: colors.muted },
-  name: { fontFamily: display.semibold, fontSize: 20, lineHeight: 25, letterSpacing: display.tracking(20), color: colors.ink },
-  line: { ...system.regular, fontSize: 15, lineHeight: 21, color: colors.muted },
-  long: { ...system.semibold, color: colors.crumbStrong },
+  number: { width: 20, fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
+  name: { fontFamily: display.semibold, fontSize: 18, lineHeight: 25, letterSpacing: display.tracking(18), color: colors.ink },
+  line: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.muted },
+  long: { fontFamily: fonts.semibold, color: colors.crumbStrong },
   addNote: { color: colors.ink2 },
   thumb: { width: 48, height: 48, borderRadius: 10, backgroundColor: colors.sand },
   grip: { width: 36, height: ROW, alignItems: 'center', justifyContent: 'center' },

@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   chipLabel: { fontFamily: fonts.semibold, fontSize: text.base, color: colors.ink },
   heading: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: PAD, marginTop: 22, marginBottom: 14, gap: 12 },
   headingText: { flex: 1, gap: 2 },
-  headingTitle: { fontFamily: fonts.extrabold, fontSize: 24, lineHeight: 28, letterSpacing: -0.8, color: colors.ink },
+  headingTitle: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 28, letterSpacing: -0.8, color: colors.ink },
   headingSub: { fontFamily: fonts.regular, fontSize: text.md, color: colors.muted },
   seeAll: { fontFamily: fonts.semibold, fontSize: text.md, color: colors.ink2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: PAD, columnGap: GAP, rowGap: 22 },
@@ -397,6 +397,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.75 },
   pickIcon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   pickText: { flex: 1, gap: 2 },
-  pickTitle: { fontFamily: fonts.extrabold, fontSize: text.lg, letterSpacing: -0.3, color: colors.ink },
+  pickTitle: { fontFamily: fonts.bold, fontSize: text.lg, letterSpacing: -0.3, color: colors.ink },
   pickSub: { fontFamily: fonts.regular, fontSize: text.base, color: colors.ink2 },
 })

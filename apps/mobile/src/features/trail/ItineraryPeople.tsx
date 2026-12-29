@@ -13,7 +13,7 @@ import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
 import { firstName } from '@/features/explore/HomePost'
 import { verdictOf } from '@/lib/verdict'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 import type { ViewedPhotos } from './PhotoViewer'
 
 const FIRST = 5
@@ -124,19 +124,19 @@ function Person({
 
 const styles = StyleSheet.create({
   section: { marginTop: 8, paddingTop: 26, paddingHorizontal: 20, borderTopWidth: 1, borderTopColor: colors.ink },
-  title: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink, marginBottom: 4 },
+  title: { fontFamily: display.semibold, fontSize: 23, lineHeight: 28, letterSpacing: display.tracking(23), color: colors.ink, marginBottom: 4 },
   person: { flexDirection: 'row', gap: 12, paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong },
   noAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.line },
   body: { flex: 1, minWidth: 0 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  name: { flex: 1, ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
-  answer: { ...system.regular, color: colors.ink2 },
-  text: { ...system.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 4 },
+  name: { flex: 1, fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
+  answer: { fontFamily: fonts.regular, color: colors.ink2 },
+  text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink, marginTop: 4 },
   photos: { flexDirection: 'row', gap: 6, marginTop: 10 },
   photo: { width: 64, height: 64, borderRadius: 10, backgroundColor: colors.sand },
   more: { paddingVertical: 14 },
-  moreText: { ...system.semibold, fontSize: 15, color: colors.ink },
+  moreText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   did: { marginTop: 18, marginBottom: 8, height: 50, borderRadius: 25, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  didText: { ...system.semibold, fontSize: 17, color: colors.ink },
+  didText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
   pressed: { opacity: 0.7 },
 })

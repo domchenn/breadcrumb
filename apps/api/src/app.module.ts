@@ -19,6 +19,7 @@ import { PhotosModule } from './photos/photos.module.js'
 import { ProfilesModule } from './profiles/profiles.module.js'
 import { ProgressModule } from './progress/progress.module.js'
 import { RatingsModule } from './ratings/ratings.module.js'
+import { SavedPlacesModule } from './saved-places/saved-places.module.js'
 import { TrailsModule } from './trails/trails.module.js'
 
 @Module({})
@@ -26,7 +27,7 @@ export class AppModule {
   static forRoot(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(config), AuthModule, TrailsModule, ProfilesModule, ProgressModule, RatingsModule, ExploreModule, CommunitiesModule, FriendsModule, PhotosModule, ModerationModule, AccountModule],
+      imports: [ConfigModule.forRoot(config), AuthModule, TrailsModule, ProfilesModule, SavedPlacesModule, ProgressModule, RatingsModule, ExploreModule, CommunitiesModule, FriendsModule, PhotosModule, ModerationModule, AccountModule],
       controllers: [HealthController, MetaController, MeController],
     }
   }

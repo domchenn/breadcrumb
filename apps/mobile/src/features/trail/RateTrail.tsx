@@ -2,7 +2,7 @@
  * Rate a finished trail (App board "Rate"): "How was Maya's Saturday?", then one answer,
  * "I'd do it again", "Good" or "Not for me" (owner decision 2026-12-24, replacing four
  * 1–5 scores), an optional note, and "Add to my profile". After saving, the board's
- * confirmation with the answer's crumbs, "See it in Saved" and "Back to Home". An earlier
+ * confirmation with the answer's crumbs, "See it on your profile" and "Back to Home". An earlier
  * rating pre-fills it and can be deleted. Opened by /trail/:id/rate.
  */
 import { useEffect, useState } from 'react'
@@ -16,7 +16,7 @@ import { firstName } from '@/features/explore/HomePost'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
 import { VERDICTS, verdictOf } from '@/lib/verdict'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -100,12 +100,12 @@ export function RateTrail({ trail, onCancel }: { trail: TrailDetail; onCancel: (
         <View style={styles.doneBody}>
           <CrumbMark size={120} filled={verdictOf(verdict).crumbs} />
           <AppText style={styles.doneTitle} accessibilityRole="header">
-            It’s in Saved, under Done.
+            It’s on your profile, under Done.
           </AppText>
           {creator ? <AppText style={styles.doneText}>{creator} can see what you thought.</AppText> : null}
         </View>
-        <Pressable accessibilityRole="button" style={styles.primary} onPress={() => router.navigate('/saved')}>
-          <AppText style={styles.primaryText}>See it in Saved</AppText>
+        <Pressable accessibilityRole="button" style={styles.primary} onPress={() => router.navigate('/me?tab=itineraries')}>
+          <AppText style={styles.primaryText}>See it on your profile</AppText>
         </Pressable>
         <Pressable accessibilityRole="button" style={styles.secondary} onPress={() => router.navigate('/')}>
           <AppText style={styles.secondaryText}>Back to Home</AppText>
@@ -193,10 +193,10 @@ export function RateTrail({ trail, onCancel }: { trail: TrailDetail; onCancel: (
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
   cancel: { height: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: 20 },
-  cancelText: { ...system.regular, fontSize: 17, color: colors.ink },
+  cancelText: { fontFamily: fonts.regular, fontSize: 17, color: colors.ink },
   title: {
     fontFamily: display.semibold,
-    fontSize: 36,
+    fontSize: 33,
     lineHeight: 37,
     letterSpacing: -0.04 * 36,
     color: colors.ink,
@@ -216,12 +216,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   optionOn: { backgroundColor: colors.paper },
-  optionLabel: { flex: 1, fontFamily: display.semibold, fontSize: 25, letterSpacing: display.tracking(25), color: colors.ink },
-  picked: { ...system.semibold, fontSize: 15, color: colors.ink },
+  optionLabel: { flex: 1, fontFamily: display.semibold, fontSize: 23, letterSpacing: display.tracking(23), color: colors.ink },
+  picked: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   more: { paddingTop: 22, paddingHorizontal: 20 },
-  label: { ...system.semibold, fontSize: 15, color: colors.ink2 },
+  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink2 },
   input: {
-    ...system.regular,
+    fontFamily: fonts.regular,
     fontSize: 17,
     color: colors.ink,
     minHeight: 46,
@@ -231,26 +231,26 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.ink,
   },
   delete: { marginTop: 24, alignSelf: 'flex-start' },
-  deleteText: { ...system.semibold, fontSize: 15, color: colors.crumbDeep },
+  deleteText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.crumbDeep },
   bar: { paddingTop: 12, paddingHorizontal: 20, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.line },
-  error: { ...system.regular, fontSize: 14, color: colors.crumbDeep, marginBottom: 8 },
+  error: { fontFamily: fonts.regular, fontSize: 14, color: colors.crumbDeep, marginBottom: 8 },
   save: { height: 52, borderRadius: 26, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
   saveOff: { backgroundColor: colors.line },
-  saveText: { ...system.semibold, fontSize: 17, color: colors.white },
+  saveText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
   saveTextOff: { color: colors.ink2 },
   done: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 20 },
   doneBody: { flex: 1, justifyContent: 'center' },
   doneTitle: {
     fontFamily: display.semibold,
-    fontSize: 38,
+    fontSize: 35,
     lineHeight: 40,
     letterSpacing: -0.04 * 38,
     color: colors.ink,
     marginTop: 24,
   },
-  doneText: { ...system.regular, fontSize: 17, color: colors.ink2, marginTop: 12 },
+  doneText: { fontFamily: fonts.regular, fontSize: 17, color: colors.ink2, marginTop: 12 },
   primary: { height: 54, borderRadius: 27, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { ...system.semibold, fontSize: 17, color: colors.white },
+  primaryText: { fontFamily: fonts.semibold, fontSize: 17, color: colors.white },
   secondary: { height: 48, marginTop: 6, alignItems: 'center', justifyContent: 'center' },
-  secondaryText: { ...system.semibold, fontSize: 16, color: colors.ink },
+  secondaryText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
 })

@@ -54,7 +54,7 @@ export const floatShadow = {
   elevation: 4,
 } as const
 
-/** Inter, the style guide's typeface (--font-sans), loaded in src/app/_layout.tsx. */
+/** Inter, the style guide's one typeface (--font-sans), loaded in src/app/_layout.tsx. */
 export const fonts = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',
@@ -64,21 +64,13 @@ export const fonts = {
 } as const
 
 /**
- * The App boards' type (docs: DECISIONS 2026-12-23): Familjen Grotesk for headlines
- * (loaded in src/app/_layout.tsx) over the system font (San Francisco) for everything
- * else. Screens move to these as their board is built; the rest still use Inter.
+ * Headlines: Inter bold, tightened. The whole app is one family (owner, 2026-12-28); this
+ * replaced the boards' Familjen Grotesk, and Inter replaced their San Francisco body text.
  */
 export const display = {
-  semibold: 'FamiljenGrotesk_600SemiBold',
-  bold: 'FamiljenGrotesk_700Bold',
+  semibold: fonts.bold,
   /** The boards' -0.022em headline tracking, in points for a given size. */
   tracking: (size: number) => -0.022 * size,
-} as const
-
-/** The system font at the boards' two body weights. */
-export const system = {
-  regular: { fontFamily: 'System', fontWeight: '400' },
-  semibold: { fontFamily: 'System', fontWeight: '600' },
 } as const
 
 /** Spacing steps (4-point grid). Screens use these instead of one-off numbers. */

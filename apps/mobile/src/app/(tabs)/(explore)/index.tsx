@@ -11,11 +11,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
 import { BlurView } from 'expo-blur'
-import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ChevronDown, Map as MapIcon, Navigation, Search } from 'lucide-react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ChevronDown, Navigation, Search } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
 import { HeaderSwap } from '@/components/HeaderSwap'
-import { PressableScale } from '@/components/PressableScale'
+import { MapPill, TAB_BAR_TOP } from '@/components/MapPill'
 import { HOME_TABS, HomeFeed, TAB_STRIP_HEIGHT, type HomeTab } from '@/features/explore/HomeFeed'
 import { FilterSheet } from '@/features/explore/FilterSheet'
 import { LocationSheet, placeName, type HomePlace } from '@/features/explore/LocationSheet'
@@ -26,12 +26,6 @@ import { tapLight } from '@/lib/haptics'
 import { cityOf, getHereIfAllowed } from '@/lib/location'
 import { colors, fonts, text } from '@/theme/tokens'
 
-/**
- * Top of iOS's floating tab bar, from the bottom of the screen: the home indicator's
- * inset plus 56. Taken from the window's insets, because a tab's own bottom inset already
- * includes the bar.
- */
-const TAB_BAR_TOP = (initialWindowMetrics?.insets.bottom ?? 0) + 56
 /** The header's title row. */
 const TITLE_ROW = 50
 
@@ -121,7 +115,7 @@ export default function HomeScreen() {
         {scrolled ? <View style={styles.barLine} /> : null}
       </View>
 
-      <MapPill hidden={mapOpen} bottom={TAB_BAR_TOP + 8} onPress={() => setMapOpen(true)} />
+      <MapPill hidden={mapOpen} onPress={() => setMapOpen(true)} />
 
       <ExploreMap
         open={mapOpen}
@@ -208,23 +202,6 @@ function BarBackground({ frosted }: { frosted: boolean }) {
   )
 }
 
-/** The dark Map pill above the tab bar; it fades out while the map is open (0.25 s). */
-function MapPill({ hidden, bottom, onPress }: { hidden: boolean; bottom: number; onPress: () => void }) {
-  const opacity = useSharedValue(hidden ? 0 : 1)
-  useEffect(() => {
-    opacity.set(withTiming(hidden ? 0 : 1, { duration: 250 }))
-  }, [hidden, opacity])
-  const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }))
-  return (
-    <Animated.View style={[styles.mapPillWrap, { bottom }, fade]} pointerEvents={hidden ? 'none' : 'box-none'} accessibilityElementsHidden={hidden}>
-      <PressableScale accessibilityRole="button" accessibilityLabel="Show the map" haptic onPress={onPress} style={styles.mapPill}>
-        <MapIcon size={17} strokeWidth={2.25} color={colors.white} />
-        <AppText style={styles.mapPillText}>Map</AppText>
-      </PressableScale>
-    </Animated.View>
-  )
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   bar: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
@@ -283,24 +260,4 @@ const styles = StyleSheet.create({
   },
   stripMarkOn: { backgroundColor: colors.ink },
   barLine: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
-  mapPillWrap: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
-  mapPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    height: 44,
-    paddingHorizontal: 18,
-    borderRadius: 999,
-    backgroundColor: colors.ink,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.24,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
-  },
-  mapPillText: { fontFamily: fonts.bold, fontSize: 14, color: colors.white },
 })

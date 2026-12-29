@@ -17,7 +17,7 @@ import { TrailThumb } from '@/components/TrailThumb'
 import { useCardPhotos } from '@/features/explore/FeedCard'
 import type { SavedStatus } from '@/features/explore/trailData'
 import { wouldAgainCrumbs, wouldAgainLabel } from '@/lib/verdict'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 /** A person's first name, as the boards write it ("Maya"). */
 export function firstName(person: Pick<TrailCreator, 'display_name' | 'username'>): string {
@@ -173,14 +173,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   byline: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 9 },
-  who: { ...system.regular, flex: 1, fontSize: 13, lineHeight: 17, color: colors.muted },
-  whoName: { ...system.semibold, color: colors.ink },
-  follow: { ...system.semibold, fontSize: 13, lineHeight: 17, color: colors.ink, textDecorationLine: 'underline' },
-  stops: { fontFamily: display.semibold, fontSize: 17, lineHeight: 20, letterSpacing: display.tracking(17), color: colors.ink, marginTop: 5 },
+  who: { fontFamily: fonts.regular, flex: 1, fontSize: 13, lineHeight: 17, color: colors.muted },
+  whoName: { fontFamily: fonts.semibold, color: colors.ink },
+  follow: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 17, color: colors.ink, textDecorationLine: 'underline' },
+  stops: { fontFamily: display.semibold, fontSize: 16, lineHeight: 20, letterSpacing: display.tracking(16), color: colors.ink, marginTop: 5 },
   hit: { color: colors.crumbStrong },
-  more: { ...system.regular, fontSize: 14, color: colors.muted },
-  small: { ...system.regular, fontSize: 12, lineHeight: 16, color: colors.ink2, marginTop: 4 },
-  strong: { ...system.semibold, color: colors.ink },
+  more: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  small: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: colors.ink2, marginTop: 4 },
+  strong: { fontFamily: fonts.semibold, color: colors.ink },
   done: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  doneText: { ...system.regular, flex: 1, fontSize: 12, lineHeight: 16, color: colors.ink2 },
+  doneText: { fontFamily: fonts.regular, flex: 1, fontSize: 12, lineHeight: 16, color: colors.ink2 },
 })

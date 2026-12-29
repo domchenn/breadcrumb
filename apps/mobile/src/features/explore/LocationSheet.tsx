@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   title: {
-    fontFamily: fonts.extrabold,
+    fontFamily: fonts.bold,
     fontSize: 22,
     letterSpacing: -0.6,
     color: colors.ink,

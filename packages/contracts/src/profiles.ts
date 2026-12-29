@@ -95,8 +95,21 @@ export const SavedTrail = z.object({
   firstStopName: z.string().nullable(),
   lastStopName: z.string().nullable(),
   rating: TrailRating,
-  creator: z.object({ username: z.string().nullable() }).nullable(),
+  /** Every stop in order. Missing from older API versions, like the fields marked below. */
+  places: z.array(z.object({ name: z.string(), latitude: z.number().nullable(), longitude: z.number().nullable() })).optional(),
+  /** By the Breadcrumb team rather than a person. Missing from older API versions. */
+  isCurated: z.boolean().optional(),
+  /** Older API versions send only the username. */
+  creator: z
+    .object({
+      id: Uuid.optional(),
+      username: z.string().nullable(),
+      display_name: z.string().nullable().optional(),
+      avatar_url: z.string().nullable().optional(),
+    })
+    .nullable(),
   status: z.enum(['saved', 'in_progress']),
+  /** When it was saved (or last changed, once started). */
   updatedAt: Timestamp,
 })
 export type SavedTrail = z.infer<typeof SavedTrail>

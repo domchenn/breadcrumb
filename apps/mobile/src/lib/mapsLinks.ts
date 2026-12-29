@@ -4,9 +4,10 @@
  * The whole trail opens as one route only when every leg uses the same mode and it isn't
  * transit: neither app takes several stops for transit directions. Each stop also gets
  * its own link, from the stop before it (or from where you are, for the first).
- * Used by the trail page's Open in Maps sheet.
+ * placeLink() shows one saved place. Used by the trail page's Open in Maps sheet and
+ * Saved's PlaceSheet.
  */
-import type { TrailStop, TravelMode } from '@breadcrumb/contracts'
+import type { SavedPlace, TrailStop, TravelMode } from '@breadcrumb/contracts'
 
 export type MapsApp = 'apple' | 'google'
 
@@ -72,4 +73,13 @@ export function stopByStop(stops: TrailStop[]): { stop: TrailStop; how: string; 
     const how = !from ? 'From where you are' : `${mode ? MODES[mode].label : 'Directions'} from ${from.placeName}`
     return { stop, how, url: (app) => link(app, stop, { from, mode }) }
   })
+}
+
+/** One place on the map: at its pin when known, else a search for its name and address. */
+export function placeLink(app: MapsApp, place: SavedPlace): string {
+  const text = encodeURIComponent([place.name, place.address].filter(Boolean).join(', '))
+  const pin = place.latitude !== null && place.longitude !== null ? `${place.latitude},${place.longitude}` : null
+  if (app === 'apple') return pin ? `https://maps.apple.com/?q=${encodeURIComponent(place.name)}&ll=${pin}` : `https://maps.apple.com/?q=${text}`
+  // Google's search link takes a name or a pin, not both: the name with its address finds the place's page.
+  return `https://www.google.com/maps/search/?api=1&query=${pin && !place.address ? pin : text}`
 }

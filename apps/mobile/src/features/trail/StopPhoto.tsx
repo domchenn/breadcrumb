@@ -10,7 +10,7 @@ import { Camera } from 'lucide-react-native'
 import type { TrailPhoto } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { choosePhotoSource, type PhotoSource } from '@/components/choosePhotoSource'
-import { colors, system } from '@/theme/tokens'
+import { colors, fonts } from '@/theme/tokens'
 
 const SIZE = 88
 
@@ -66,7 +66,7 @@ export function StopPhoto({
 const styles = StyleSheet.create({
   photo: { width: SIZE, height: SIZE, borderRadius: 14, backgroundColor: colors.sand },
   count: { position: 'absolute', left: 6, top: 6, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  countText: { ...system.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
+  countText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
   add: {
     position: 'absolute',
     right: -6,
@@ -81,6 +81,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   empty: { width: SIZE, height: SIZE, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.lineStrong, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  emptyText: { ...system.semibold, fontSize: 12, lineHeight: 15, color: colors.crumbStrong },
+  emptyText: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 15, color: colors.crumbStrong },
   pressed: { opacity: 0.7 },
 })

@@ -5,14 +5,14 @@
  * without a real route get no line: never straight lines (PRD §5.5). `showsUser` shows your
  * blue dot, read on the phone only and never stored. Renders nothing without coordinates.
  * Zooms again when the stops change. Used by TrailPage and Make (still, on the page; full
- * screen when tapped).
+ * screen when tapped) and PlaceSheet (one place, `numbered` off).
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import MapView, { Marker, Polyline, type LatLng } from 'react-native-maps'
 import type { TrailStop } from '@breadcrumb/contracts'
 import type { TravelRoute } from '@/lib/travelRoutes'
-import { colors, system } from '@/theme/tokens'
+import { colors, fonts } from '@/theme/tokens'
 import { AppText } from './AppText'
 
 type Pin = { id: string; number: number; name: string; coordinate: LatLng }
@@ -56,6 +56,7 @@ export function TrailMap({
   edgePadding = EDGE,
   interactive = true,
   names = true,
+  numbered = true,
 }: {
   stops: MapStop[]
   /** Real walking, cycling and driving routes, keyed by the stop they arrive at. */
@@ -67,6 +68,8 @@ export function TrailMap({
   interactive?: boolean
   /** False for numbers only, where a list beside the map names the stops. */
   names?: boolean
+  /** False for a single place, which has no order. */
+  numbered?: boolean
 }) {
   const ref = useRef<MapView>(null)
   const pins = useMemo(() => mappableStops(stops), [stops])
@@ -106,7 +109,7 @@ export function TrailMap({
       zoomEnabled={interactive}
       rotateEnabled={interactive}
       pitchEnabled={false}
-      accessibilityLabel="Map of the itinerary's stops, numbered in order"
+      accessibilityLabel={numbered ? "Map of the itinerary's stops, numbered in order" : 'Map of the place'}
     >
       {stops.map((stop) => {
         const route = routes[stop.id]
@@ -125,10 +128,10 @@ export function TrailMap({
         return (
           // Keyed by what it draws, since a still marker only draws once.
           <Marker key={`${pin.id}-${pin.number}-${above}`} coordinate={pin.coordinate} tracksViewChanges={false}>
-            <View collapsable={false} style={styles.marker} accessibilityLabel={`Stop ${pin.number}, ${pin.name}`}>
+            <View collapsable={false} style={styles.marker} accessibilityLabel={numbered ? `Stop ${pin.number}, ${pin.name}` : pin.name}>
               <View style={[styles.labelSlot, styles.labelTop]}>{above ? label : null}</View>
               <View style={styles.pin}>
-                <AppText style={styles.number}>{pin.number}</AppText>
+                {numbered ? <AppText style={styles.number}>{pin.number}</AppText> : null}
               </View>
               <View style={styles.labelSlot}>{above ? null : label}</View>
             </View>
@@ -145,7 +148,7 @@ const styles = StyleSheet.create({
   labelSlot: { height: 34, justifyContent: 'flex-start', paddingTop: 1 },
   labelTop: { justifyContent: 'flex-end', paddingTop: 0, paddingBottom: 1 },
   label: {
-    ...system.semibold,
+    fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 15,
     textAlign: 'center',
@@ -164,5 +167,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  number: { ...system.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
+  number: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 15, color: colors.white },
 })

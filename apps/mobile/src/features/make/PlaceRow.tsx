@@ -6,7 +6,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { Plus } from 'lucide-react-native'
 import { AppText } from '@/components/AppText'
-import { colors, system } from '@/theme/tokens'
+import { colors, fonts } from '@/theme/tokens'
 
 export function PlaceRow({ name, line, busy, disabled, onPress }: { name: string; line: string; busy: boolean; disabled: boolean; onPress: () => void }) {
   return (
@@ -36,7 +36,7 @@ export function PlaceRow({ name, line, busy, disabled, onPress }: { name: string
 const styles = StyleSheet.create({
   row: { minHeight: 50, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 12 },
   text: { flex: 1, minWidth: 0 },
-  name: { ...system.semibold, fontSize: 17, lineHeight: 22, color: colors.ink },
-  line: { ...system.regular, fontSize: 14, lineHeight: 18, color: colors.muted },
+  name: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22, color: colors.ink },
+  line: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 18, color: colors.muted },
   pressed: { opacity: 0.6 },
 })

@@ -35,7 +35,7 @@ import { tapLight, tapSuccess } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { formatMinutes, outingLabel } from '@/lib/trailFormat'
 import { useStopRoutes } from '@/lib/travelRoutes'
-import { colors, display, floatShadow, system } from '@/theme/tokens'
+import { colors, display, floatShadow, fonts } from '@/theme/tokens'
 
 type Editing = {
   id: string
@@ -379,7 +379,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
         </AppText>
         <View style={styles.metaRow}>
           <AppText style={styles.meta} numberOfLines={1}>
-            {count === 0 ? 'Add places in the order you’d do them.' : summary}
+            {count === 0 ? 'Add places in order.' : summary}
           </AppText>
           <Pressable accessibilityRole="button" accessibilityLabel={`Options. ${visibility} can see it`} onPress={() => setOptionsOpen(true)} hitSlop={12} style={styles.options}>
             <AppText style={styles.optionsText}>{visibility}</AppText>
@@ -509,7 +509,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           summary={summary}
           onMyTrails={() => {
             router.back()
-            router.navigate('/saved')
+            router.navigate('/me?tab=itineraries')
           }}
           onDone={() => router.back()}
         />
@@ -573,29 +573,29 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
   pressed: { opacity: 0.7 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6, paddingBottom: 14 },
-  cancel: { ...system.regular, fontSize: 17, color: colors.ink },
+  cancel: { fontFamily: fonts.regular, fontSize: 17, color: colors.ink },
   post: { height: 40, paddingHorizontal: 20, borderRadius: 20, backgroundColor: colors.crumbStrong, alignItems: 'center', justifyContent: 'center' },
   postOff: { backgroundColor: colors.sand },
-  postText: { ...system.semibold, fontSize: 16, color: colors.white },
+  postText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.white },
   postTextOff: { color: colors.muted },
   head: { paddingHorizontal: 20, paddingBottom: 16, gap: 6 },
-  heading: { fontFamily: display.semibold, fontSize: 25, lineHeight: 28, letterSpacing: display.tracking(25), color: colors.ink },
+  heading: { fontFamily: display.semibold, fontSize: 23, lineHeight: 28, letterSpacing: display.tracking(23), color: colors.ink },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  meta: { flex: 1, ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
+  meta: { flex: 1, fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   options: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  optionsText: { ...system.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
-  error: { ...system.regular, fontSize: 14, lineHeight: 19, color: colors.crumbDeep },
+  optionsText: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
+  error: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.crumbDeep },
   mapBox: { marginHorizontal: 20, marginBottom: 8, borderRadius: 16, overflow: 'hidden' },
   map: { height: 180 },
   tip: { marginHorizontal: 20, marginBottom: 8, minHeight: 40, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.crumbTint, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  tipText: { flex: 1, ...system.regular, fontSize: 14, lineHeight: 19, color: colors.ink },
-  tipAction: { ...system.semibold, fontSize: 14, color: colors.crumbStrong },
+  tipText: { flex: 1, fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink },
+  tipAction: { fontFamily: fonts.semibold, fontSize: 14, color: colors.crumbStrong },
   list: { paddingBottom: 20 },
   next: { paddingHorizontal: 20, paddingTop: 22, gap: 6 },
-  nextTitle: { ...system.semibold, fontSize: 14, lineHeight: 19, color: colors.ink2 },
+  nextTitle: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: colors.ink2 },
   footer: { paddingHorizontal: 20, paddingTop: 10, backgroundColor: colors.white },
   search: { height: 50, borderRadius: 25, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
-  searchText: { ...system.regular, fontSize: 17, color: colors.muted },
-  full: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, paddingVertical: 10 },
+  searchText: { fontFamily: fonts.regular, fontSize: 17, color: colors.muted },
+  full: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.ink2, paddingVertical: 10 },
   close: { position: 'absolute', left: 16, width: 44, height: 44, borderRadius: 12, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...floatShadow },
 })

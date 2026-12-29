@@ -450,6 +450,15 @@ Status: owner decision, after trying a plainer map-and-list version the same day
   - no description or to-do fields. Itineraries that already have a typed name, a description or to-dos keep them, on the page and when edited, and their old description and to-do fields still show so they can be cleared;
   - "Add details" is now "More options": cost, how you get to each stop, photos.
 
+## 2026-12-28 — Remixing in the app
+
+Status: owner request: "we need to add remixing itineraries in the app". The database, API and website already had it (`sidequests.remixed_from`, task G8), so this only adds the app's side: no migration, no API change.
+
+- **Remix it** is a row under the stops of someone else's published itinerary. It opens Make with their stops, in order. Signed out, it opens Log in.
+- **Copied:** the places, how you get between them, the first note at each stop, and the category. **Not copied:** their photos, description, older extra to-dos, name, cost, community or who can see it: a remix starts with your default audience from Settings, like any new itinerary. The heading and cost follow the stops you keep.
+- **Credit:** Make says "Remixing @jules's itinerary. They'll be credited." The posted itinerary shows "Remixed from @jules's itinerary" under its heading and opens the original. If you can't see the original, the API leaves the credit out.
+- The credit can't be changed later (the database refuses). A remix can be saved as a draft.
+
 ## 2026-12-28 — Make is a list with a map (canvas board "Add an itinerary")
 
 Status: owner decision: "maybe it can look more like this with a map somewhere to see how the whole thing looks and to see if things are in the best order or far away from each other." Replaces the full-screen map with a search bar and sheet, and the separate finish step.
@@ -507,3 +516,42 @@ Status: owner decision: "the font needs to be uniform throughout the app so use 
 - **Everything the app draws is Inter**, as the style guide says. Headings are Inter bold, slightly tightened and about 8% smaller than before because Inter runs wider; `display` in theme/tokens.ts is the one place to change them. The wordmark and the welcome keep extrabold. Text Apple draws, such as map labels and system alerts, keeps Apple's font.
 - The `system` token is gone and Familjen Grotesk is no longer loaded. Its package stays installed until the owner is settled on this; the website is unchanged.
 - **You:** followers and following sit under your name; made, done, neighborhoods and crumbs are icons like Home's tiles, each opening its tab. They replace the inline counts and the separate strip of numbers. (The icons were replaced the same day by numbers in the tabs, above.)
+
+## 2026-12-28 — The landing page gets its own look (landing v2)
+
+Status: owner request after research on why it still looked generic. Changes the look, order and copy of the entry below; the version before it is git tag `landing-v1` (commit c90bc08).
+
+- **Signature:** the logo's three crumbs. They hold the photos in the hero, on the sideways post and in the last section, and mark the current step. Stops on the map use the app's numbered circles instead (owner, 2026-12-29).
+- **Font:** headlines in Nunito ExtraBold (OFL, cut down to Latin), on the website only; the app and all other text stay in Inter. The owner picked it from 34 options after dropping Bagel Fat One ("i really dislike this font").
+- **People:** the owner chose stock photos for now. Three are from Burst (free for commercial use) and one from StockSnap (CC0). The footer says they aren't Breadcrumb users. Never caption them as customers or put them at a real place; replace them with real photos when there are some.
+- **Photo cards** (owner, same day: "cards that overlap like the onboarding one"): nine real Boston places before the map, fanned like the app's welcome screen with the middle card in front. An ordinary sideways scroller (trackpad, touch, keyboard, arrows, mouse drag) that never takes over the page scroll. Photos are from Wikimedia Commons, credited in the footer; whose itinerary they are on is sample content, like the rest of the page.
+- **From one place to a day** (owner: "build around your saved places"): the cards are now saved places ("Start with one place"), and the map after them ("End up with a whole day") opens on four saved pins, shows that Jamaica Pond is on your roommate's itinerary, then connects and rides that itinerary. This is what Saved → Places does in the app ("On your roommate's itinerary"). The page doesn't claim the app builds a new day from your pins, because it can't. A question about saving places in Maps replaces the one about which maps app opens.
+- **Email list** (owner: "so i can get emails and people can share"): replaces the "where did you go" writer. The form posts to /api/waitlist (Vercel edge function), which calls `join_waitlist()`; addresses are in `private.app_waitlist`, readable only in the Supabase dashboard. The page and /privacy promise one email when the app is out, then deletion. New and repeat sign-ups get the same answer. Nothing sends that email yet.
+- **Sharing:** type a friend's name and send a link whose headline reads "Go where Sam went." The name is after the # in the link, so it never reaches our servers; only letters, spaces and a few marks are shown, 16 at most.
+- **Section headings** are Nunito Black (owner: "should be bolder"); the hero headline stays ExtraBold.
+- **Shorter:** about 16 screens instead of 22 on a laptop. All four scroll animations stay on larger screens. On phones the sideways post is stacked, because NN/g's testing found scroll takeovers and sideways scrolling worse there.
+- **Order:** How it works now comes straight after the hero and starts on the Home screen.
+- **Copy:** more like a person talking ("Steal their Saturday", "Fair questions"). Claims about the app are unchanged.
+
+## 2026-12-28 — Landing page: the saved cards become the map, then a remix
+
+Status: owner request: "add remixing itineraries in the app and also the landing page … there's kind of a disconnect between the saved places and itinerary (end up with a whole day)". Changes "Start with one place" and "End up with a whole day" in the entry below.
+
+- **One story:** scrolling on from the cards, the four that are on the map shrink onto their pins with the same photos, and the others fade. Jamaica Pond's photo stays on its pin while your roommate's itinerary appears around it.
+- **Remix:** after the whole day, the heading becomes "Then make it yours" and the last stop is swapped for the Boston Public Library, one of the places you saved. The ride ends at Copley, on the same OpenStreetMap track, so no line is made up. No new time or cost is claimed.
+- **Release order:** the page now describes remixing, which the app gets in feat/remix-itineraries. Merge that first, or together with this.
+- **Reduced motion:** nothing flies or pins; the finished day is on the map and the remix is written beside it.
+
+## 2026-12-28 — The landing page shows the real app
+
+Status: owner request: "update the landing page with actual visuals of the app … this shouldnt be a walking first app. i dont want specific names". Supersedes 2026-12-23 "The landing page is the owner's breadcrumb-site.html, used as it is".
+
+- **What:** apps/web/public/landing.html is rewritten (v16). Still one static page at `/landing.html`, same redirect from `/`, same `window.BREADCRUMB_APP_STORE_URL` setting. Its images and fonts are now files in apps/web/public/landing/ instead of being embedded.
+- **Headline:** "Go where your friends went.", with the word after "your" rotating (roommate, sister, best friend, coworkers, cousin, neighbor). With reduced motion it stays "friends", which is also what screen readers get.
+- **Real screens:** every phone is a screenshot of the iOS app with sample itineraries from made-up accounts named by relationship ("Your roommate"), not by name. Retake a screenshot when its screen changes.
+- **Scroll animations kept** (owner, same day: "i really like all 4 scrolling animations from the original"): one post read sideways; the pinned phone, where the itinerary now really scrolls and the Open in Maps sheet slides up; the post drawn on a map; and friends' posts clearing to the one that matches.
+- **Any way of getting around:** the map follows a bike ride, then the Green Line, instead of a walk. Streets, parks, water, bike route and track are OpenStreetMap data (ODbL, credited on the map) in landing/map.json.
+- **The clearing wall is a search for a place**, which the app has, instead of describing a plan, which it doesn't.
+- **Removed because the app can't do them:** building a day around a place, and a list that reorders posts.
+- **Look** (owner, same day: "it still looks very vibecoded"): white throughout, Inter at one heading size and weight, words in the left column, plain screenshots without a drawn phone around them. Orange is only for places people went, the main button and the last section. Headings say what the section is instead of being slogans. The photo tiles, saved-places section, question accordion, tinted bands and flying crumbs are gone. The nav fills the top of the page, then shrinks to a fully rounded pill on scroll.
+- **Photos:** Wikimedia Commons, credited with their licences in the footer. Food photos weren't taken at the places shown, and the footer says so.

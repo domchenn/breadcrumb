@@ -4,7 +4,8 @@
  * Share and More over it. Then who posted it and Follow in one row, a heading made from its length and
  * neighborhood (outingSentence; nobody writes a title), how many would do it again, and
  * a small line with the day at the left and time, cost and getting around at the right (ItineraryFacts). Then the stops with their photos (ItineraryStops) and
- * who did it (ItineraryPeople). Open in Maps and Save stay at the bottom. Used by /trail/:id.
+ * who did it (ItineraryPeople), with Remix between them on someone else's, and whose it
+ * started from when it's a remix itself (RemixRows). Open in Maps and Save stay at the bottom. Used by /trail/:id.
  */
 import { useState } from 'react'
 import { Modal, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
@@ -35,6 +36,7 @@ import { ItineraryPeople } from './ItineraryPeople'
 import { ItineraryStops } from './ItineraryStops'
 import { OpenInMapsSheet } from './OpenInMapsSheet'
 import { displayName, PhotoViewer, type ViewedPhotos } from './PhotoViewer'
+import { RemixCredit, RemixRow } from './RemixRows'
 import { StopPhoto } from './StopPhoto'
 import { useTrailActions } from './useTrailActions'
 import { useTrailPhotos } from './useTrailPhotos'
@@ -173,6 +175,7 @@ export function TrailPage({
           <AppText style={styles.heading} accessibilityRole="header">
             {heading}
           </AppText>
+          {trail.remixedFrom ? <RemixCredit source={trail.remixedFrom} userId={userId} /> : null}
           {social ? (
             <View style={styles.socialRow}>
               <CrumbMark size={20} filled={wouldAgainCrumbs(trail.rating)} />
@@ -216,6 +219,15 @@ export function TrailPage({
             <AppText style={[styles.extraTitle, styles.flex]}>More photos</AppText>
             <StopPhoto photos={loose} place="this itinerary" onOpen={() => setViewed({ photos: loose, index: 0 })} />
           </View>
+        ) : null}
+
+        {!own && trail.status === 'published' && total > 0 ? (
+          <RemixRow
+            onPress={() => {
+              tapLight()
+              signedInThen(() => router.push(`/make?remix=${trail.id}`))
+            }}
+          />
         ) : null}
 
         <ItineraryPeople

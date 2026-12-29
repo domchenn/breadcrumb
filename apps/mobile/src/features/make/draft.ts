@@ -2,8 +2,9 @@
  * Make a trail's data, the same as the website's (apps/web/src/features/make/draft.ts
  * and edit-trail.ts; keep them in step): what a trail-in-progress looks like, the
  * "Ready to publish" checklist (a name, a category, 2–8 stops), the suggested cost and
- * time (the app also counts real walking time: plannedMinutes), the JSON save_trail() takes, and turning an existing trail into a draft for
- * editing, with what saving from the editor would drop. No React here.
+ * time (the app also counts real walking time: plannedMinutes), the JSON save_trail() takes,
+ * turning an existing trail into a draft for editing (with what saving from the editor
+ * would drop), and someone else's into a draft to remix. No React here.
  */
 import type { Category, SaveTrailBody, StopLibrary, TrailDetail, TrailVisibility, TravelMode } from '@breadcrumb/contracts'
 
@@ -191,6 +192,21 @@ export function draftFromTrail(trail: TrailDetail, library: StopLibrary['stops']
       crumb: stop.crumbs[0]?.label ?? '',
       photos: [],
     })),
+  }
+}
+
+/**
+ * Someone else's trail as the start of yours: their stops in order, with how you get
+ * between them and the first note at each. Not their photos, name, description, cost or
+ * who can see it: those are theirs, and the cost and heading follow the stops you keep.
+ */
+export function remixDraft(trail: TrailDetail, library: StopLibrary['stops']): TrailDraft {
+  const theirs = draftFromTrail(trail, library)
+  return {
+    ...emptyDraft(),
+    category: theirs.category,
+    customCategory: theirs.customCategory,
+    stops: theirs.stops.map((stop) => ({ ...stop, key: stopKey() })),
   }
 }
 

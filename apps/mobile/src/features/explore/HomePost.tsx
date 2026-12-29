@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   hit: { color: colors.crumbStrong },
   more: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
   small: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: colors.ink2, marginTop: 4 },
-  strong: { fontFamily: fonts.semibold, color: colors.ink },
+  strong: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, color: colors.ink },
   done: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   doneText: { fontFamily: fonts.regular, flex: 1, fontSize: 12, lineHeight: 16, color: colors.ink2 },
 })

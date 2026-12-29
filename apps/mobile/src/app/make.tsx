@@ -1,5 +1,6 @@
 /**
- * Make an itinerary (the + in the tab bar), or edit one of yours (/make?id=…), like the
+ * Make an itinerary (the + in the tab bar), edit one of yours (/make?id=…) or remix someone
+ * else's (/make?remix=…: starts from their stops, posts as yours, credits them), like the
  * canvas board "Add an itinerary" (owner, 2026-12-28) with a map: Cancel and Post; the
  * heading the app writes (nobody names it) and who can see it (opens OptionsSheet); a map
  * of the stops with Apple's real routes, which redraws as you add and reorder (tap it for
@@ -18,7 +19,7 @@ import { choosePhotoSource } from '@/components/choosePhotoSource'
 import { StateView } from '@/components/StateView'
 import { TrailMap } from '@/components/TrailMap'
 import { refreshCardPhotos } from '@/features/explore/FeedCard'
-import { MAX_STOPS, draftFromTrail, editLosses, emptyDraft, plannedMinutes, stopKey, toSavePayload, type StopDraft, type TrailDraft } from '@/features/make/draft'
+import { MAX_STOPS, draftFromTrail, editLosses, emptyDraft, plannedMinutes, remixDraft, stopKey, toSavePayload, type StopDraft, type TrailDraft } from '@/features/make/draft'
 import { MadeScreen, type Made } from '@/features/make/MadeScreen'
 import { OptionsSheet, VISIBILITY_CHOICES } from '@/features/make/OptionsSheet'
 import { shorterOrder } from '@/features/make/order'
@@ -29,6 +30,7 @@ import { StopList } from '@/features/make/StopList'
 import { StopPhotosSheet } from '@/features/make/StopPhotosSheet'
 import { StopSheet } from '@/features/make/StopSheet'
 import { lookUp, useNextPlaces, type NextPlace } from '@/features/make/useNextPlaces'
+import { whoseItinerary } from '@/features/trail/RemixRows'
 import { pickPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
@@ -46,7 +48,9 @@ type Editing = {
   savedPhotoIds: string[]
   coverPhotoId: string | null
 }
-type Load = { status: 'loading' } | { status: 'ready'; draft: TrailDraft; editing: Editing | null } | { status: 'error'; message: string }
+/** The itinerary a new one started from: sent as remixed_from, and named above the stops. */
+type Remixing = { id: string; note: string }
+type Load = { status: 'loading' } | { status: 'ready'; draft: TrailDraft; editing: Editing | null; remixing: Remixing | null } | { status: 'error'; message: string }
 
 /** Your trail as a draft, or why it can't be edited. */
 async function loadForEditing(id: string, userId: string): Promise<Load> {
@@ -67,6 +71,7 @@ async function loadForEditing(id: string, userId: string): Promise<Load> {
     return {
       status: 'ready',
       draft,
+      remixing: null,
       editing: { id, status: trail.status, losses: editLosses(trail), savedPhotoIds: mine.map((p) => p.id), coverPhotoId: cover },
     }
   } catch {
@@ -74,23 +79,38 @@ async function loadForEditing(id: string, userId: string): Promise<Load> {
   }
 }
 
+/** Someone else's trail as the start of a new one, or why it can't be remixed. */
+async function loadForRemix(id: string, userId: string): Promise<Load> {
+  if (!api) return { status: 'error', message: 'The app isn’t set up yet.' }
+  try {
+    const trail = await api.getTrail(id)
+    if (!trail || trail.status !== 'published') return { status: 'error', message: 'It may have been removed or made private.' }
+    if (trail.creator?.id === userId) return { status: 'error', message: 'This one is already yours. Open it and tap the pencil to change it.' }
+    const library = await api.getStopLibrary(id)
+    return { status: 'ready', draft: remixDraft(trail, library), editing: null, remixing: { id, note: `Remixing ${whoseItinerary(trail.creator)}.${trail.creator ? ' They’ll be credited.' : ''}` } }
+  } catch {
+    return { status: 'error', message: 'We couldn’t reach Breadcrumb. Check your connection and try again.' }
+  }
+}
+
 export default function MakeScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>()
+  const { id, remix } = useLocalSearchParams<{ id?: string; remix?: string }>()
   const { session } = useSession()
   const { prefs } = usePreferences()
   const router = useRouter()
   const userId = session?.user.id ?? null
   const [load, setLoad] = useState<{ key: string; value: Load } | null>(null)
-  const key = `${userId}:${id ?? 'new'}`
+  const key = `${userId}:${id ?? (remix ? `remix:${remix}` : 'new')}`
 
   useEffect(() => {
-    if (!id || !userId) return
+    if ((!id && !remix) || !userId) return
     let cancelled = false
-    loadForEditing(id, userId).then((value) => !cancelled && setLoad({ key, value }))
+    const loading = id ? loadForEditing(id, userId) : loadForRemix(remix!, userId)
+    loading.then((value) => !cancelled && setLoad({ key, value }))
     return () => {
       cancelled = true
     }
-  }, [id, userId, key])
+  }, [id, remix, userId, key])
 
   if (!session) {
     return (
@@ -104,15 +124,14 @@ export default function MakeScreen() {
       </Closable>
     )
   }
-  if (!id) {
-    // Starts with who you picked in Settings; waits for it, so it never starts more public.
-    if (!prefs) return <Closable><StateView kind="loading" /></Closable>
-    return <TrailMaker key={key} initial={{ ...emptyDraft(), visibility: prefs.visibility }} editing={null} />
-  }
+  // New ones and remixes start with who you picked in Settings; wait for it, so they never start more public.
+  if (!id && !prefs) return <Closable><StateView kind="loading" /></Closable>
+  if (!id && !remix) return <TrailMaker key={key} initial={{ ...emptyDraft(), visibility: prefs!.visibility }} editing={null} remixing={null} />
   const current = load?.key === key ? load.value : { status: 'loading' as const }
   if (current.status === 'loading') return <Closable><StateView kind="loading" /></Closable>
-  if (current.status === 'error') return <Closable><StateView kind="message" title="Can’t edit this itinerary" body={current.message} /></Closable>
-  return <TrailMaker key={key} initial={current.draft} editing={current.editing} />
+  if (current.status === 'error') return <Closable><StateView kind="message" title={id ? 'Can’t edit this itinerary' : 'Can’t remix this itinerary'} body={current.message} /></Closable>
+  const start = current.remixing ? { ...current.draft, visibility: prefs!.visibility } : current.draft
+  return <TrailMaker key={key} initial={start} editing={current.editing} remixing={current.remixing} />
 }
 
 /** A full-screen state with the board's round close button, since Make has no header. */
@@ -133,10 +152,12 @@ function Closable({ children }: { children: ReactNode }) {
 const draftHeading = (draft: TrailDraft, minutes: number | null) =>
   outingLabel(minutes, draft.stops[0]?.neighborhood ?? null, draft.stops.length).slice(0, 120)
 
-function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editing | null }) {
+function TrailMaker({ initial: given, editing, remixing }: { initial: TrailDraft; editing: Editing | null; remixing: Remixing | null }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const userId = useSession().session?.user.id ?? null
+  /** What it opened with, to tell whether anything changed. */
+  const [initial] = useState(given)
   const [draft, setDraft] = useState(initial)
   const [busy, setBusy] = useState<'draft' | 'published' | 'unpublish' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -271,7 +292,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
     setError(null)
     try {
       const body = toSavePayload({ ...draft, title: heading, category, durationMinutes: minutes }, status)
-      const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(body)
+      const saved = isEditing ? await api.updateTrail(editing.id, body) : await api.createTrail(remixing ? { ...body, remixed_from: remixing.id } : body)
       const failed = await syncStopPhotos(saved.id, draft, editing?.savedPhotoIds ?? [])
       // Cards across the app show the new thumbnail and photos straight away.
       refreshCardPhotos(saved.id)
@@ -392,6 +413,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
             <ChevronDown size={15} strokeWidth={2.2} color={colors.ink} />
           </Pressable>
         </View>
+        {remixing ? <AppText style={styles.remixing}>{remixing.note}</AppText> : null}
         {error && !optionsOpen ? (
           <AppText style={styles.error} accessibilityRole="alert">
             {error}
@@ -590,6 +612,7 @@ const styles = StyleSheet.create({
   meta: { flex: 1, fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.ink2 },
   options: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   optionsText: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20, color: colors.ink },
+  remixing: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.ink2 },
   error: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: colors.crumbDeep },
   mapBox: { marginHorizontal: 20, marginBottom: 8, borderRadius: 16, overflow: 'hidden' },
   map: { height: 180 },

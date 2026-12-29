@@ -450,6 +450,15 @@ Status: owner decision, after trying a plainer map-and-list version the same day
   - no description or to-do fields. Itineraries that already have a typed name, a description or to-dos keep them, on the page and when edited, and their old description and to-do fields still show so they can be cleared;
   - "Add details" is now "More options": cost, how you get to each stop, photos.
 
+## 2026-12-28 — Remixing in the app
+
+Status: owner request: "we need to add remixing itineraries in the app". The database, API and website already had it (`sidequests.remixed_from`, task G8), so this only adds the app's side: no migration, no API change.
+
+- **Remix it** is a row under the stops of someone else's published itinerary. It opens Make with their stops, in order. Signed out, it opens Log in.
+- **Copied:** the places, how you get between them, the first note at each stop, and the category. **Not copied:** their photos, description, older extra to-dos, name, cost, community or who can see it. The heading and cost follow the stops you keep.
+- **Credit:** Make says "Remixing @jules's itinerary. They'll be credited." The posted itinerary shows "Remixed from @jules's itinerary" under its heading and opens the original. If you can't see the original, the API leaves the credit out.
+- The credit can't be changed later (the database refuses). A remix can be saved as a draft.
+
 ## 2026-12-28 — Make is a list with a map (canvas board "Add an itinerary")
 
 Status: owner decision: "maybe it can look more like this with a map somewhere to see how the whole thing looks and to see if things are in the best order or far away from each other." Replaces the full-screen map with a search bar and sheet, and the separate finish step.

@@ -9,7 +9,9 @@
   when a screen changes, retake it at 804 x 1748 and keep the file name.
   Sections: hero (the word after "your" rotates), one post read sideways as you scroll (#walk), how it works
   (#how-it-works, pinned phone), the same post on a map (#map; map.json is OpenStreetMap data under ODbL, so keep the
-  credit), getting there, search clears the wall to one post (#wall), saved places, questions, write your own (#get).
+  credit), search clears the wall to one post (#wall), questions, write your own (#get).
+  Look: white page, one heading size, one weight, text always in the left column. Orange is only for places people
+  went, the main button and the last section.
   The nav is a full-width bar that shrinks to a pill on scroll. With reduced motion nothing is pinned to the scroll
   except the phone's steps. Real distances and times aren't claimed for the map: its line follows real streets and track.
   App Store link is a setting: window.BREADCRUMB_APP_STORE_URL. Until set, buttons read "Coming soon to iPhone".
@@ -27,15 +29,15 @@
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/landing/inter-400.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/landing/inter-600.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:800;font-display:swap;src:url(/landing/inter-800.woff2) format("woff2")}
-:root{color-scheme:light;--ink:#1B1916;--ink2:#57534C;--muted:#736E66;--line:#E7E4DD;--sand:#F6F3EE;--crumb:#E8552D;--btn:#C2410C;--gut:clamp(20px,5vw,72px);--max:1180px}
+:root{color-scheme:light;--ink:#1B1916;--ink2:#57534C;--muted:#736E66;--line:#E7E4DD;--crumb:#E8552D;--btn:#C2410C;--gut:clamp(20px,5vw,72px);--max:1180px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}img,svg{display:block}a{color:inherit}
 button,input{font:inherit;color:inherit}
-h1,h2{font-weight:800;letter-spacing:-.04em;line-height:1.02;text-wrap:balance}
-h2{font-size:clamp(36px,5vw,64px)}
-.lede{font-size:clamp(17px,1.5vw,20px);color:var(--ink2);max-width:34ch;margin-top:20px;text-wrap:pretty}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+h2{font-size:clamp(28px,3vw,42px);letter-spacing:-.03em;line-height:1.12}
+.lede{font-size:clamp(17px,1.4vw,20px);max-width:36ch;text-wrap:pretty}
 .wrap{max-width:calc(var(--max) + 2*var(--gut));margin:0 auto;padding-inline:var(--gut)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -51,93 +53,78 @@ h2{font-size:clamp(36px,5vw,64px)}
 .bar nav{display:flex;gap:26px}.bar nav a{font-size:15px;font-weight:600;color:var(--ink2);text-decoration:none;padding:12px 0}.bar nav a:hover,.bar nav a[aria-current]{color:var(--ink)}
 .bar .btn{min-height:44px;padding:0 20px;font-size:15px}
 
-.phone{position:relative;width:var(--w,330px);max-width:100%;padding:calc(var(--w,330px)*.028);border-radius:calc(var(--w,330px)*.165);background:#141210;box-shadow:0 0 0 1.5px #3b3732 inset,0 30px 70px -20px rgba(27,25,22,.35)}
-.phone .scr{position:relative;aspect-ratio:804/1748;border-radius:calc(var(--w,330px)*.138);overflow:hidden;background:#fff}
-.phone .scr::after{content:"";position:absolute;z-index:2;top:1.35%;left:50%;width:30%;height:4.1%;border-radius:99px;background:#000;transform:translateX(-50%)}
+.phone{position:relative;width:var(--w,330px);max-width:100%}
+.phone .scr{position:relative;aspect-ratio:804/1748;border-radius:calc(var(--w,330px)*.115);overflow:hidden;background:#fff;box-shadow:0 0 0 1px #CFCAC0}
 .phone img{width:100%;height:100%;object-fit:cover}
 
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:40px;padding-block:120px 90px;min-height:min(100svh,900px)}
-.hero h1{font-size:clamp(48px,7.1vw,104px);line-height:.98;letter-spacing:-.055em}
+.hero{padding-block:calc(72px + clamp(36px,7vh,80px)) 0;overflow:hidden}
+.hero h1{font-size:clamp(40px,10.2vw,158px);line-height:1;letter-spacing:-.055em}
 .hero h1 .ln{display:block;white-space:nowrap}
-.roll{position:relative;display:block;height:1.2em;margin-block:-.11em;overflow:hidden;color:var(--crumb)}
-.roll span{position:absolute;left:0;top:0;line-height:1.2;padding-right:.08em;white-space:nowrap;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
-.roll .in{transform:none}.roll .out{transform:translateY(-105%)}
-.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:34px}
-.hero .phone{--w:340px;justify-self:center}
+.roll{position:relative;display:inline-block;height:1.24em;margin-block:-.12em;vertical-align:top;overflow:hidden;color:var(--crumb);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.roll span{position:absolute;left:0;top:0;line-height:1.24;padding-right:.06em;white-space:nowrap;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.roll span:first-child:last-child{position:static}.roll .in{transform:none}.roll .out{transform:translateY(-105%)}
+.hero .low{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;margin-top:clamp(36px,6vh,64px)}
+.hero .say{grid-column:1/6}.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:28px}
+.hero .shots{grid-column:7/13;display:flex;gap:24px;height:clamp(420px,58vh,600px)}
+.hero .phone{--w:100%;flex:1;width:auto}.hero .scr{border-radius:38px}.hero .phone+.phone{margin-top:72px}
 
 /* One post, read sideways. JS sets the height and moves .line; without JS or with reduced motion it scrolls sideways by hand */
-.walk{position:relative;border-top:1px solid var(--line)}
+.walk{position:relative;border-top:1px solid var(--line);background:#fff}
 .pin{overflow-x:auto;padding:100px 0 60px}
 .moving .pin{position:sticky;top:0;height:100svh;overflow:hidden;padding:72px 0 0;display:flex;flex-direction:column;justify-content:center}
-.line{display:flex;align-items:center;gap:clamp(16px,2.4vh,30px);width:max-content;padding:0 var(--gut);will-change:transform;font-weight:800;font-size:clamp(52px,min(17svh,17vw),184px);line-height:1;letter-spacing:-.06em;white-space:nowrap}
+.line{display:flex;align-items:center;gap:clamp(16px,2.4vh,30px);width:max-content;padding:0 max(var(--gut),calc((100vw - var(--max))/2));will-change:transform;font-weight:600;font-size:clamp(52px,min(17svh,17vw),184px);line-height:1;letter-spacing:-.055em;white-space:nowrap}
 .line em{font-style:normal;color:var(--crumb)}
-.line figure{position:relative;flex:none;width:clamp(230px,46svh,500px);height:clamp(270px,54svh,590px);margin:0 clamp(8px,1.6vh,22px);overflow:hidden;border-radius:28px;color:#fff}
+.line figure{position:relative;flex:none;width:clamp(230px,46svh,500px);height:clamp(270px,54svh,590px);margin:0 clamp(8px,1.6vh,22px);overflow:hidden;border-radius:14px;color:#fff}
 .line figure img{position:absolute;top:0;left:-14%;width:128%;max-width:none;height:100%;object-fit:cover;transform:translateX(var(--px,0))}
 .line figure::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(20,17,14,.8))}
 .line figcaption{position:absolute;z-index:1;left:22px;right:22px;bottom:20px;font-weight:600;font-size:17px;line-height:1.35;letter-spacing:0;white-space:normal}
-.by{padding:clamp(22px,4svh,44px) var(--gut) 0;color:var(--ink2);font-size:clamp(17px,1.5vw,20px)}
+.by{padding:clamp(22px,4svh,44px) max(var(--gut),calc((100vw - var(--max))/2)) 0;font-size:clamp(17px,1.4vw,20px)}
 
 /* The pinned phone follows four steps */
-.how{position:relative;height:440vh;background:var(--sand)}
+.how{position:relative;height:440vh;border-top:1px solid var(--line)}
 .stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(30px,8vw,130px);align-items:center;padding-top:64px;overflow:hidden}
-.stage .phone{--w:min(340px,calc((100svh - 120px)/2.13));margin-right:clamp(0px,6vw,90px)}
-.caps li{padding:clamp(7px,1.3vh,14px) 0}
-.caps h3{font-weight:800;font-size:clamp(34px,4.6vw,64px);line-height:1.04;letter-spacing:-.045em}
-.caps button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-align:left;color:#8A847A;cursor:pointer;transition:color .25s}.caps button:hover,.caps .on button{color:var(--ink)}
-.caps p{display:grid;grid-template-rows:0fr;opacity:0;max-width:36ch;font-size:19px;color:var(--ink2);transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1),opacity .25s,padding .35s}.caps p span{overflow:hidden;min-height:0}
-.caps .on p{grid-template-rows:1fr;opacity:1;padding-top:10px}
+.stage .phone{--w:min(380px,calc((100svh - 124px)/2.18));margin-right:clamp(0px,9vw,150px)}
+.caps li{padding:18px 0;border-top:1px solid var(--line)}.caps li:last-child{border-bottom:1px solid var(--line)}
+.caps{max-width:460px;margin-top:36px}.caps h3{font-size:22px;line-height:1.25;letter-spacing:-.02em}
+.caps button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-align:left;color:var(--muted);cursor:pointer;transition:color .25s}.caps button:hover,.caps .on button{color:var(--ink)}
+.caps p{display:grid;grid-template-rows:0fr;opacity:0;max-width:36ch;font-size:17px;color:var(--ink2);transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1),opacity .25s,padding .35s}.caps p span{overflow:hidden;min-height:0}
+.caps .on p{grid-template-rows:1fr;opacity:1;padding-top:6px}
 .scr .lay{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .3s}.scr .lay.on{opacity:1}
 .phone .long{position:absolute;top:0;left:0;height:auto;will-change:transform}.phone .hd,.phone .ft{position:absolute;left:0;height:auto}.phone .hd{top:0;opacity:0}.phone .ft{bottom:0}
 .dim{position:absolute;inset:0;background:#14110E;opacity:0;transition:opacity .3s}.dim.on{opacity:.42}
 .phone .sheet{position:absolute;left:0;bottom:0;height:auto;border-radius:calc(var(--w)*.06) calc(var(--w)*.06) 0 0;transform:translateY(102%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.phone .sheet.on{transform:none}
 
 /* The same post on a map: starts close on the first stop, follows the route, pulls back at the end */
-.trip{position:relative}
-.tst{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34vw,520px);height:min(100svh,760px);overflow:hidden}
+.trip{position:relative;border-top:1px solid var(--line)}
+.tst{display:grid;grid-template-columns:calc(max(var(--gut),calc((100vw - var(--max))/2)) + clamp(290px,27vw,400px)) minmax(0,1fr);height:min(100svh,760px);overflow:hidden}
 .moving .tst{position:sticky;top:0;height:100svh}
 .tm{position:relative;min-height:0;background:#F4F2EE}.tm canvas{position:absolute;inset:0;width:100%;height:100%}
 .tm a{position:absolute;left:12px;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.88);font-size:12px;color:var(--ink2);text-decoration:none}
-.tc{display:flex;flex-direction:column;padding:120px clamp(20px,3vw,52px) 48px}.tc h2{font-size:clamp(40px,4.6vw,66px)}.tc>p{margin-top:16px;color:var(--ink2);font-size:18px}
+.tc{display:flex;flex-direction:column;padding:120px 32px 56px max(var(--gut),calc((100vw - var(--max))/2))}.tm{order:1}
 .leg{position:relative;min-height:270px;margin-top:auto}.leg>div{position:absolute;left:0;right:0;bottom:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}.leg>div.on{opacity:1;visibility:visible;transform:none}
-.leg h3{font-weight:800;font-size:clamp(30px,3.1vw,46px);line-height:1.04;letter-spacing:-.045em}.leg p{margin-top:12px;font-size:18px;color:var(--ink2)}.leg small{display:block;margin-bottom:10px;font-size:16px;font-weight:600;color:var(--btn)}.leg .fin{font-size:clamp(24px,2.3vw,34px);line-height:1.12;letter-spacing:-.035em}
-
-.there .wrap{padding-block:130px}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:56px}
-.modes img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:24px}
-.modes b{display:block;font-weight:800;font-size:22px;letter-spacing:-.03em;margin-top:16px}
-.modes span{color:var(--ink2);font-size:16px}
-.there .top{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}.there .lede{margin:0;max-width:40ch}
+.leg h3{font-size:22px;line-height:1.25;letter-spacing:-.02em}.leg p{margin-top:6px;color:var(--ink2)}.leg small{display:block;margin-bottom:4px;font-size:17px;color:var(--ink2)}
 
 /* Posts clear as you scroll until one is left. Without JS or with reduced motion the match is simply lit in place */
-.plan{background:var(--ink);color:#fff;padding-top:clamp(90px,11vw,150px)}.plan .lede{color:#C9C4BA;padding-bottom:50px}
+.plan{padding-top:clamp(80px,9vw,130px);border-top:1px solid var(--line)}.plan .lede{color:var(--ink2);margin-top:12px;padding-bottom:36px}
 .wall{position:relative}.wst{position:relative;padding:0 max(var(--gut),calc((100vw - var(--max))/2)) 90px;overflow:hidden}
 .moving .wst{position:sticky;top:0;height:100svh;padding-top:104px;padding-bottom:0}
-.ask{display:flex;align-items:center;gap:.3em;height:1.9em;padding:0 .7em;border-radius:99px;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(24px,3.4vw,46px);letter-spacing:-.04em}
+.ask{display:flex;align-items:center;gap:.3em;height:2.2em;padding:0 .8em;border-radius:99px;background:#F1EEE8;font-size:clamp(20px,2vw,28px);letter-spacing:-.02em}
 .ask svg{flex:none;width:.85em;height:.85em}.ask i{width:.06em;height:1em;margin-left:-.2em;background:var(--crumb)}
 .gridw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(22px,3.4vw,52px);margin-top:38px;font-weight:600;font-size:clamp(18px,1.6vw,23px);line-height:1.24;letter-spacing:-.025em}
-.gridw span{align-self:start;color:#A39D92}.gridw .slot{color:#fff}.moving .slot{visibility:hidden}
+.gridw span{align-self:start;color:var(--muted)}.gridw .slot{color:var(--ink)}.moving .slot{visibility:hidden}
 .hit{display:none;position:absolute;left:0;top:0;transform-origin:0 0;font-weight:600;line-height:1.24;letter-spacing:-.025em}.moving .hit{display:block}
-.because{margin-top:26px;color:#C9C4BA;font-size:clamp(17px,1.6vw,21px)}.moving .because{position:absolute;left:max(var(--gut),calc((100vw - var(--max))/2));right:var(--gut);margin:0;opacity:0;transition:opacity .3s}.moving .because.on{opacity:1}
+.because{margin-top:26px;color:var(--ink2);font-size:clamp(17px,1.6vw,21px)}.moving .because{position:absolute;left:max(var(--gut),calc((100vw - var(--max))/2));right:var(--gut);margin:0;opacity:0;transition:opacity .3s}.moving .because.on{opacity:1}
 
-.places{background:var(--sand);overflow:hidden}
-.places .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding-top:110px}
-.places .phone{--w:350px;justify-self:center;margin-bottom:-190px}
-.places .txt{padding-bottom:110px}
+.faq{border-top:1px solid var(--line)}.faq .wrap{padding-block:clamp(80px,9vw,130px)}
+.faq dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 48px;margin:44px 0 0}.faq dt{font-weight:600}.faq dd{margin:6px 0 0;color:var(--ink2);text-wrap:pretty}
 
-.faq .wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:60px;padding-block:130px}
-.faq details{border-bottom:1px solid var(--line)}.faq details:first-child{border-top:1px solid var(--line)}
-.faq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-weight:600;font-size:19px;cursor:pointer;list-style:none}
-.faq summary::-webkit-details-marker{display:none}.faq summary svg{flex:none;transition:transform .2s}.faq [open] summary svg{transform:rotate(45deg)}
-.faq details p{color:var(--ink2);padding-bottom:24px;max-width:58ch}
-
-.get{position:relative;overflow:hidden;background:var(--btn);color:#fff}.get .wrap{position:relative}.crumbs{position:absolute;right:clamp(-40px,6vw,120px);top:90px;width:clamp(200px,26vw,380px);overflow:visible;opacity:.95}.crumbs path{transform-box:fill-box;transform-origin:center}
-.get .wrap{padding-block:120px 100px}.get :focus-visible{outline-color:#fff}
+.get{background:var(--btn);color:#fff}.get .wrap{padding-block:120px 100px}.get :focus-visible{outline-color:#fff}
 .mk{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:40px}
 .mk div{flex:1 1 200px;max-width:320px}.mk label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
 .mk input{width:100%;height:54px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:var(--ink)}
 .wb{min-height:54px;padding:0 26px;border:0;border-radius:999px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .wb.dark{background:var(--ink);color:#fff}.wb[disabled]{opacity:.55;cursor:default}
-.said{font-weight:800;font-size:clamp(30px,4.6vw,60px);letter-spacing:-.04em;line-height:1.12;margin:44px 0 32px;overflow-wrap:anywhere}
+.said{font-weight:600;font-size:clamp(34px,6.4vw,96px);letter-spacing:-.05em;line-height:1.06;margin:44px 0 32px;overflow-wrap:anywhere}
 .said i{display:inline-block;width:3.4em;border-bottom:.07em solid rgba(255,255,255,.65)}
 .said button{background:none;border:0;padding:0;letter-spacing:inherit;color:#fff;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.12em}
 .acts,.last{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}.acts .ul{margin-left:10px}
@@ -150,81 +137,65 @@ footer .brand{color:var(--ink);margin-right:auto}
 
 @media (max-width:860px){
 .bar{padding-right:14px;height:64px;gap:12px}.pill .bar{padding-left:18px;height:58px}.bar nav{display:none}
-.hero{grid-template-columns:minmax(0,1fr);gap:56px;padding-block:120px 80px;min-height:0}.hero h1{font-size:clamp(38px,13.2vw,100px)}
-.hero .phone{--w:min(300px,80vw)}
-.there .wrap,.faq .wrap{padding-block:84px}
-.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px;align-items:start;justify-items:center;padding-top:88px}.stage .phone{--w:min(300px,calc((100svh - 262px)/2.13));margin:0}
-.stage>div:first-child{width:100%}.caps{position:relative;min-height:128px}.caps li{position:absolute;inset:0;padding:0;opacity:0;visibility:hidden;transition:opacity .2s}.caps li.on{opacity:1;visibility:visible}.caps p{font-size:16px}
-.tst{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:min(100svh,820px)}.tc{padding:20px var(--gut) 24px}.tc h2{font-size:30px}.tc>p{margin-top:4px;font-size:16px}.leg{min-height:142px;margin-top:14px}.leg>div{top:0;bottom:auto}.leg h3{font-size:26px}.leg p{margin-top:7px;font-size:16px}.leg small{margin-bottom:4px;font-size:15px}.leg .fin{font-size:20px}
+.hero{padding-top:112px}.hero h1{font-size:11.4vw}.hero .low{display:block}.hero .shots{margin-top:48px;gap:14px;height:400px}.hero .scr{border-radius:24px}.hero .phone+.phone{margin-top:40px}
+.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px;align-items:start;justify-items:center;padding-top:88px}.stage .phone{--w:min(310px,calc((100svh - 236px)/2.18));margin:0}.how h2{display:none}
+.stage>div:first-child{width:100%}.caps{position:relative;min-height:104px;margin:0;max-width:none}.caps li,.caps li:last-child{position:absolute;inset:0;padding:0;border:0;opacity:0;visibility:hidden;transition:opacity .2s}.caps li.on{opacity:1;visibility:visible}.caps p{font-size:16px}
+.tst{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:min(100svh,820px)}.tc{padding:22px var(--gut) 20px}.tm{order:0}.tc h2{font-size:24px}.leg{min-height:112px;margin-top:14px}.leg>div{top:0;bottom:auto}.leg p{margin-top:3px;font-size:16px}.leg small{margin-bottom:2px;font-size:16px}
 .gridw{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin-top:24px;font-size:15px}.moving .wst{padding-top:92px}
-.there .top,.places .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr);gap:24px}
-.modes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:36px calc(var(--gut)*-1) 0;padding:0 var(--gut);scroll-padding-inline:var(--gut);scrollbar-width:none}
-.modes li{flex:0 0 68%;max-width:300px;scroll-snap-align:start}
-.places .wrap{padding-top:84px}.places .txt{padding-bottom:20px}.places .phone{--w:min(300px,80vw);margin-bottom:-170px}
-.get .wrap{padding-block:200px 72px}.crumbs{width:120px;right:20px;top:64px}.mk div{flex-basis:100%;max-width:none}
+.faq dl{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:32px}
+.get .wrap{padding-block:84px 72px}.mk div{flex-basis:100%;max-width:none}
 footer .brand{flex-basis:100%}
 }
-@media (max-width:860px) and (max-height:640px){.tc>p{display:none}.leg{min-height:112px;margin-top:8px}.tc{padding-block:14px 12px}}
+@media (max-width:860px) and (max-height:640px){.tc h2{font-size:20px}.leg{margin-top:8px}.tc{padding-block:14px 8px}}
 @media (max-width:360px){.bar .brand{font-size:18px;gap:6px}.bar .btn{padding:0 16px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav" id="nav"><div class="bar"><a class="brand" href="#top"><svg width="20" height="20" viewBox="20 29 401 409" aria-hidden="true"><g fill="#E8552D"><path d="m235.41 300.7c-8.53 16.25-17.71 36.75-32.17 46.34-14.6 9.54-36.75 8.64-55.04 11.39-18.26 2.42-36.11 6.33-54.22 3.57-18.35-2.6-42.7-7.31-54.69-19.99-12.22-12.52-17.59-37.73-18.37-55.15-0.77-17.67 8.69-35.11 13.46-49.81 4.79-14.53 9.81-24.67 15.23-37.87 5.43-13.46 7.7-29.21 17.21-42.5 9.36-13.33 23.37-31.02 39.52-37.73 16.22-6.95 40.31-9.16 57.45-3.62 16.83 5.44 32.75 22.3 43.81 36.43 11.24 13.85 15.12 30.85 23.02 46.99 7.88 15.96 23.4 32.76 24.31 49.55 0.61 16.94-10.69 36.01-19.52 52.4z"></path><path d="m414.45 170.64c-5.58 15.86-15.19 35.41-28.74 45.22-13.44 9.62-35.77 14.36-52.17 13.06-16.34-1.07-37.02-9.11-45.95-20.68-8.99-11.47-4.5-35.71-7.71-48.13-3.1-12.61-5.2-15.08-11.52-26.8-6.19-11.5-25.58-28.26-26.32-43.68-0.64-15.37 9.83-38.3 22.26-48.29 12.39-9.82 35.73-12.11 52.34-11.28 16.63 0.65 31.49 9.16 47.34 15.58 15.59 6.4 37.33 10.84 46.75 23.26 9.38 12.6 8.58 34.65 9.17 51.6 0.67 16.93 0.38 34.3-5.45 50.14z"></path><path d="m400.2 351.74c6.29 13.78 10.83 35.29 6.13 49.22-4.85 13.94-21.9 28.68-34.88 34.49-13.06 5.66-29.31 0.24-43.41-0.32-13.86-0.47-27.56 2.95-40.7-2.55-13.06-5.41-32.02-16.72-37.99-30.1-5.9-13.46-3.43-36 2.31-50.18 5.73-14.18 19.51-25.73 32.01-35.37 12.59-9.39 29-21.98 43.09-21.74 14.26 0.24 29.63 14.02 41.9 23.42 12.11 9.47 25.17 19.51 31.54 33.13z"></path></g></svg>breadcrumb</a><nav aria-label="Main"><a href="#how-it-works">How it works</a><a href="#map">Getting there</a><a href="#search">Search</a></nav><a class="btn" href="#get" data-store-link>Get the app</a></div></header>
+<header class="nav" id="nav"><div class="bar"><a class="brand" href="#top"><svg width="20" height="20" viewBox="20 29 401 409" aria-hidden="true"><g fill="#E8552D"><path d="m235.41 300.7c-8.53 16.25-17.71 36.75-32.17 46.34-14.6 9.54-36.75 8.64-55.04 11.39-18.26 2.42-36.11 6.33-54.22 3.57-18.35-2.6-42.7-7.31-54.69-19.99-12.22-12.52-17.59-37.73-18.37-55.15-0.77-17.67 8.69-35.11 13.46-49.81 4.79-14.53 9.81-24.67 15.23-37.87 5.43-13.46 7.7-29.21 17.21-42.5 9.36-13.33 23.37-31.02 39.52-37.73 16.22-6.95 40.31-9.16 57.45-3.62 16.83 5.44 32.75 22.3 43.81 36.43 11.24 13.85 15.12 30.85 23.02 46.99 7.88 15.96 23.4 32.76 24.31 49.55 0.61 16.94-10.69 36.01-19.52 52.4z"></path><path d="m414.45 170.64c-5.58 15.86-15.19 35.41-28.74 45.22-13.44 9.62-35.77 14.36-52.17 13.06-16.34-1.07-37.02-9.11-45.95-20.68-8.99-11.47-4.5-35.71-7.71-48.13-3.1-12.61-5.2-15.08-11.52-26.8-6.19-11.5-25.58-28.26-26.32-43.68-0.64-15.37 9.83-38.3 22.26-48.29 12.39-9.82 35.73-12.11 52.34-11.28 16.63 0.65 31.49 9.16 47.34 15.58 15.59 6.4 37.33 10.84 46.75 23.26 9.38 12.6 8.58 34.65 9.17 51.6 0.67 16.93 0.38 34.3-5.45 50.14z"></path><path d="m400.2 351.74c6.29 13.78 10.83 35.29 6.13 49.22-4.85 13.94-21.9 28.68-34.88 34.49-13.06 5.66-29.31 0.24-43.41-0.32-13.86-0.47-27.56 2.95-40.7-2.55-13.06-5.41-32.02-16.72-37.99-30.1-5.9-13.46-3.43-36 2.31-50.18 5.73-14.18 19.51-25.73 32.01-35.37 12.59-9.39 29-21.98 43.09-21.74 14.26 0.24 29.63 14.02 41.9 23.42 12.11 9.47 25.17 19.51 31.54 33.13z"></path></g></svg>breadcrumb</a><nav aria-label="Main"><a href="#how-it-works">How it works</a><a href="#search">Search</a><a href="#questions">Questions</a></nav><a class="btn" href="#get" data-store-link>Get the app</a></div></header>
 <main id="main">
 <section class="hero wrap" aria-labelledby="hero-h">
-<div><h1 id="hero-h"><span class="vh">Go where your friends went.</span><span aria-hidden="true"><span class="ln">Go where your</span><span class="roll" id="roll"><span class="in">friends</span></span><span class="ln">went.</span></span></h1>
-<p class="lede">People you know post where they went, in order. Pick one and go.</p>
+<h1 id="hero-h"><span class="vh">Go where your friends went.</span><span aria-hidden="true"><span class="ln">Go where your</span><span class="ln"><span class="roll" id="roll"><span class="in">friends</span></span> went.</span></span></h1>
+<div class="low"><div class="say"><p class="lede">Breadcrumb is an iPhone app where friends post the places they went, in order, so you can go and do the same day.</p>
 <div class="cta"><a class="btn" href="#get" data-store>Coming soon to iPhone</a><a class="ul" href="#how-it-works">See how it works</a></div></div>
-<div class="phone"><div class="scr"><img src="/landing/app-home.webp" width="804" height="1748" fetchpriority="high" alt="Breadcrumb’s Home screen: itineraries from your roommate and your best friend, with photos and how many people would do each again."></div></div>
+<div class="shots"><div class="phone"><div class="scr"><img src="/landing/app-home.webp" width="804" height="1748" fetchpriority="high" alt="Home in the app: itineraries from your roommate and your best friend, with photos and how many people would do each again."></div></div><div class="phone"><div class="scr"><img src="/landing/app-places.webp" width="804" height="1748" alt="Saved places in the app. Under Jamaica Pond it says: On your roommate’s itinerary."></div></div></div></div>
 </section>
 
 <section class="walk" id="walk" aria-label="An example itinerary"><div class="pin" id="pin"><p class="vh">Your roommate went to the Arnold Arboretum, Jamaica Pond, Fenway Park, then Gourmet Dumpling House.</p>
 <div class="line" id="line"><span aria-hidden="true">Your roommate went to</span><span aria-hidden="true">the Arnold Arboretum,</span><figure><img src="/landing/photo-arboretum.webp" width="760" height="640" loading="lazy" alt="Sun through the trees at the Arnold Arboretum"><figcaption>Go in by the Arborway gate, near the lilacs.</figcaption></figure><span aria-hidden="true">Jamaica Pond,</span><figure><img src="/landing/photo-pond.webp" width="760" height="640" loading="lazy" alt="The boathouse gate at Jamaica Pond"><figcaption>The boathouse rents rowboats.</figcaption></figure><span aria-hidden="true">Fenway Park,</span><figure><img src="/landing/photo-fenway.webp" width="760" height="640" loading="lazy" alt="Fenway Park at night with the skyline behind it"><figcaption>Take the ballpark tour if there’s no game.</figcaption></figure><span aria-hidden="true">then <em>Gourmet Dumpling House.</em></span></div>
-<p class="by">That’s a whole post. Where they went, in order, with a photo and a tip.</p></div></section>
+<p class="by">This is a post on Breadcrumb: where someone went, in order, with photos and tips.</p></div></section>
 
-<section class="how" id="how-it-works" aria-labelledby="how-h"><div class="stage wrap"><div><h2 class="vh" id="how-h">How it works</h2><ol class="caps"><li class=on><h3><button type="button" data-step="0">Open one</button></h3><p><span>See every stop on the map, what it cost, how long it took and who’d do it again.</span></p></li><li><h3><button type="button" data-step="1">Save it for later</button></h3><p><span>Keep it for a free weekend. Your saved itineraries stay in one list.</span></p></li><li><h3><button type="button" data-step="2">Go</button></h3><p><span>Open the stops in Apple Maps or Google Maps, in order.</span></p></li><li><h3><button type="button" data-step="3">Post yours</button></h3><p><span>Add the places you went. Breadcrumb puts them on a map and writes the title for you.</span></p></li></ol></div>
+<section class="how" id="how-it-works" aria-labelledby="how-h"><div class="stage wrap"><div><h2 id="how-h">From their Saturday to yours</h2><ol class="caps"><li class=on><h3><button type="button" data-step="0">Open one</button></h3><p><span>See every stop on the map, what it cost, how long it took and who’d do it again.</span></p></li><li><h3><button type="button" data-step="1">Save it for later</button></h3><p><span>Keep it for a free weekend. Your saved itineraries stay in one list.</span></p></li><li><h3><button type="button" data-step="2">Go</button></h3><p><span>Open the stops in Apple Maps or Google Maps, in order.</span></p></li><li><h3><button type="button" data-step="3">Post yours</button></h3><p><span>Add the places you went. Breadcrumb puts them on a map and writes the title for you.</span></p></li></ol></div>
 <div class="phone"><div class="scr" role="img" aria-label="The app: an itinerary with a map and four stops, the Saved list, the Open in Maps sheet, and making an itinerary.">
 <div class="lay on"><img class="long" id="long" src="/landing/app-trail-long.webp" width="804" height="2455" loading="lazy" alt=""><img class="hd" id="hd" src="/landing/app-trail-top.webp" width="804" height="248" loading="lazy" alt=""><img class="ft" src="/landing/app-trail-bar.webp" width="804" height="197" loading="lazy" alt=""></div><div class="lay"><img src="/landing/app-saved.webp" width="804" height="1748" loading="lazy" alt=""></div><div class="lay"><img src="/landing/app-trail.webp" width="804" height="1748" loading="lazy" alt=""><div class="dim" id="dim"></div><img class="sheet" id="sheet" src="/landing/app-sheet.webp" width="804" height="833" loading="lazy" alt=""></div><div class="lay"><img src="/landing/app-make.webp" width="804" height="1748" loading="lazy" alt=""></div></div></div></div></section>
 
 <section class="trip" id="map" aria-labelledby="map-h"><div class="tst"><div class="tm"><canvas id="cv" role="img" aria-label="Map of Boston: by bike from the Arnold Arboretum to Jamaica Pond and on to Fenway Park, then the Green Line from Kenmore to Boylston for Gourmet Dumpling House"></canvas><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
-<div class="tc"><h2 id="map-h">Then go.</h2><p>Your roommate’s Saturday, by bike and T.</p><div class="leg" id="leg"><div class="on"><small>Start here</small><h3>Arnold Arboretum</h3><p>Go in by the Arborway gate, near the lilacs.</p></div><div><small>7 min bike ride</small><h3>Jamaica Pond</h3><p>The boathouse rents rowboats.</p></div><div><small>15 min bike ride</small><h3>Fenway Park</h3><p>Take the ballpark tour if there’s no game.</p></div><div><small>Take the T here</small><h3>Gourmet Dumpling House</h3><p>Get the soup dumplings first.</p></div><div><h3 class="fin">Two bike rides, Fenway, then the Green Line to dumplings.</h3><p>About 5 hours and $45. 9 of 10 would do it again.</p></div></div></div></div></section>
+<div class="tc"><h2 id="map-h">Your roommate’s Saturday, by bike and T</h2><div class="leg" id="leg"><div class="on"><small>Start here</small><h3>Arnold Arboretum</h3><p>Go in by the Arborway gate, near the lilacs.</p></div><div><small>7 min bike ride</small><h3>Jamaica Pond</h3><p>The boathouse rents rowboats.</p></div><div><small>15 min bike ride</small><h3>Fenway Park</h3><p>Take the ballpark tour if there’s no game.</p></div><div><small>Take the T here</small><h3>Gourmet Dumpling House</h3><p>Get the soup dumplings first.</p></div><div><h3>The whole day</h3><p>About 5 hours and $45. 9 of 10 would do it again.</p></div></div></div></div></section>
 
-<section class="there" id="getting-there" aria-labelledby="there-h"><div class="wrap"><div class="top"><h2 id="there-h">However you get there.</h2><p class="lede">Each stop says how they got to it: bike, bus, T, ferry, car or on foot. Maps opens with the same way to go.</p></div>
-<ul class="modes" id="modes">
-<li><img src="/landing/photo-bike.webp" width="760" height="900" loading="lazy" alt="Jamaica Pond behind the boathouse gate"><b>Bike</b><span>around Jamaica Pond</span></li>
-<li><img src="/landing/photo-train.webp" width="760" height="900" loading="lazy" alt="A steamer of soup dumplings"><b>Take the T</b><span>to Chinatown for dumplings</span></li>
-<li><img src="/landing/photo-ferry.webp" width="760" height="900" loading="lazy" alt="Sunset over the harbor from Spectacle Island"><b>Catch the ferry</b><span>to Spectacle Island</span></li>
-<li><img src="/landing/photo-drive.webp" width="760" height="900" loading="lazy" alt="Revere Beach along the water"><b>Drive</b><span>up to Revere Beach</span></li>
-</ul></div></section>
-
-<section class="plan" id="search" aria-labelledby="pl-h"><div class="wrap"><h2 id="pl-h">Got a place in mind?</h2><p class="lede">Search it and see who went, and where else they stopped that day.</p></div>
+<section class="plan" id="search" aria-labelledby="pl-h"><div class="wrap"><h2 id="pl-h">Search a place to see who went</h2><p class="lede">You also get where they stopped before and after.</p></div>
 <div class="wall" id="wall"><div class="wst" id="wst"><p class="vh">For example, searching “ICA” finds: Your neighbor went to Rowes Wharf, the Harborwalk, then the ICA. Ends right on the harbor.</p>
 <div class="ask" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span id="ask">ICA</span><i></i></div>
 <div class="gridw" id="gridw" aria-hidden="true"><span>Your sister went to Gourmet Dumpling House, then Boston Common</span><span>Your cousin went to the Harvard Art Museums, Grolier Poetry Book Shop, L.A. Burdick, then Club Passim</span><span>Your coworker went to Tatte, the Public Garden, the Boston Public Library, then Trident Booksellers</span><span>Your best friend went to Fenway Park, then Bleacher Bar</span><span class="slot">Your neighbor went to Rowes Wharf, the Harborwalk, then the ICA</span><span>Your aunt went to the Paul Revere House, Mike’s Pastry, then Christopher Columbus Park</span><span>Your lab partner went to SoWa Market, Blackstone Square, then the Beehive</span><span>Your brother went to the Museum of Fine Arts, the Fens, then the Gardner Museum</span><span>Your running buddy went to the Esplanade, then Tatte</span><span>Your roommate went to the Arnold Arboretum, Jamaica Pond, Fenway Park, then Gourmet Dumpling House</span><span>Your old boss went to Faneuil Hall, the Paul Revere House, then Mike’s Pastry</span><span>Your classmate went to Revere Beach, then Kelly’s Roast Beef</span><span>Your upstairs neighbor went to Coolidge Corner Theatre, then Brookline Booksmith</span><span>Your bandmate went to the Public Garden, then Newbury Street</span><span>Your teammate went to Harvard Yard, then Harvard Book Store</span></div>
 <div class="hit" id="hit" aria-hidden="true">Your neighbor went to Rowes Wharf, the Harborwalk, then the ICA</div><div class="because" id="because" aria-hidden="true">Ends right on the harbor.</div></div></div></section>
 
-<section class="places" id="saved" aria-labelledby="saved-h"><div class="wrap"><div class="txt"><h2 id="saved-h">Not today? Save the place.</h2><p class="lede">Keep a list of places you’ve heard about. Breadcrumb shows which itineraries go there.</p></div>
-<div class="phone"><div class="scr"><img src="/landing/app-places.webp" width="804" height="1748" loading="lazy" alt="Saved places in the app. Under Jamaica Pond it says: On your roommate’s itinerary."></div></div></div></section>
+<section class="faq" id="questions" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h">Questions</h2><dl>
+<div><dt>Does Breadcrumb track where I go?</dt><dd>No. You post after you’ve been, by searching for the places. Breadcrumb never stores your location.</dd></div>
+<div><dt>Do my friends need the app?</dt><dd>No. The link opens as a web page with every stop, your notes and your photos. They only need an account to save it.</dd></div>
+<div><dt>Which maps app does it use?</dt><dd>Apple Maps or Google Maps, whichever you like. The stops open in order.</dd></div>
+<div><dt>Is this an AI trip planner?</dt><dd>No. Itineraries come from people who went. When Breadcrumb suggests a next stop, it tells you why, like “Your roommate went here next”.</dd></div>
+<div><dt>Why no star ratings?</dt><dd>We ask one thing instead: would you do it again? You see how many people said yes, and what your friends said about it.</dd></div>
+<div><dt>Where does it work?</dt><dd>Anywhere you can search for a place. We’re starting with friends in Boston.</dd></div>
+</dl></div></section>
 
-<section class="faq" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h">Questions</h2><div>
-<details><summary>Does Breadcrumb track where I go?<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. You post after you’ve been, by searching for the places. Breadcrumb never stores your location.</p></details>
-<details><summary>Do my friends need the app?<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. The link opens as a web page with every stop, your notes and your photos. They only need an account to save it.</p></details>
-<details><summary>Which maps app does it use?<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Apple Maps or Google Maps, whichever you like. The stops open in order.</p></details>
-<details><summary>Is this an AI trip planner?<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. Itineraries come from people who went. When Breadcrumb suggests a next stop, it tells you why, like “Your roommate went here next”.</p></details>
-<details><summary>Why no star ratings?<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>We ask one thing instead: would you do it again? You see how many people said yes, and what your friends said about it.</p></details>
-<details><summary>Where does it work?<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Anywhere you can search for a place. We’re starting with friends in Boston.</p></details>
-</div></div></section>
-
-<section class="get" id="get" aria-labelledby="get-h"><svg class="crumbs" viewBox="20 29 401 409" aria-hidden="true"><g fill="#fff"><path d="m235.41 300.7c-8.53 16.25-17.71 36.75-32.17 46.34-14.6 9.54-36.75 8.64-55.04 11.39-18.26 2.42-36.11 6.33-54.22 3.57-18.35-2.6-42.7-7.31-54.69-19.99-12.22-12.52-17.59-37.73-18.37-55.15-0.77-17.67 8.69-35.11 13.46-49.81 4.79-14.53 9.81-24.67 15.23-37.87 5.43-13.46 7.7-29.21 17.21-42.5 9.36-13.33 23.37-31.02 39.52-37.73 16.22-6.95 40.31-9.16 57.45-3.62 16.83 5.44 32.75 22.3 43.81 36.43 11.24 13.85 15.12 30.85 23.02 46.99 7.88 15.96 23.4 32.76 24.31 49.55 0.61 16.94-10.69 36.01-19.52 52.4z"></path><path d="m414.45 170.64c-5.58 15.86-15.19 35.41-28.74 45.22-13.44 9.62-35.77 14.36-52.17 13.06-16.34-1.07-37.02-9.11-45.95-20.68-8.99-11.47-4.5-35.71-7.71-48.13-3.1-12.61-5.2-15.08-11.52-26.8-6.19-11.5-25.58-28.26-26.32-43.68-0.64-15.37 9.83-38.3 22.26-48.29 12.39-9.82 35.73-12.11 52.34-11.28 16.63 0.65 31.49 9.16 47.34 15.58 15.59 6.4 37.33 10.84 46.75 23.26 9.38 12.6 8.58 34.65 9.17 51.6 0.67 16.93 0.38 34.3-5.45 50.14z"></path><path d="m400.2 351.74c6.29 13.78 10.83 35.29 6.13 49.22-4.85 13.94-21.9 28.68-34.88 34.49-13.06 5.66-29.31 0.24-43.41-0.32-13.86-0.47-27.56 2.95-40.7-2.55-13.06-5.41-32.02-16.72-37.99-30.1-5.9-13.46-3.43-36 2.31-50.18 5.73-14.18 19.51-25.73 32.01-35.37 12.59-9.39 29-21.98 43.09-21.74 14.26 0.24 29.63 14.02 41.9 23.42 12.11 9.47 25.17 19.51 31.54 33.13z"></path></g></svg><div class="wrap"><h2 id="get-h">Where did you go Saturday?</h2>
+<section class="get" id="get" aria-labelledby="get-h"><div class="wrap"><h2 id="get-h">Where did you go Saturday?</h2>
 <form class="mk" id="mk" autocomplete="off"><div><label for="nm">Your name</label><input id="nm" maxlength="20" autocomplete="off"></div><div><label for="pc">Add a place</label><input id="pc" maxlength="40" autocomplete="off" enterkeyhint="done"></div><button class="wb" type="submit" id="addp">Add</button></form>
 <div class="said" id="said"></div><p class="vh" id="ssay" aria-live="polite"></p>
 <div class="acts"><button class="wb" type="button" id="cpy" disabled>Copy it</button><button class="wb" type="button" id="txt" disabled>Text it</button><button class="ul" type="button" id="clr" hidden>Start over</button></div>
 <div class="last"><p>In the app it also gets a map, photos, notes and Open in Maps.</p><a class="wb dark" data-store>Coming soon to iPhone</a></div></div></section>
 </main>
 <footer class="wrap"><div class="row"><a class="brand" href="#top"><svg width="20" height="20" viewBox="20 29 401 409" aria-hidden="true"><g fill="#E8552D"><path d="m235.41 300.7c-8.53 16.25-17.71 36.75-32.17 46.34-14.6 9.54-36.75 8.64-55.04 11.39-18.26 2.42-36.11 6.33-54.22 3.57-18.35-2.6-42.7-7.31-54.69-19.99-12.22-12.52-17.59-37.73-18.37-55.15-0.77-17.67 8.69-35.11 13.46-49.81 4.79-14.53 9.81-24.67 15.23-37.87 5.43-13.46 7.7-29.21 17.21-42.5 9.36-13.33 23.37-31.02 39.52-37.73 16.22-6.95 40.31-9.16 57.45-3.62 16.83 5.44 32.75 22.3 43.81 36.43 11.24 13.85 15.12 30.85 23.02 46.99 7.88 15.96 23.4 32.76 24.31 49.55 0.61 16.94-10.69 36.01-19.52 52.4z"></path><path d="m414.45 170.64c-5.58 15.86-15.19 35.41-28.74 45.22-13.44 9.62-35.77 14.36-52.17 13.06-16.34-1.07-37.02-9.11-45.95-20.68-8.99-11.47-4.5-35.71-7.71-48.13-3.1-12.61-5.2-15.08-11.52-26.8-6.19-11.5-25.58-28.26-26.32-43.68-0.64-15.37 9.83-38.3 22.26-48.29 12.39-9.82 35.73-12.11 52.34-11.28 16.63 0.65 31.49 9.16 47.34 15.58 15.59 6.4 37.33 10.84 46.75 23.26 9.38 12.6 8.58 34.65 9.17 51.6 0.67 16.93 0.38 34.3-5.45 50.14z"></path><path d="m400.2 351.74c6.29 13.78 10.83 35.29 6.13 49.22-4.85 13.94-21.9 28.68-34.88 34.49-13.06 5.66-29.31 0.24-43.41-0.32-13.86-0.47-27.56 2.95-40.7-2.55-13.06-5.41-32.02-16.72-37.99-30.1-5.9-13.46-3.43-36 2.31-50.18 5.73-14.18 19.51-25.73 32.01-35.37 12.59-9.39 29-21.98 43.09-21.74 14.26 0.24 29.63 14.02 41.9 23.42 12.11 9.47 25.17 19.51 31.54 33.13z"></path></g></svg>breadcrumb</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a><span>&copy; 2026 Breadcrumb</span></div>
-<details class="credits"><summary>Photo credits</summary><p>The app screens show sample itineraries, and food photos weren’t taken at the places shown. Photos are cropped, from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:General_view_-_Arnold_Arboretum_-_DSC06724.JPG">Arnold Arboretum</a> by Daderot (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>); <a href="https://commons.wikimedia.org/wiki/File:Jamaica_Pond_2.jpg">Jamaica Pond</a> by Bostonian13 (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Fenway_Park_night_game.JPG">Fenway Park at night</a> by Vegasjon (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Dsc_6470_Fenway_Park.jpg">Fenway Park</a> by Francesco Crippa (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Spectacle_Island_20190831_191818.jpg">Spectacle Island</a> by NewtonCourt (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Revere_Beach_View.jpg">Revere Beach</a> by Magicpiano (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Soup_dumplings_in_Handan.jpg">Soup dumplings</a> by 我乃野云鹤 (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Portraits: Notionists by Zoish, via DiceBear (CC0). Maps in the app screens: Apple Maps.</p></details></footer>
+<details class="credits"><summary>Photo credits</summary><p>The app screens show sample itineraries, and food photos weren’t taken at the places shown. Photos are cropped, from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:General_view_-_Arnold_Arboretum_-_DSC06724.JPG">Arnold Arboretum</a> by Daderot (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>); <a href="https://commons.wikimedia.org/wiki/File:Jamaica_Pond_2.jpg">Jamaica Pond</a> by Bostonian13 (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Fenway_Park_night_game.JPG">Fenway Park at night</a> by Vegasjon (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Dsc_6470_Fenway_Park.jpg">Fenway Park</a> by Francesco Crippa (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Spectacle_Island_20190831_191818.jpg">Spectacle Island</a> by NewtonCourt (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Soup_dumplings_in_Handan.jpg">Soup dumplings</a> by 我乃野云鹤 (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Portraits: Notionists by Zoish, via DiceBear (CC0). Maps in the app screens: Apple Maps.</p></details></footer>
 <script>
 {
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
@@ -243,11 +214,13 @@ if (!calm) {
   WHO.slice(1).forEach((w) => { const s = document.createElement('span'); s.textContent = w; roll.append(s) })
   const words = [...roll.children]
   let at = 0, timer = 0
+  const size = () => { roll.style.width = words[at].offsetWidth + 'px' }
+  size(); document.fonts && document.fonts.ready.then(size); addEventListener('resize', size)
   const next = () => {
     const was = words[at]
     at = (at + 1) % words.length
     was.className = 'out'
-    words[at].className = 'in'
+    words[at].className = 'in'; size()
     /* once it's out of sight, put it back underneath without animating */
     setTimeout(() => { if (was.className !== 'out') return; was.style.transition = 'none'; was.className = ''; void was.offsetWidth; was.style.transition = '' }, 700)
   }
@@ -289,14 +262,12 @@ function paint() {
     others.forEach((o) => { const v = clamp((q - .24 - o.at * .28) / .1); o.el.style.opacity = 1 - v; o.el.style.transform = `translateY(${v * 22}px)` })
     const m = soft(clamp((q - .5) / .32)), k = 1 / fly.k + (1 - 1 / fly.k) * m
     hit.style.transform = `translate(${mix(fly.x, fly.tx, m)}px,${mix(fly.y, fly.ty, m)}px) scale(${k})`
-    hit.style.color = q > .24 ? '#fff' : '#A39D92'
+    hit.style.color = q > .24 ? '#1B1916' : '#736E66'
     because.classList.toggle('on', q > .82)
   }
   if (M) { const t = trip.getBoundingClientRect(); if (t.top < H && t.bottom > 0) drawMap(calm ? 1 : through(trip)) }
   const mid = H * .4, here = $$('.bar nav a').find((a) => { const r = $(a.hash).getBoundingClientRect(); return r.top < mid && r.bottom > mid })
   $$('.bar nav a').forEach((a) => a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
-  const g = calm ? 1 : clamp((H - $('.get').getBoundingClientRect().top) / (H * .95)), c = (1 - g) ** 3
-  $$('.crumbs path').forEach((e, i) => { const [x, y, a] = [[-260, 190, -80], [240, -260, 95], [210, 280, -60]][i]; e.style.transform = `translate(${x * c}px,${y * c}px) rotate(${a * c}deg)` })
 }
 let was = [0, 0]
 function fit() {

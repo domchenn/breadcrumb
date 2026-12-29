@@ -495,7 +495,9 @@ Status: owner request: "update the landing page with actual visuals of the app â
 - **What:** apps/web/public/landing.html is rewritten (v16). Still one static page at `/landing.html`, same redirect from `/`, same `window.BREADCRUMB_APP_STORE_URL` setting. Its images and fonts are now files in apps/web/public/landing/ instead of being embedded.
 - **Headline:** "Go where your friends went.", with the word after "your" rotating (roommate, sister, best friend, coworkers, cousin, neighbor). With reduced motion it stays "friends", which is also what screen readers get.
 - **Real screens:** every phone is a screenshot of the iOS app with sample itineraries from made-up accounts named by relationship ("Your roommate"), not by name. Retake a screenshot when its screen changes.
-- **Any way of getting around:** the walk-on-a-map section is replaced by "However you get there" (bike, T, ferry, drive).
-- **Removed because the app can't do them:** describing a plan, building a day around a place, and a list that reorders posts.
-- **Look:** Inter, as in the app, and a fully rounded floating nav.
+- **Scroll animations kept** (owner, same day: "i really like all 4 scrolling animations from the original"): one post read sideways; the pinned phone, where the itinerary now really scrolls and the Open in Maps sheet slides up; the post drawn on a map; and friends' posts clearing to the one that matches.
+- **Any way of getting around:** the map follows a bike ride, then the Green Line, instead of a walk. Streets, parks, water, bike route and track are OpenStreetMap data (ODbL, credited on the map) in landing/map.json. "However you get there" shows bike, T, ferry and drive.
+- **The clearing wall is a search for a place**, which the app has, instead of describing a plan, which it doesn't.
+- **Removed because the app can't do them:** building a day around a place, and a list that reorders posts.
+- **Look:** Inter, as in the app, and a nav that fills the top of the page, then shrinks to a fully rounded pill on scroll.
 - **Photos:** Wikimedia Commons, credited with their licences in the footer. Food photos weren't taken at the places shown, and the footer says so.

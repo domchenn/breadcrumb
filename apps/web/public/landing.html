@@ -7,8 +7,11 @@
   Breadcrumb landing page, v16. Static page served as /landing.html; signed-out visitors at / are sent here.
   Images and fonts are in /landing/. The phone screens are screenshots of the iOS app with sample itineraries:
   when a screen changes, retake it at 804 x 1748 and keep the file name.
-  Sections: hero (the word after "your" rotates), how it works (the phone changes with the step on wide screens),
-  getting there, saved places, questions, write your own (#get).
+  Sections: hero (the word after "your" rotates), one post read sideways as you scroll (#walk), how it works
+  (#how-it-works, pinned phone), the same post on a map (#map; map.json is OpenStreetMap data under ODbL, so keep the
+  credit), getting there, search clears the wall to one post (#wall), saved places, questions, write your own (#get).
+  The nav is a full-width bar that shrinks to a pill on scroll. With reduced motion nothing is pinned to the scroll
+  except the phone's steps. Real distances and times aren't claimed for the map: its line follows real streets and track.
   App Store link is a setting: window.BREADCRUMB_APP_STORE_URL. Until set, buttons read "Coming soon to iPhone".
 -->
 <title>Breadcrumb: Go where your friends went</title>
@@ -41,10 +44,12 @@ h2{font-size:clamp(36px,5vw,64px)}
 .btn:hover{background:#9F350A}
 .ul{background:none;border:0;padding:12px 0;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px;cursor:pointer}
 
-.nav{position:fixed;z-index:10;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:30px;height:60px;padding:0 8px 0 22px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 0 0 1px rgba(27,25,22,.07),0 8px 28px rgba(27,25,22,.09);white-space:nowrap}
-.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.045em;text-decoration:none}
-.nav nav{display:flex;gap:26px}.nav nav a{font-size:15px;font-weight:600;color:var(--ink2);text-decoration:none;padding:12px 0}.nav nav a:hover{color:var(--ink)}
-.nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+.nav{position:fixed;z-index:10;top:0;left:0;right:0;pointer-events:none}
+.bar{pointer-events:auto;display:flex;align-items:center;gap:30px;width:100%;max-width:100vw;height:72px;margin:0 auto;padding:0 max(var(--gut),calc((100vw - var(--max))/2));background:#fff;border-radius:0;white-space:nowrap;box-shadow:0 1px 0 var(--line);transition:max-width .55s cubic-bezier(.2,.8,.2,1),height .4s,padding .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1),border-radius .3s,box-shadow .4s,background-color .4s}
+.pill .bar{max-width:min(690px,calc(100vw - 24px));height:60px;padding:0 8px 0 22px;border-radius:30px;transform:translateY(12px);background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 0 0 1px rgba(27,25,22,.08),0 8px 28px rgba(27,25,22,.12)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:21px;letter-spacing:-.045em;text-decoration:none}.bar .brand{margin-right:auto}
+.bar nav{display:flex;gap:26px}.bar nav a{font-size:15px;font-weight:600;color:var(--ink2);text-decoration:none;padding:12px 0}.bar nav a:hover,.bar nav a[aria-current]{color:var(--ink)}
+.bar .btn{min-height:44px;padding:0 20px;font-size:15px}
 
 .phone{position:relative;width:var(--w,330px);max-width:100%;padding:calc(var(--w,330px)*.028);border-radius:calc(var(--w,330px)*.165);background:#141210;box-shadow:0 0 0 1.5px #3b3732 inset,0 30px 70px -20px rgba(27,25,22,.35)}
 .phone .scr{position:relative;aspect-ratio:804/1748;border-radius:calc(var(--w,330px)*.138);overflow:hidden;background:#fff}
@@ -60,16 +65,41 @@ h2{font-size:clamp(36px,5vw,64px)}
 .hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:34px}
 .hero .phone{--w:340px;justify-self:center}
 
-.how{background:var(--sand)}
-.how .wrap{padding-block:120px}
-.how .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px}
-.pin{position:sticky;top:calc(50vh - 325px);height:max-content;margin-block:60px;justify-self:center}
-.pin .phone{--w:310px}.pin img{position:absolute;inset:0;opacity:0;transition:opacity .35s}.pin img.on{opacity:1}
-.steps li{min-height:76vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .3s}
-.steps li.off{opacity:.45}
-.steps h3{font-weight:800;font-size:clamp(28px,3.2vw,42px);letter-spacing:-.035em;line-height:1.08}
-.steps p{font-size:18px;color:var(--ink2);max-width:36ch;margin-top:14px}
-.steps .phone{display:none}
+/* One post, read sideways. JS sets the height and moves .line; without JS or with reduced motion it scrolls sideways by hand */
+.walk{position:relative;border-top:1px solid var(--line)}
+.pin{overflow-x:auto;padding:100px 0 60px}
+.moving .pin{position:sticky;top:0;height:100svh;overflow:hidden;padding:72px 0 0;display:flex;flex-direction:column;justify-content:center}
+.line{display:flex;align-items:center;gap:clamp(16px,2.4vh,30px);width:max-content;padding:0 var(--gut);will-change:transform;font-weight:800;font-size:clamp(52px,min(17svh,17vw),184px);line-height:1;letter-spacing:-.06em;white-space:nowrap}
+.line em{font-style:normal;color:var(--crumb)}
+.line figure{position:relative;flex:none;width:clamp(230px,46svh,500px);height:clamp(270px,54svh,590px);margin:0 clamp(8px,1.6vh,22px);overflow:hidden;border-radius:28px;color:#fff}
+.line figure img{position:absolute;top:0;left:-14%;width:128%;max-width:none;height:100%;object-fit:cover;transform:translateX(var(--px,0))}
+.line figure::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(20,17,14,.8))}
+.line figcaption{position:absolute;z-index:1;left:22px;right:22px;bottom:20px;font-weight:600;font-size:17px;line-height:1.35;letter-spacing:0;white-space:normal}
+.by{padding:clamp(22px,4svh,44px) var(--gut) 0;color:var(--ink2);font-size:clamp(17px,1.5vw,20px)}
+
+/* The pinned phone follows four steps */
+.how{position:relative;height:440vh;background:var(--sand)}
+.stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(30px,8vw,130px);align-items:center;padding-top:64px;overflow:hidden}
+.stage .phone{--w:min(340px,calc((100svh - 120px)/2.13));margin-right:clamp(0px,6vw,90px)}
+.caps li{padding:clamp(7px,1.3vh,14px) 0}
+.caps h3{font-weight:800;font-size:clamp(34px,4.6vw,64px);line-height:1.04;letter-spacing:-.045em}
+.caps button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-align:left;color:#8A847A;cursor:pointer;transition:color .25s}.caps button:hover,.caps .on button{color:var(--ink)}
+.caps p{display:grid;grid-template-rows:0fr;opacity:0;max-width:36ch;font-size:19px;color:var(--ink2);transition:grid-template-rows .35s cubic-bezier(.2,.7,.2,1),opacity .25s,padding .35s}.caps p span{overflow:hidden;min-height:0}
+.caps .on p{grid-template-rows:1fr;opacity:1;padding-top:10px}
+.scr .lay{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .3s}.scr .lay.on{opacity:1}
+.phone .long{position:absolute;top:0;left:0;height:auto;will-change:transform}.phone .hd,.phone .ft{position:absolute;left:0;height:auto}.phone .hd{top:0;opacity:0}.phone .ft{bottom:0}
+.dim{position:absolute;inset:0;background:#14110E;opacity:0;transition:opacity .3s}.dim.on{opacity:.42}
+.phone .sheet{position:absolute;left:0;bottom:0;height:auto;border-radius:calc(var(--w)*.06) calc(var(--w)*.06) 0 0;transform:translateY(102%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}.phone .sheet.on{transform:none}
+
+/* The same post on a map: starts close on the first stop, follows the route, pulls back at the end */
+.trip{position:relative}
+.tst{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34vw,520px);height:min(100svh,760px);overflow:hidden}
+.moving .tst{position:sticky;top:0;height:100svh}
+.tm{position:relative;min-height:0;background:#F4F2EE}.tm canvas{position:absolute;inset:0;width:100%;height:100%}
+.tm a{position:absolute;left:12px;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.88);font-size:12px;color:var(--ink2);text-decoration:none}
+.tc{display:flex;flex-direction:column;padding:120px clamp(20px,3vw,52px) 48px}.tc h2{font-size:clamp(40px,4.6vw,66px)}.tc>p{margin-top:16px;color:var(--ink2);font-size:18px}
+.leg{position:relative;min-height:270px;margin-top:auto}.leg>div{position:absolute;left:0;right:0;bottom:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}.leg>div.on{opacity:1;visibility:visible;transform:none}
+.leg h3{font-weight:800;font-size:clamp(30px,3.1vw,46px);line-height:1.04;letter-spacing:-.045em}.leg p{margin-top:12px;font-size:18px;color:var(--ink2)}.leg small{display:block;margin-bottom:10px;font-size:16px;font-weight:600;color:var(--btn)}.leg .fin{font-size:clamp(24px,2.3vw,34px);line-height:1.12;letter-spacing:-.035em}
 
 .there .wrap{padding-block:130px}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:56px}
@@ -77,6 +107,17 @@ h2{font-size:clamp(36px,5vw,64px)}
 .modes b{display:block;font-weight:800;font-size:22px;letter-spacing:-.03em;margin-top:16px}
 .modes span{color:var(--ink2);font-size:16px}
 .there .top{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}.there .lede{margin:0;max-width:40ch}
+
+/* Posts clear as you scroll until one is left. Without JS or with reduced motion the match is simply lit in place */
+.plan{background:var(--ink);color:#fff;padding-top:clamp(90px,11vw,150px)}.plan .lede{color:#C9C4BA;padding-bottom:50px}
+.wall{position:relative}.wst{position:relative;padding:0 max(var(--gut),calc((100vw - var(--max))/2)) 90px;overflow:hidden}
+.moving .wst{position:sticky;top:0;height:100svh;padding-top:104px;padding-bottom:0}
+.ask{display:flex;align-items:center;gap:.3em;height:1.9em;padding:0 .7em;border-radius:99px;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(24px,3.4vw,46px);letter-spacing:-.04em}
+.ask svg{flex:none;width:.85em;height:.85em}.ask i{width:.06em;height:1em;margin-left:-.2em;background:var(--crumb)}
+.gridw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px clamp(22px,3.4vw,52px);margin-top:38px;font-weight:600;font-size:clamp(18px,1.6vw,23px);line-height:1.24;letter-spacing:-.025em}
+.gridw span{align-self:start;color:#A39D92}.gridw .slot{color:#fff}.moving .slot{visibility:hidden}
+.hit{display:none;position:absolute;left:0;top:0;transform-origin:0 0;font-weight:600;line-height:1.24;letter-spacing:-.025em}.moving .hit{display:block}
+.because{margin-top:26px;color:#C9C4BA;font-size:clamp(17px,1.6vw,21px)}.moving .because{position:absolute;left:max(var(--gut),calc((100vw - var(--max))/2));right:var(--gut);margin:0;opacity:0;transition:opacity .3s}.moving .because.on{opacity:1}
 
 .places{background:var(--sand);overflow:hidden}
 .places .wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding-top:110px}
@@ -89,7 +130,7 @@ h2{font-size:clamp(36px,5vw,64px)}
 .faq summary::-webkit-details-marker{display:none}.faq summary svg{flex:none;transition:transform .2s}.faq [open] summary svg{transform:rotate(45deg)}
 .faq details p{color:var(--ink2);padding-bottom:24px;max-width:58ch}
 
-.get{background:var(--btn);color:#fff}
+.get{position:relative;overflow:hidden;background:var(--btn);color:#fff}.get .wrap{position:relative}.crumbs{position:absolute;right:clamp(-40px,6vw,120px);top:90px;width:clamp(200px,26vw,380px);overflow:visible;opacity:.95}.crumbs path{transform-box:fill-box;transform-origin:center}
 .get .wrap{padding-block:120px 100px}.get :focus-visible{outline-color:#fff}
 .mk{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:40px}
 .mk div{flex:1 1 200px;max-width:320px}.mk label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
@@ -108,25 +149,29 @@ footer .brand{color:var(--ink);margin-right:auto}
 .credits{margin-top:18px;font-size:14px;color:var(--muted)}.credits summary{cursor:pointer;padding:10px 0}.credits p{max-width:90ch;margin-top:6px}
 
 @media (max-width:860px){
-.nav{left:16px;right:16px;transform:none;justify-content:space-between;gap:12px;padding-left:18px}.nav nav{display:none}
+.bar{padding-right:14px;height:64px;gap:12px}.pill .bar{padding-left:18px;height:58px}.bar nav{display:none}
 .hero{grid-template-columns:minmax(0,1fr);gap:56px;padding-block:120px 80px;min-height:0}.hero h1{font-size:clamp(38px,13.2vw,100px)}
 .hero .phone{--w:min(300px,80vw)}
-.how .wrap,.there .wrap,.faq .wrap{padding-block:84px}
-.how .cols{display:block}.pin{display:none}
-.steps li{min-height:0;margin-top:64px}.steps li.off{opacity:1}.steps .phone{display:block;--w:min(280px,76vw);margin:32px auto 0}
+.there .wrap,.faq .wrap{padding-block:84px}
+.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px;align-items:start;justify-items:center;padding-top:88px}.stage .phone{--w:min(300px,calc((100svh - 262px)/2.13));margin:0}
+.stage>div:first-child{width:100%}.caps{position:relative;min-height:128px}.caps li{position:absolute;inset:0;padding:0;opacity:0;visibility:hidden;transition:opacity .2s}.caps li.on{opacity:1;visibility:visible}.caps p{font-size:16px}
+.tst{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:min(100svh,820px)}.tc{padding:20px var(--gut) 24px}.tc h2{font-size:30px}.tc>p{margin-top:4px;font-size:16px}.leg{min-height:142px;margin-top:14px}.leg>div{top:0;bottom:auto}.leg h3{font-size:26px}.leg p{margin-top:7px;font-size:16px}.leg small{margin-bottom:4px;font-size:15px}.leg .fin{font-size:20px}
+.gridw{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;margin-top:24px;font-size:15px}.moving .wst{padding-top:92px}
 .there .top,.places .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr);gap:24px}
 .modes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:36px calc(var(--gut)*-1) 0;padding:0 var(--gut);scroll-padding-inline:var(--gut);scrollbar-width:none}
 .modes li{flex:0 0 68%;max-width:300px;scroll-snap-align:start}
 .places .wrap{padding-top:84px}.places .txt{padding-bottom:20px}.places .phone{--w:min(300px,80vw);margin-bottom:-170px}
-.get .wrap{padding-block:84px 72px}.mk div{flex-basis:100%;max-width:none}
+.get .wrap{padding-block:200px 72px}.crumbs{width:120px;right:20px;top:64px}.mk div{flex-basis:100%;max-width:none}
 footer .brand{flex-basis:100%}
 }
+@media (max-width:860px) and (max-height:640px){.tc>p{display:none}.leg{min-height:112px;margin-top:8px}.tc{padding-block:14px 12px}}
+@media (max-width:360px){.bar .brand{font-size:18px;gap:6px}.bar .btn{padding:0 16px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav"><a class="brand" href="#top"><svg width="20" height="20" viewBox="20 29 401 409" aria-hidden="true"><g fill="#E8552D"><path d="m235.41 300.7c-8.53 16.25-17.71 36.75-32.17 46.34-14.6 9.54-36.75 8.64-55.04 11.39-18.26 2.42-36.11 6.33-54.22 3.57-18.35-2.6-42.7-7.31-54.69-19.99-12.22-12.52-17.59-37.73-18.37-55.15-0.77-17.67 8.69-35.11 13.46-49.81 4.79-14.53 9.81-24.67 15.23-37.87 5.43-13.46 7.7-29.21 17.21-42.5 9.36-13.33 23.37-31.02 39.52-37.73 16.22-6.95 40.31-9.16 57.45-3.62 16.83 5.44 32.75 22.3 43.81 36.43 11.24 13.85 15.12 30.85 23.02 46.99 7.88 15.96 23.4 32.76 24.31 49.55 0.61 16.94-10.69 36.01-19.52 52.4z"></path><path d="m414.45 170.64c-5.58 15.86-15.19 35.41-28.74 45.22-13.44 9.62-35.77 14.36-52.17 13.06-16.34-1.07-37.02-9.11-45.95-20.68-8.99-11.47-4.5-35.71-7.71-48.13-3.1-12.61-5.2-15.08-11.52-26.8-6.19-11.5-25.58-28.26-26.32-43.68-0.64-15.37 9.83-38.3 22.26-48.29 12.39-9.82 35.73-12.11 52.34-11.28 16.63 0.65 31.49 9.16 47.34 15.58 15.59 6.4 37.33 10.84 46.75 23.26 9.38 12.6 8.58 34.65 9.17 51.6 0.67 16.93 0.38 34.3-5.45 50.14z"></path><path d="m400.2 351.74c6.29 13.78 10.83 35.29 6.13 49.22-4.85 13.94-21.9 28.68-34.88 34.49-13.06 5.66-29.31 0.24-43.41-0.32-13.86-0.47-27.56 2.95-40.7-2.55-13.06-5.41-32.02-16.72-37.99-30.1-5.9-13.46-3.43-36 2.31-50.18 5.73-14.18 19.51-25.73 32.01-35.37 12.59-9.39 29-21.98 43.09-21.74 14.26 0.24 29.63 14.02 41.9 23.42 12.11 9.47 25.17 19.51 31.54 33.13z"></path></g></svg>breadcrumb</a><nav aria-label="Main"><a href="#how-it-works">How it works</a><a href="#getting-there">Getting there</a><a href="#saved">Saved places</a></nav><a class="btn" href="#get" data-store-link>Get the app</a></header>
+<header class="nav" id="nav"><div class="bar"><a class="brand" href="#top"><svg width="20" height="20" viewBox="20 29 401 409" aria-hidden="true"><g fill="#E8552D"><path d="m235.41 300.7c-8.53 16.25-17.71 36.75-32.17 46.34-14.6 9.54-36.75 8.64-55.04 11.39-18.26 2.42-36.11 6.33-54.22 3.57-18.35-2.6-42.7-7.31-54.69-19.99-12.22-12.52-17.59-37.73-18.37-55.15-0.77-17.67 8.69-35.11 13.46-49.81 4.79-14.53 9.81-24.67 15.23-37.87 5.43-13.46 7.7-29.21 17.21-42.5 9.36-13.33 23.37-31.02 39.52-37.73 16.22-6.95 40.31-9.16 57.45-3.62 16.83 5.44 32.75 22.3 43.81 36.43 11.24 13.85 15.12 30.85 23.02 46.99 7.88 15.96 23.4 32.76 24.31 49.55 0.61 16.94-10.69 36.01-19.52 52.4z"></path><path d="m414.45 170.64c-5.58 15.86-15.19 35.41-28.74 45.22-13.44 9.62-35.77 14.36-52.17 13.06-16.34-1.07-37.02-9.11-45.95-20.68-8.99-11.47-4.5-35.71-7.71-48.13-3.1-12.61-5.2-15.08-11.52-26.8-6.19-11.5-25.58-28.26-26.32-43.68-0.64-15.37 9.83-38.3 22.26-48.29 12.39-9.82 35.73-12.11 52.34-11.28 16.63 0.65 31.49 9.16 47.34 15.58 15.59 6.4 37.33 10.84 46.75 23.26 9.38 12.6 8.58 34.65 9.17 51.6 0.67 16.93 0.38 34.3-5.45 50.14z"></path><path d="m400.2 351.74c6.29 13.78 10.83 35.29 6.13 49.22-4.85 13.94-21.9 28.68-34.88 34.49-13.06 5.66-29.31 0.24-43.41-0.32-13.86-0.47-27.56 2.95-40.7-2.55-13.06-5.41-32.02-16.72-37.99-30.1-5.9-13.46-3.43-36 2.31-50.18 5.73-14.18 19.51-25.73 32.01-35.37 12.59-9.39 29-21.98 43.09-21.74 14.26 0.24 29.63 14.02 41.9 23.42 12.11 9.47 25.17 19.51 31.54 33.13z"></path></g></svg>breadcrumb</a><nav aria-label="Main"><a href="#how-it-works">How it works</a><a href="#map">Getting there</a><a href="#search">Search</a></nav><a class="btn" href="#get" data-store-link>Get the app</a></div></header>
 <main id="main">
 <section class="hero wrap" aria-labelledby="hero-h">
 <div><h1 id="hero-h"><span class="vh">Go where your friends went.</span><span aria-hidden="true"><span class="ln">Go where your</span><span class="roll" id="roll"><span class="in">friends</span></span><span class="ln">went.</span></span></h1>
@@ -135,13 +180,16 @@ footer .brand{flex-basis:100%}
 <div class="phone"><div class="scr"><img src="/landing/app-home.webp" width="804" height="1748" fetchpriority="high" alt="Breadcrumb’s Home screen: itineraries from your roommate and your best friend, with photos and how many people would do each again."></div></div>
 </section>
 
-<section class="how" id="how-it-works" aria-labelledby="how-h"><div class="wrap"><h2 id="how-h">Their Saturday, yours next.</h2>
-<div class="cols"><ol class="steps" id="steps">
-<li><h3>Open one</h3><p>See every stop on the map, what it cost, how long it took and who’d do it again.</p><div class="phone"><div class="scr"><img src="/landing/app-trail.webp" width="804" height="1748" loading="lazy" alt="An itinerary in the app: a map with four numbered stops, five hours, about $45, by bike and T. Nine of ten people would do it again."></div></div></li>
-<li><h3>Save it for later</h3><p>Keep it for a free weekend. Your saved itineraries stay in one list.</p><div class="phone"><div class="scr"><img src="/landing/app-saved.webp" width="804" height="1748" loading="lazy" alt="The Saved screen, listing itineraries from your cousin, sister, best friend and coworker."></div></div></li>
-<li><h3>Go</h3><p>Open the stops in Apple Maps or Google Maps, in order.</p><div class="phone"><div class="scr"><img src="/landing/app-maps.webp" width="804" height="1748" loading="lazy" alt="The Open in Maps sheet with directions to each of four stops, by bike and then transit."></div></div></li>
-<li><h3>Post yours</h3><p>Add the places you went. Breadcrumb puts them on a map and writes the title for you.</p><div class="phone"><div class="scr"><img src="/landing/app-make.webp" width="804" height="1748" loading="lazy" alt="Making an itinerary: a map, three stops, and a suggestion for where your roommate went next."></div></div></li>
-</ol><div class="pin" aria-hidden="true"><div class="phone"><div class="scr" id="pin"><img class="on" src="/landing/app-trail.webp" alt="" loading="lazy"><img src="/landing/app-saved.webp" alt="" loading="lazy"><img src="/landing/app-maps.webp" alt="" loading="lazy"><img src="/landing/app-make.webp" alt="" loading="lazy"></div></div></div></div></div></section>
+<section class="walk" id="walk" aria-label="An example itinerary"><div class="pin" id="pin"><p class="vh">Your roommate went to the Arnold Arboretum, Jamaica Pond, Fenway Park, then Gourmet Dumpling House.</p>
+<div class="line" id="line"><span aria-hidden="true">Your roommate went to</span><span aria-hidden="true">the Arnold Arboretum,</span><figure><img src="/landing/photo-arboretum.webp" width="760" height="640" loading="lazy" alt="Sun through the trees at the Arnold Arboretum"><figcaption>Go in by the Arborway gate, near the lilacs.</figcaption></figure><span aria-hidden="true">Jamaica Pond,</span><figure><img src="/landing/photo-pond.webp" width="760" height="640" loading="lazy" alt="The boathouse gate at Jamaica Pond"><figcaption>The boathouse rents rowboats.</figcaption></figure><span aria-hidden="true">Fenway Park,</span><figure><img src="/landing/photo-fenway.webp" width="760" height="640" loading="lazy" alt="Fenway Park at night with the skyline behind it"><figcaption>Take the ballpark tour if there’s no game.</figcaption></figure><span aria-hidden="true">then <em>Gourmet Dumpling House.</em></span></div>
+<p class="by">That’s a whole post. Where they went, in order, with a photo and a tip.</p></div></section>
+
+<section class="how" id="how-it-works" aria-labelledby="how-h"><div class="stage wrap"><div><h2 class="vh" id="how-h">How it works</h2><ol class="caps"><li class=on><h3><button type="button" data-step="0">Open one</button></h3><p><span>See every stop on the map, what it cost, how long it took and who’d do it again.</span></p></li><li><h3><button type="button" data-step="1">Save it for later</button></h3><p><span>Keep it for a free weekend. Your saved itineraries stay in one list.</span></p></li><li><h3><button type="button" data-step="2">Go</button></h3><p><span>Open the stops in Apple Maps or Google Maps, in order.</span></p></li><li><h3><button type="button" data-step="3">Post yours</button></h3><p><span>Add the places you went. Breadcrumb puts them on a map and writes the title for you.</span></p></li></ol></div>
+<div class="phone"><div class="scr" role="img" aria-label="The app: an itinerary with a map and four stops, the Saved list, the Open in Maps sheet, and making an itinerary.">
+<div class="lay on"><img class="long" id="long" src="/landing/app-trail-long.webp" width="804" height="2455" loading="lazy" alt=""><img class="hd" id="hd" src="/landing/app-trail-top.webp" width="804" height="248" loading="lazy" alt=""><img class="ft" src="/landing/app-trail-bar.webp" width="804" height="197" loading="lazy" alt=""></div><div class="lay"><img src="/landing/app-saved.webp" width="804" height="1748" loading="lazy" alt=""></div><div class="lay"><img src="/landing/app-trail.webp" width="804" height="1748" loading="lazy" alt=""><div class="dim" id="dim"></div><img class="sheet" id="sheet" src="/landing/app-sheet.webp" width="804" height="833" loading="lazy" alt=""></div><div class="lay"><img src="/landing/app-make.webp" width="804" height="1748" loading="lazy" alt=""></div></div></div></div></section>
+
+<section class="trip" id="map" aria-labelledby="map-h"><div class="tst"><div class="tm"><canvas id="cv" role="img" aria-label="Map of Boston: by bike from the Arnold Arboretum to Jamaica Pond and on to Fenway Park, then the Green Line from Kenmore to Boylston for Gourmet Dumpling House"></canvas><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div class="tc"><h2 id="map-h">Then go.</h2><p>Your roommate’s Saturday, by bike and T.</p><div class="leg" id="leg"><div class="on"><small>Start here</small><h3>Arnold Arboretum</h3><p>Go in by the Arborway gate, near the lilacs.</p></div><div><small>7 min bike ride</small><h3>Jamaica Pond</h3><p>The boathouse rents rowboats.</p></div><div><small>15 min bike ride</small><h3>Fenway Park</h3><p>Take the ballpark tour if there’s no game.</p></div><div><small>Take the T here</small><h3>Gourmet Dumpling House</h3><p>Get the soup dumplings first.</p></div><div><h3 class="fin">Two bike rides, Fenway, then the Green Line to dumplings.</h3><p>About 5 hours and $45. 9 of 10 would do it again.</p></div></div></div></div></section>
 
 <section class="there" id="getting-there" aria-labelledby="there-h"><div class="wrap"><div class="top"><h2 id="there-h">However you get there.</h2><p class="lede">Each stop says how they got to it: bike, bus, T, ferry, car or on foot. Maps opens with the same way to go.</p></div>
 <ul class="modes" id="modes">
@@ -151,7 +199,13 @@ footer .brand{flex-basis:100%}
 <li><img src="/landing/photo-drive.webp" width="760" height="900" loading="lazy" alt="Revere Beach along the water"><b>Drive</b><span>up to Revere Beach</span></li>
 </ul></div></section>
 
-<section class="places" id="saved" aria-labelledby="saved-h"><div class="wrap"><div class="txt"><h2 id="saved-h">Save a place. See who’s been.</h2><p class="lede">Heard about somewhere good? Save it, and Breadcrumb shows you the itineraries that go there.</p></div>
+<section class="plan" id="search" aria-labelledby="pl-h"><div class="wrap"><h2 id="pl-h">Got a place in mind?</h2><p class="lede">Search it and see who went, and where else they stopped that day.</p></div>
+<div class="wall" id="wall"><div class="wst" id="wst"><p class="vh">For example, searching “ICA” finds: Your neighbor went to Rowes Wharf, the Harborwalk, then the ICA. Ends right on the harbor.</p>
+<div class="ask" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span id="ask">ICA</span><i></i></div>
+<div class="gridw" id="gridw" aria-hidden="true"><span>Your sister went to Gourmet Dumpling House, then Boston Common</span><span>Your cousin went to the Harvard Art Museums, Grolier Poetry Book Shop, L.A. Burdick, then Club Passim</span><span>Your coworker went to Tatte, the Public Garden, the Boston Public Library, then Trident Booksellers</span><span>Your best friend went to Fenway Park, then Bleacher Bar</span><span class="slot">Your neighbor went to Rowes Wharf, the Harborwalk, then the ICA</span><span>Your aunt went to the Paul Revere House, Mike’s Pastry, then Christopher Columbus Park</span><span>Your lab partner went to SoWa Market, Blackstone Square, then the Beehive</span><span>Your brother went to the Museum of Fine Arts, the Fens, then the Gardner Museum</span><span>Your running buddy went to the Esplanade, then Tatte</span><span>Your roommate went to the Arnold Arboretum, Jamaica Pond, Fenway Park, then Gourmet Dumpling House</span><span>Your old boss went to Faneuil Hall, the Paul Revere House, then Mike’s Pastry</span><span>Your classmate went to Revere Beach, then Kelly’s Roast Beef</span><span>Your upstairs neighbor went to Coolidge Corner Theatre, then Brookline Booksmith</span><span>Your bandmate went to the Public Garden, then Newbury Street</span><span>Your teammate went to Harvard Yard, then Harvard Book Store</span></div>
+<div class="hit" id="hit" aria-hidden="true">Your neighbor went to Rowes Wharf, the Harborwalk, then the ICA</div><div class="because" id="because" aria-hidden="true">Ends right on the harbor.</div></div></div></section>
+
+<section class="places" id="saved" aria-labelledby="saved-h"><div class="wrap"><div class="txt"><h2 id="saved-h">Not today? Save the place.</h2><p class="lede">Keep a list of places you’ve heard about. Breadcrumb shows which itineraries go there.</p></div>
 <div class="phone"><div class="scr"><img src="/landing/app-places.webp" width="804" height="1748" loading="lazy" alt="Saved places in the app. Under Jamaica Pond it says: On your roommate’s itinerary."></div></div></div></section>
 
 <section class="faq" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h">Questions</h2><div>
@@ -163,7 +217,7 @@ footer .brand{flex-basis:100%}
 <details><summary>Where does it work?<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Anywhere you can search for a place. We’re starting with friends in Boston.</p></details>
 </div></div></section>
 
-<section class="get" id="get" aria-labelledby="get-h"><div class="wrap"><h2 id="get-h">Where did you go Saturday?</h2>
+<section class="get" id="get" aria-labelledby="get-h"><svg class="crumbs" viewBox="20 29 401 409" aria-hidden="true"><g fill="#fff"><path d="m235.41 300.7c-8.53 16.25-17.71 36.75-32.17 46.34-14.6 9.54-36.75 8.64-55.04 11.39-18.26 2.42-36.11 6.33-54.22 3.57-18.35-2.6-42.7-7.31-54.69-19.99-12.22-12.52-17.59-37.73-18.37-55.15-0.77-17.67 8.69-35.11 13.46-49.81 4.79-14.53 9.81-24.67 15.23-37.87 5.43-13.46 7.7-29.21 17.21-42.5 9.36-13.33 23.37-31.02 39.52-37.73 16.22-6.95 40.31-9.16 57.45-3.62 16.83 5.44 32.75 22.3 43.81 36.43 11.24 13.85 15.12 30.85 23.02 46.99 7.88 15.96 23.4 32.76 24.31 49.55 0.61 16.94-10.69 36.01-19.52 52.4z"></path><path d="m414.45 170.64c-5.58 15.86-15.19 35.41-28.74 45.22-13.44 9.62-35.77 14.36-52.17 13.06-16.34-1.07-37.02-9.11-45.95-20.68-8.99-11.47-4.5-35.71-7.71-48.13-3.1-12.61-5.2-15.08-11.52-26.8-6.19-11.5-25.58-28.26-26.32-43.68-0.64-15.37 9.83-38.3 22.26-48.29 12.39-9.82 35.73-12.11 52.34-11.28 16.63 0.65 31.49 9.16 47.34 15.58 15.59 6.4 37.33 10.84 46.75 23.26 9.38 12.6 8.58 34.65 9.17 51.6 0.67 16.93 0.38 34.3-5.45 50.14z"></path><path d="m400.2 351.74c6.29 13.78 10.83 35.29 6.13 49.22-4.85 13.94-21.9 28.68-34.88 34.49-13.06 5.66-29.31 0.24-43.41-0.32-13.86-0.47-27.56 2.95-40.7-2.55-13.06-5.41-32.02-16.72-37.99-30.1-5.9-13.46-3.43-36 2.31-50.18 5.73-14.18 19.51-25.73 32.01-35.37 12.59-9.39 29-21.98 43.09-21.74 14.26 0.24 29.63 14.02 41.9 23.42 12.11 9.47 25.17 19.51 31.54 33.13z"></path></g></svg><div class="wrap"><h2 id="get-h">Where did you go Saturday?</h2>
 <form class="mk" id="mk" autocomplete="off"><div><label for="nm">Your name</label><input id="nm" maxlength="20" autocomplete="off"></div><div><label for="pc">Add a place</label><input id="pc" maxlength="40" autocomplete="off" enterkeyhint="done"></div><button class="wb" type="submit" id="addp">Add</button></form>
 <div class="said" id="said"></div><p class="vh" id="ssay" aria-live="polite"></p>
 <div class="acts"><button class="wb" type="button" id="cpy" disabled>Copy it</button><button class="wb" type="button" id="txt" disabled>Text it</button><button class="ul" type="button" id="clr" hidden>Start over</button></div>
@@ -200,12 +254,124 @@ if (!calm) {
   new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) timer = setInterval(next, 2200) }).observe(roll)
 }
 
-/* How it works: the pinned phone shows the step nearest the middle of the window */
-const steps = $$('#steps li'), shots = $$('#pin img')
-const show = (n) => { steps.forEach((s, i) => s.classList.toggle('off', i !== n)); shots.forEach((s, i) => s.classList.toggle('on', i === n)) }
-const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) show(steps.indexOf(e.target)) }), { rootMargin: '-50% 0px -50% 0px' })
-steps.forEach((s) => seen.observe(s))
-show(0)
+/* Scroll: everything pinned is a function of the scroll position, so it runs backwards too */
+const clamp = (x) => Math.max(0, Math.min(1, x)), soft = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t
+const nav = $('#nav'), walk = $('#walk'), track = $('#line'), pics = $$('.line figure')
+const how = $('.how'), caps = $$('.caps li'), lays = $$('.how .lay'), long = $('#long'), hd = $('#hd')
+const wall = $('#wall'), wst = $('#wst'), slot = $('.slot'), hit = $('#hit'), ask = $('#ask'), because = $('#because'), Q = ask.textContent
+const others = $$('#gridw span:not(.slot)').map((el, i) => ({ el, at: (i * 5 % 14) / 14 }))
+const trip = $('#map'), cv = $('#cv'), cx = cv.getContext('2d'), legs = $$('#leg > div')
+let fly = null, dist = 0, step = -1, M = null, seen = -1
+/* How far through a pinned section we are, 0 to 1 */
+const through = (el) => clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight))
+
+function paint() {
+  const H = innerHeight
+  nav.classList.toggle('pill', scrollY > 24)
+  if (dist) {
+    const x = through(walk) * dist
+    track.style.transform = `translate3d(${-x}px,0,0)`
+    pics.forEach((f) => { const c = (f.offsetLeft + f.offsetWidth / 2 - x) / innerWidth - .5; f.style.setProperty('--px', `${Math.max(-1, Math.min(1, c)) * -9}%`) })
+  }
+  const p = through(how), s = p < .42 ? 0 : p < .62 ? 1 : p < .82 ? 2 : 3
+  if (s !== step) {
+    step = s
+    caps.forEach((c, i) => c.classList.toggle('on', i === s))
+    lays.forEach((l, i) => l.classList.toggle('on', i === s))
+  }
+  $('#dim').classList.toggle('on', p > .66 && s === 2); $('#sheet').classList.toggle('on', p > .66 && s === 2)
+  /* Step 1 scrolls the itinerary inside the phone; 1356/3682 of the tall screenshot is below the fold */
+  const read = calm ? 0 : soft(clamp((p - .08) / .27))
+  long.style.transform = `translate3d(0,${read * -36.83}%,0)`; hd.style.opacity = clamp((read - .28) / .15)
+  if (fly) {
+    const q = through(wall)
+    ask.textContent = Q.slice(0, Math.round(clamp((q - .04) / .16) * Q.length))
+    others.forEach((o) => { const v = clamp((q - .24 - o.at * .28) / .1); o.el.style.opacity = 1 - v; o.el.style.transform = `translateY(${v * 22}px)` })
+    const m = soft(clamp((q - .5) / .32)), k = 1 / fly.k + (1 - 1 / fly.k) * m
+    hit.style.transform = `translate(${mix(fly.x, fly.tx, m)}px,${mix(fly.y, fly.ty, m)}px) scale(${k})`
+    hit.style.color = q > .24 ? '#fff' : '#A39D92'
+    because.classList.toggle('on', q > .82)
+  }
+  if (M) { const t = trip.getBoundingClientRect(); if (t.top < H && t.bottom > 0) drawMap(calm ? 1 : through(trip)) }
+  const mid = H * .4, here = $$('.bar nav a').find((a) => { const r = $(a.hash).getBoundingClientRect(); return r.top < mid && r.bottom > mid })
+  $$('.bar nav a').forEach((a) => a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))
+  const g = calm ? 1 : clamp((H - $('.get').getBoundingClientRect().top) / (H * .95)), c = (1 - g) ** 3
+  $$('.crumbs path').forEach((e, i) => { const [x, y, a] = [[-260, 190, -80], [240, -260, 95], [210, 280, -60]][i]; e.style.transform = `translate(${x * c}px,${y * c}px) rotate(${a * c}deg)` })
+}
+let was = [0, 0]
+function fit() {
+  if (!calm) {
+    walk.classList.add('moving'); $('#pin').scrollLeft = 0
+    dist = Math.max(1, track.offsetWidth - innerWidth)
+    walk.style.height = innerHeight + dist * .6 + 'px'
+    trip.classList.add('moving'); trip.style.height = '520vh'
+    wall.classList.add('moving'); wall.style.height = '340vh'
+    const b = wst.getBoundingClientRect(), c = slot.getBoundingClientRect(), g = parseFloat(getComputedStyle(wst).paddingLeft), top = $('#gridw').getBoundingClientRect().top - b.top
+    const k = Math.min((b.width - g * 2) / c.width, (innerHeight - top - 120) / c.height)
+    fly = { x: c.left - b.left, y: c.top - b.top, tx: g, ty: top, k }
+    hit.style.fontSize = parseFloat(getComputedStyle(slot).fontSize) * k + 'px'; hit.style.width = c.width * k + 1 + 'px'
+    because.style.top = top + c.height * k + 26 + 'px'
+  }
+  was = [innerWidth, innerHeight]; paint()
+}
+let queued = false
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paint() }) } }, { passive: true })
+/* A phone's address bar sliding away also fires resize; only refit for a real change of size */
+addEventListener('resize', () => { if (innerWidth !== was[0] || Math.abs(innerHeight - was[1]) > 130) fit(); else paint() })
+$$('[data-step]').forEach((b) => b.addEventListener('click', () => { const t = how.getBoundingClientRect().top + scrollY; scrollTo({ top: t + (how.offsetHeight - innerHeight) * [.02, .52, .74, .95][b.dataset.step], behavior: calm ? 'auto' : 'smooth' }) }))
+
+/* The map: streets, parks, water and track from OpenStreetMap, in metres, drawn at any zoom */
+const NAMES = ['Arnold Arboretum', 'Jamaica Pond', 'Fenway Park', 'Gourmet Dumpling House'], LEGS = [[.06, .22], [.28, .52], [.58, .78]]
+const marks = $$('.brand svg')[0].querySelectorAll('path')
+let shapes, cum, stopAt, crumb
+function along(d) { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const a = M.route[i - 1], b = M.route[i], t = clamp((d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)); return [mix(a[0], b[0], t), mix(a[1], b[1], t), i] }
+/* Smooths the camera around corners */
+function glide(d) { let x = 0, y = 0; for (let k = -4; k <= 4; k++) { const q = along(Math.max(0, Math.min(cum[cum.length - 1], d + k * 45))); x += q[0]; y += q[1] } return [x / 9, y / 9] }
+function drawMap(p) {
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1)
+  if (!w) return
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
+  let d = 0, hop = 0, at = 0
+  LEGS.forEach(([a, b], i) => { const t = clamp((p - a) / (b - a)); if (t > 0) { d = mix(stopAt[i], stopAt[i + 1], soft(t)); hop = Math.sin(Math.PI * t) * (i ? 1 : .5); at = t > .06 ? i + 1 : i } })
+  const xs = M.route.map((q) => q[0]), ys = M.route.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+  const out = soft(clamp((p - .82) / .12)), near = Math.max(.42, Math.min(.85, w / 1000)), room = Math.min(190, h * .5), wide = Math.max(w / 9300, Math.min(w / (x1 - x0 + 1900), (h - room) / (y1 - y0)))
+  const z = Math.exp(mix(Math.log(near * (1 - .45 * hop)), Math.log(wide), out)), c = glide(d), X = mix(c[0], (x0 + x1) / 2, out), Y = mix(c[1], (y0 + y1) / 2 + - room * .14 / wide, out)
+  const sx = (x) => (x - X) * z + w / 2, sy = (y) => (y - Y) * z + h / 2
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#F4F2EE'; cx.fillRect(0, 0, w, h)
+  cx.setTransform(dpr * z, 0, 0, dpr * z, dpr * (w / 2 - X * z), dpr * (h / 2 - Y * z)); cx.lineCap = cx.lineJoin = 'round'
+  const fill = (k, f) => { cx.fillStyle = f; cx.fill(shapes[k], 'evenodd') }, road = (k, m, px, a = 1) => { cx.globalAlpha = a; cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(m, px / z); cx.stroke(shapes[k]); cx.globalAlpha = 1 }
+  fill('g', '#DDE6D2'); fill('w', '#CBDDEA')
+  if (z > .16) road('s', 9, 1, clamp((z - .16) / .12))
+  road('b', 15, 1.4); road('a', 21, 2)
+  const end = along(d)
+  const trace = (a, b) => { cx.beginPath(); cx.moveTo(...M.route[a]); for (let i = a + 1; i <= b && i < end[2]; i++) cx.lineTo(...M.route[i]); if (b >= end[2]) cx.lineTo(end[0], end[1]) }
+  trace(0, M.route.length - 1); cx.strokeStyle = '#fff'; cx.lineWidth = 11 / z; cx.stroke(); cx.strokeStyle = '#C2410C'; cx.lineWidth = 6 / z; cx.stroke()
+  /* The Green Line leg gets a white dash so it reads as track, not a bike ride */
+  M.seg.forEach(([a, b, k]) => { if (k !== 'rail' || end[2] <= a) return; trace(a, b); cx.setLineDash([7 / z, 8 / z]); cx.lineCap = 'butt'; cx.strokeStyle = '#fff'; cx.lineWidth = 2.4 / z; cx.stroke(); cx.setLineDash([]); cx.lineCap = 'round' })
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = 'middle'
+  const word = (t, x, y, font, col, halo) => { cx.font = font; cx.lineWidth = halo; cx.strokeStyle = 'rgba(255,255,255,.92)'; cx.strokeText(t, x, y); cx.fillStyle = col; cx.fillText(t, x, y) }
+  cx.textAlign = 'center'
+  if (w > 560 || out < .5) M.lab.forEach(([t, x, y, k]) => word(t, sx(x), sy(y), '600 13px Inter,sans-serif', k === 'w' ? '#4B7391' : k === 'g' ? '#5C7349' : '#736E66', 4))
+  const big = w > 560 ? 18 : 15
+  M.at.forEach((ri, i) => {
+    const q = M.route[ri], x = sx(q[0]), y = sy(q[1]), on = stopAt[i] <= d + 1, f = `800 ${big}px Inter,sans-serif`
+    cx.beginPath(); cx.arc(x, y, 14, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.beginPath(); cx.arc(x, y, 11.5, 0, 7); cx.fillStyle = on ? '#C2410C' : '#8A847A'; cx.fill()
+    cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '600 13px Inter,sans-serif'; cx.fillText(i + 1, x, y + .5)
+    cx.font = f; const tw = cx.measureText(NAMES[i]).width
+    let tx = x; if (x > -40 && x < w + 40) tx = Math.max(tw / 2 + 12, Math.min(w - tw / 2 - 12, x))
+    word(NAMES[i], tx, y + (out > .5 && i % 2 === 0 ? 30 : -30), f, '#1B1916', 6)
+  })
+  if (out < 1) { const x = sx(end[0]), y = sy(end[1]), R = 20; cx.globalAlpha = 1 - out; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fillStyle = '#fff'; cx.shadowColor = 'rgba(27,25,22,.3)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2; cx.fill(); cx.shadowColor = 'transparent'; cx.translate(x - 11.5, y - 12); cx.scale(.057, .057); cx.translate(-20, -29); cx.fillStyle = '#E8552D'; crumb.forEach((k) => cx.fill(k)); cx.globalAlpha = 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  const now = out > .45 ? 4 : at
+  if (now !== seen) { seen = now; legs.forEach((l, i) => l.classList.toggle('on', i === now)) }
+}
+fetch('/landing/map.json').then((r) => r.json()).then((m) => {
+  shapes = Object.fromEntries(['g', 'w', 'a', 'b', 's'].map((k) => [k, new Path2D(m[k])]))
+  crumb = [...marks].map((e) => new Path2D(e.getAttribute('d')))
+  cum = [0]; m.route.forEach((q, i) => { if (i) cum.push(cum[i - 1] + Math.hypot(q[0] - m.route[i - 1][0], q[1] - m.route[i - 1][1])) })
+  stopAt = m.at.map((i) => cum[i]); M = m; paint()
+}).catch(() => { trip.hidden = true })
+fit(); document.fonts && document.fonts.ready.then(fit)
 
 /* Write your own: stays in the browser until you copy or text it */
 const nm = $('#nm'), pc = $('#pc'), said = $('#said'), mk = []

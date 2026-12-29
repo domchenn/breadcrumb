@@ -29,6 +29,8 @@ type SessionState = {
   signUp: (email: string, password: string) => Promise<AuthResult>
   /** Google sign-in; `cancelled` when you close the browser. */
   signInWithGoogle: () => Promise<AuthResult | { ok: false; cancelled: true }>
+  /** Checks the current password, then sets the new one. */
+  changePassword: (current: string, next: string) => Promise<AuthResult>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
@@ -53,6 +55,7 @@ function friendly(error: { message?: string; code?: string; status?: number }): 
   if (code === 'email_not_confirmed') return 'Confirm your email first: open the link we sent you, then log in.'
   if (code === 'user_already_exists' || code === 'email_exists') return 'There’s already an account with that email. Log in instead.'
   if (code === 'weak_password') return 'Use a longer password (at least 8 characters).'
+  if (code === 'same_password') return 'That’s already your password. Choose a different one.'
   if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'Too many tries. Wait a minute and try again.'
   if (!error.status) return NETWORK
   return error.message || 'Something went wrong. Please try again.'
@@ -135,6 +138,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
         const { error: sessionError } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
         return sessionError ? { ok: false, message: friendly(sessionError) } : { ok: true }
+      },
+      async changePassword(current, next) {
+        const email = session?.user.email
+        if (!supabase || !email) return { ok: false, message: NOT_SET_UP }
+        const { error: wrong } = await supabase.auth.signInWithPassword({ email, password: current })
+        if (wrong) return { ok: false, message: wrong.code === 'invalid_credentials' ? 'That isn’t your current password.' : friendly(wrong) }
+        const { error } = await supabase.auth.updateUser({ password: next })
+        return error ? { ok: false, message: friendly(error) } : { ok: true }
       },
       async signOut() {
         await supabase?.auth.signOut()

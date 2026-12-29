@@ -490,6 +490,16 @@ Status: owner request: the icon row takes too much space, crumbs should be photo
 - **Words:** your photos are "photos", not "crumbs", and badges say "itinerary". The three-crumb "would do it again" answer keeps its crumbs.
 - **Later:** Made and Done rows still show generated titles, because the API sends no stops for them.
 
+## 2026-12-28 — Settings follows the board
+
+Status: owner request: the board's style, close friends moved here from You, "add whatever settings apps like this need".
+
+- **Rows:** Your itineraries (who can see new ones, open stops in), Friends (close friends, find friends from contacts), Privacy (private account, let friends find me, blocked people, the phone's permissions), Account (edit profile, email, change password, Google), About (privacy policy, terms, version), Log out, Delete account.
+- **Who can see new ones** is what Make starts with; it doesn't change itineraries already posted. It offers Everyone, Friends and Close friends. The board's "Followers" isn't an audience the database has.
+- **Kept on the phone:** that choice and the maps app, per account (lib/preferences). They don't follow you to another phone.
+- **Change password** asks for the current one first, and only shows for accounts that log in with email.
+- **Left out:** "Tell me when", because the app has no notifications to turn on or off; and Help, until there's a support address.
+
 ## 2026-12-28 — One typeface: Inter
 
 Status: owner decision: "the font needs to be uniform throughout the app so use this font" (a screenshot of Inter on You). Supersedes the type in 2026-12-23 (Familjen Grotesk headlines over the system font).

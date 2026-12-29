@@ -2,7 +2,7 @@
  * You (first the prototype You board), on white. A bar with Settings (your name fades in
  * there once you scroll past it); your photo with your name, @username, followers and
  * following (the lists open from the counts); your bio (or "Add a bio"); Edit profile and
- * Share profile; Close Friends with their faces ("Only you can see this list"). Then
+ * Share profile. Close friends are in Settings (owner, 2026-12-28). Then
  * sticky Photos · Made · Done · Badges tabs, the first three with how many there are, and
  * a sliding underline; swipe sideways between them (/me?tab=made and ?tab=done open those,
  * from Make and Rate). Signed out, it offers Log in. Not shown: the board's home
@@ -12,8 +12,8 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { Animated as RNAnimated, Pressable, RefreshControl, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ChevronRight, Lock, Settings } from 'lucide-react-native'
-import type { FinishedTrail, FollowCounts, ProfileTrail, PublicProfile, TrailCreator } from '@breadcrumb/contracts'
+import { Settings } from 'lucide-react-native'
+import type { FinishedTrail, FollowCounts, ProfileTrail, PublicProfile } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
 import { HeaderSwap } from '@/components/HeaderSwap'
 import { PressableScale } from '@/components/PressableScale'
@@ -33,7 +33,6 @@ type Data = {
   follows: FollowCounts
   made: ProfileTrail[]
   finished: FinishedTrail[]
-  closeFriends: TrailCreator[]
   /** Ones you finished, with the day and your answer. */
   done: ProfileTrail[]
 }
@@ -79,19 +78,14 @@ function YouView({ userId }: { userId: string }) {
     if (!api) return
     const client = api
     try {
-      const [profile, follows, made, finished, closeFriends, done] = await Promise.all([
+      const [profile, follows, made, finished, done] = await Promise.all([
         client.getProfile(userId),
         client.getFollowCounts(userId),
         client.getMadeTrails(userId),
         client.getFinishedTrails(),
-        // The close friends list, as people (only friends can be on it).
-        // A failure here only hides the faces.
-        Promise.all([client.getFriends(), client.getCloseFriendIds()])
-          .then(([friends, ids]) => friends.filter((f) => ids.includes(f.id)))
-          .catch(() => [] as TrailCreator[]),
         client.getMyTrails('completed').catch(() => [] as ProfileTrail[]),
       ])
-      setData({ profile, follows, made, finished, closeFriends, done })
+      setData({ profile, follows, made, finished, done })
     } catch {
       // keep what's shown
     }
@@ -224,26 +218,6 @@ function YouView({ userId }: { userId: string }) {
               <AppText style={styles.buttonText}>Share profile</AppText>
             </PressableScale>
           </View>
-
-          <Pressable accessibilityRole="button" onPress={() => router.push('/me/close-friends')} style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-            {data && data.closeFriends.length > 0 ? (
-              <View style={styles.faces}>
-                {data.closeFriends.slice(0, 3).map((p, i) => (
-                  <View key={p.id} style={[styles.face, i > 0 && styles.faceOverlap]}>
-                    <Avatar person={p} size={26} />
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            <View style={styles.closeBody}>
-              <AppText style={styles.closeTitle}>Close Friends{data ? ` · ${data.closeFriends.length}` : ''}</AppText>
-              <View style={styles.closeHint}>
-                <Lock size={11} strokeWidth={2.2} color={colors.muted} />
-                <AppText style={styles.closeHintText}>Only you can see this list</AppText>
-              </View>
-            </View>
-            <ChevronRight size={18} strokeWidth={2.2} color={colors.lineStrong} />
-          </Pressable>
         </View>
 
         {/* React Native replaces a sticky header's own style, so the row sits inside a plain wrapper. */}
@@ -325,15 +299,6 @@ const styles = StyleSheet.create({
   button: { flex: 1, height: 38, borderRadius: 10, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   disabled: { opacity: 0.5 },
-  pressed: { opacity: 0.7 },
-  close: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.line },
-  faces: { flexDirection: 'row' },
-  face: { borderRadius: 15, borderWidth: 2, borderColor: colors.white },
-  faceOverlap: { marginLeft: -8 },
-  closeBody: { flex: 1, gap: 2 },
-  closeTitle: { fontFamily: fonts.bold, fontSize: text.base, color: colors.ink },
-  closeHint: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  closeHintText: { fontFamily: fonts.regular, fontSize: text.xs, color: colors.muted },
   tabs: { flexDirection: 'row', marginTop: 8, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
   tab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
   tabText: { fontFamily: fonts.bold, fontSize: text.md, color: colors.muted },

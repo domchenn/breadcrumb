@@ -1,5 +1,5 @@
 /**
- * The trail page's Open in Maps sheet: pick Apple Maps or Google Maps, then open the
+ * The trail page's Open in Maps sheet: Apple Maps or Google Maps (Settings' choice first), then open the
  * whole trail as one route (only when every leg uses the same mode and it isn't transit,
  * see lib/mapsLinks) or any one stop, with the creator's way of getting there.
  * Replaces Start trail (owner, 2026-12-24): you follow the trail in your maps app.
@@ -9,17 +9,16 @@ import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { TrailStop } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
-import { stopByStop, wholeTrail, type MapsApp } from '@/lib/mapsLinks'
+import { MAPS_APPS, stopByStop, wholeTrail, type MapsApp } from '@/lib/mapsLinks'
+import { usePreferences } from '@/lib/preferences'
 import { colors, fonts, text } from '@/theme/tokens'
-
-const APPS: { value: MapsApp; label: string }[] = [
-  { value: 'apple', label: 'Apple Maps' },
-  { value: 'google', label: 'Google Maps' },
-]
 
 export function OpenInMapsSheet({ stops, open, onClose }: { stops: TrailStop[]; open: boolean; onClose: () => void }) {
   const insets = useSafeAreaInsets()
-  const [app, setApp] = useState<MapsApp>('apple')
+  const { prefs } = usePreferences()
+  /** Picked here, for this time only; otherwise the one from Settings. */
+  const [picked, setPicked] = useState<MapsApp | null>(null)
+  const app = picked ?? prefs?.mapsApp ?? 'apple'
   const whole = wholeTrail(stops)
   const each = stopByStop(stops)
   const go = (url: string) => {
@@ -35,12 +34,12 @@ export function OpenInMapsSheet({ stops, open, onClose }: { stops: TrailStop[]; 
           Open in Maps
         </AppText>
         <View style={styles.apps} accessibilityRole="radiogroup">
-          {APPS.map((a) => (
+          {MAPS_APPS.map((a) => (
             <Pressable
               key={a.value}
               accessibilityRole="radio"
               accessibilityState={{ checked: app === a.value }}
-              onPress={() => setApp(a.value)}
+              onPress={() => setPicked(a.value)}
               style={[styles.app, app === a.value && styles.appOn]}
             >
               <AppText style={[styles.appText, app === a.value && styles.appTextOn]}>{a.label}</AppText>

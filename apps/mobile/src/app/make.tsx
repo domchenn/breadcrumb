@@ -32,6 +32,7 @@ import { lookUp, useNextPlaces, type NextPlace } from '@/features/make/useNextPl
 import { pickPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
+import { usePreferences } from '@/lib/preferences'
 import { useSession } from '@/lib/session'
 import { formatMinutes, outingLabel } from '@/lib/trailFormat'
 import { useStopRoutes } from '@/lib/travelRoutes'
@@ -76,6 +77,7 @@ async function loadForEditing(id: string, userId: string): Promise<Load> {
 export default function MakeScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>()
   const { session } = useSession()
+  const { prefs } = usePreferences()
   const router = useRouter()
   const userId = session?.user.id ?? null
   const [load, setLoad] = useState<{ key: string; value: Load } | null>(null)
@@ -102,7 +104,11 @@ export default function MakeScreen() {
       </Closable>
     )
   }
-  if (!id) return <TrailMaker key={key} initial={emptyDraft()} editing={null} />
+  if (!id) {
+    // Starts with who you picked in Settings; waits for it, so it never starts more public.
+    if (!prefs) return <Closable><StateView kind="loading" /></Closable>
+    return <TrailMaker key={key} initial={{ ...emptyDraft(), visibility: prefs.visibility }} editing={null} />
+  }
   const current = load?.key === key ? load.value : { status: 'loading' as const }
   if (current.status === 'loading') return <Closable><StateView kind="loading" /></Closable>
   if (current.status === 'error') return <Closable><StateView kind="message" title="Can’t edit this itinerary" body={current.message} /></Closable>

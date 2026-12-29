@@ -11,6 +11,11 @@ import type { SavedPlace, TrailStop, TravelMode } from '@breadcrumb/contracts'
 
 export type MapsApp = 'apple' | 'google'
 
+export const MAPS_APPS: { value: MapsApp; label: string }[] = [
+  { value: 'apple', label: 'Apple Maps' },
+  { value: 'google', label: 'Google Maps' },
+]
+
 /** Each app's name for a travel mode. Bus, T and ferry are all transit. */
 const MODES: Record<TravelMode, { apple: string; google: string; label: string }> = {
   walk: { apple: 'walking', google: 'walking', label: 'Walking' },

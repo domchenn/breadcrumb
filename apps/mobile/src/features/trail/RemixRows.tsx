@@ -22,7 +22,7 @@ export function RemixRow({ onPress }: { onPress: () => void }) {
       <Shuffle size={20} strokeWidth={2} color={colors.ink} />
       <View style={styles.flex}>
         <AppText style={styles.title}>Remix it</AppText>
-        <AppText style={styles.line}>Start with these stops and change what you want.</AppText>
+        <AppText style={styles.line}>Swap, add or drop stops, then post it.</AppText>
       </View>
       <ChevronRight size={18} strokeWidth={2.2} color={colors.muted} />
     </Pressable>

@@ -533,6 +533,16 @@ Status: owner request after research on why it still looked generic. Changes the
 - **Order:** How it works now comes straight after the hero and starts on the Home screen.
 - **Copy:** more like a person talking ("Steal their Saturday", "Fair questions"). Claims about the app are unchanged.
 
+## 2026-12-29 — More test people, with days Bostonians recommend (staging only)
+
+Status: owner request: "inject more people and itineraries in breadcrumb … research about what people say to do around boston".
+
+- **What:** the staging seed goes from 7 to 39 people and from 7 to 78 days: food, sports, families, outdoors, art and history, nights out, dates, and shops and books, across 43 areas.
+- **Real places, made-up people:** days follow what residents say they do (Boston.com's "Perfect Day" series, WBUR field guides, BU Today, local listings). The people, ratings and reviews are invented. No real person's name or words are used.
+- **Open in 2026:** businesses were checked against 2026 sources and closed ones left out. A few could not be fully confirmed; places close, so check again before using this list for anything public.
+- **Pins:** OpenStreetMap (ODbL); mismatches between name and address were settled by hand. **Photos:** Wikimedia Commons, credited in the caption. A stop with no real photo of the place has none.
+- **Never in production:** invented people and reviews would mislead users. Alternative for launch, not decided: the same days posted by a labelled Breadcrumb team account, without invented reviews.
+
 ## 2026-12-28 — Landing page: the saved cards become the map, then a remix
 
 Status: owner request: "add remixing itineraries in the app and also the landing page … there's kind of a disconnect between the saved places and itinerary (end up with a whole day)". Changes "Start with one place" and "End up with a whole day" in the entry below.

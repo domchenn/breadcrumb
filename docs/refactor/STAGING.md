@@ -29,10 +29,12 @@ Status: set up and verified 2026-11-25, with the limits below. Staging has its o
 - `npm run db:push` targets the linked project, which is **production**. For staging, the human database owner runs `npx supabase db push --remote=amedzumavcsjcaueldzs --dry-run`, checks the target and list, then runs it without `--dry-run`.
 - Deploy `develop` by hand in the breadcrumb-staging Vercel project (Root Directory `apps/web`), and test on https://breadcrumb-staging-seven.vercel.app. Vercel's per-deployment addresses (`…-dom-s-team3.vercel.app`) need a Vercel login and are rejected by the Maps key by design. Variable changes need a new build.
 - Use only made-up test accounts and data. Never copy production data or keys here.
-- **Test people for development:** `SEED_SERVICE_ROLE_KEY=<staging service-role key> SEED_FOLLOW_ME=<your staging username> npm run seed:staging-people` adds seven made-up accounts (`*_test`, `@example.com` emails, cartoon avatars). Each posts a day at real Boston places, with Wikipedia coordinates and credited Wikimedia Commons photos. They also follow, finish and review each other's days. With `SEED_FOLLOW_ME`, they follow you; follow them back in the app to see their posts on Home.
+- **Test people for development:** `SEED_SERVICE_ROLE_KEY=<staging service-role key> SEED_FOLLOW_ME=<your staging username> npm run seed:staging-people` adds 39 made-up accounts (`*_test`, `@example.com` emails, cartoon avatars, a bio starting "Test account.") with 78 days at real Boston places, and credited Wikimedia Commons photos where one of the place exists. They also follow, finish and review each other's days. With `SEED_FOLLOW_ME`, they follow you; follow them back in the app to see their posts on Home.
   - It refuses any project but staging, goes through the staging API as each test person, and is safe to re-run.
   - The key stays in your shell; never put it in a file.
-  - Script: scripts/seed-staging-people.mjs.
+  - Expect a long first run: photos are fetched slowly on purpose, and Supabase allows about 30 sign-ins in 5 minutes, so it sometimes waits a minute. If it stops, run it again; it carries on.
+  - `npm run seed:staging-people -- --dry-run` checks the data without a key and sends nothing.
+  - Script: scripts/seed-staging-people.mjs. The first seven people are in it; the other 32 are in scripts/seed-staging-people.json. Add new people at the end, since an account's id is its position. The script never edits or deletes an itinerary it already posted, and changing a day's title, first or last stop posts it again.
 - Free projects pause after about a week of low activity.
 
 ## Staging API (Cloud Run) — 2026-11-26

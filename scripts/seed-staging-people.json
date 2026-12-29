@@ -1,0 +1,3535 @@
+{
+ "people": [
+  {
+   "key": "noor",
+   "name": "Noor",
+   "bio": "Test account. Empanadas first, then a walk",
+   "days": [
+    {
+     "title": "Half a day around East Boston",
+     "category": "food_drink",
+     "neighborhood": "East Boston",
+     "minutes": 210,
+     "cost": 24,
+     "stops": [
+      {
+       "name": "La Sultana Bakery",
+       "address": "40 Maverick Sq, East Boston, MA",
+       "latitude": 42.37007,
+       "longitude": -71.03915,
+       "travel": null,
+       "note": "Get a couple of empanadas and a buñuelo to go",
+       "photo": null
+      },
+      {
+       "name": "Bremen Street Park",
+       "address": "344 Bremen St, East Boston, MA",
+       "latitude": 42.37507,
+       "longitude": -71.03079,
+       "travel": "train",
+       "note": "",
+       "photo": "Lawn in Bremen Street Park, August 2026.jpg"
+      },
+      {
+       "name": "Taquería Jalisco",
+       "address": "291 Bennington St, East Boston, MA",
+       "latitude": 42.37875,
+       "longitude": -71.02816,
+       "travel": "walk",
+       "note": "Tamales are the thing here, with a tamarindo to drink",
+       "photo": null
+      },
+      {
+       "name": "Belle Isle Marsh Reservation",
+       "address": "1399 Bennington St, East Boston, MA",
+       "latitude": 42.38798,
+       "longitude": -70.99344,
+       "travel": "train",
+       "note": "Blue Line to Suffolk Downs. Bring binoculars if you have them, 200+ bird species",
+       "photo": "Belle Isle Marsh P1110365.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Ate my way up the Blue Line and then stood in a marsh. Ideal Saturday"
+      },
+      {
+       "verdict": "good",
+       "text": "Food was great, marsh was windier than I dressed for"
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around Allston",
+     "category": "food_drink",
+     "neighborhood": "Allston",
+     "minutes": 150,
+     "cost": 32,
+     "stops": [
+      {
+       "name": "Kaju Tofu House",
+       "address": "56 Harvard Ave, Allston, MA",
+       "latitude": 42.35434,
+       "longitude": -71.13228,
+       "travel": null,
+       "note": "Spoon the hot broth over the egg and save it for the end",
+       "photo": null
+      },
+      {
+       "name": "Smith Playground",
+       "address": "235 Western Ave, Allston, MA",
+       "latitude": 42.36485,
+       "longitude": -71.13118,
+       "travel": "walk",
+       "note": "Sit and watch the bikes and scooters go round the pump track",
+       "photo": "Pump Track at Smith Field in Allston, MA.jpg"
+      },
+      {
+       "name": "Turkish Lazuri Cafe",
+       "address": "1 N Beacon St, Allston, MA",
+       "latitude": 42.35378,
+       "longitude": -71.13823,
+       "travel": "bus",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "That soup fixed my whole week. The walk after was needed"
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Too much food for me in one afternoon. The soup on its own would do"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dev",
+   "name": "Dev",
+   "bio": "Test account. Will argue about pizza",
+   "days": [
+    {
+     "title": "A couple of hours around East Boston",
+     "category": "food_drink",
+     "neighborhood": "East Boston",
+     "minutes": 120,
+     "cost": 28,
+     "stops": [
+      {
+       "name": "Piers Park",
+       "address": "95 Marginal St, East Boston, MA",
+       "latitude": 42.36589,
+       "longitude": -71.039,
+       "travel": null,
+       "note": "Go right before sunset, downtown is straight across the water",
+       "photo": "Piers Park (2).jpg"
+      },
+      {
+       "name": "Santarpio's Pizza",
+       "address": "111 Chelsea St, East Boston, MA",
+       "latitude": 42.37267,
+       "longitude": -71.03534,
+       "travel": "walk",
+       "note": "Eat it there, it doesn't travel well. Add a lamb skewer, it comes with a hot cherry pepper",
+       "photo": "Santarpios-5apr09.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "I get the hype now. The lamb almost beat the pizza"
+      },
+      {
+       "verdict": "good",
+       "text": "Solid pie, but my friend and I are still arguing about whether it beats Regina"
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around North End",
+     "category": "affordable",
+     "neighborhood": "North End",
+     "minutes": 90,
+     "cost": 14,
+     "stops": [
+      {
+       "name": "Galleria Umberto",
+       "address": "289 Hanover St, Boston, MA",
+       "latitude": 42.3637,
+       "longitude": -71.05437,
+       "travel": null,
+       "note": "Cash only, and they close when the food runs out. Get a slice and an arancino",
+       "photo": "Galleria Umberto (restaurant).jpg"
+      },
+      {
+       "name": "Copp's Hill Burying Ground",
+       "address": "45 Hull St, Boston, MA",
+       "latitude": 42.36737,
+       "longitude": -71.05591,
+       "travel": "walk",
+       "note": "Prince Hall is buried here, look for his marker",
+       "photo": "Copp's Hill Burying Ground (36245p).jpg"
+      },
+      {
+       "name": "Bova's Bakery",
+       "address": "134 Salem St, Boston, MA",
+       "latitude": 42.3652,
+       "longitude": -71.05559,
+       "travel": "walk",
+       "note": "Skip the cannoli line and get a lobster tail here",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Best cheap lunch I have had in the North End"
+      },
+      {
+       "verdict": "good",
+       "text": "Loved the slice. The graveyard was more interesting than I expected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "rosa",
+   "name": "Rosa",
+   "bio": "Test account. Lunch decides the route",
+   "days": [
+    {
+     "title": "A couple of hours around Chinatown",
+     "category": "affordable",
+     "neighborhood": "Chinatown",
+     "minutes": 90,
+     "cost": 22,
+     "stops": [
+      {
+       "name": "Gene's Chinese Flatbread Cafe",
+       "address": "86 Bedford St, Boston, MA",
+       "latitude": 42.35344,
+       "longitude": -71.05959,
+       "travel": null,
+       "note": "Cumin lamb with the hand-pulled noodles",
+       "photo": null
+      },
+      {
+       "name": "Auntie Kay and Uncle Frank Chin Park",
+       "address": "160 Kingston St, Boston, MA",
+       "latitude": 42.35191,
+       "longitude": -71.05909,
+       "travel": "walk",
+       "note": "",
+       "photo": "Chinatown Park, Boston.JPG"
+      },
+      {
+       "name": "Great Taste Bakery & Restaurant",
+       "address": "61 Beach St, Boston, MA",
+       "latitude": 42.35119,
+       "longitude": -71.06019,
+       "travel": "walk",
+       "note": "Go in the bakery side and get a scallion and bacon bun for later",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Noodles, a bench and a bag of buns. Did not need anything else"
+      },
+      {
+       "verdict": "good",
+       "text": "Really good noodles, but the bench part was cold"
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Dorchester",
+     "category": "food_drink",
+     "neighborhood": "Dorchester",
+     "minutes": 240,
+     "cost": 38,
+     "stops": [
+      {
+       "name": "Bánh Mì Ba Lẹ",
+       "address": "1052 Dorchester Ave, Dorchester, MA",
+       "latitude": 42.31473,
+       "longitude": -71.05661,
+       "travel": null,
+       "note": "BBQ beef or the combination pork, then take it up the hill with you",
+       "photo": null
+      },
+      {
+       "name": "Savin Hill Park",
+       "address": "25 Caspian Way, Dorchester, MA",
+       "latitude": 42.31077,
+       "longitude": -71.04879,
+       "travel": "walk",
+       "note": "Take the steep path to the rocks. You can see the harbor and the Blue Hills",
+       "photo": "BostonMA SavinHillPark.jpg"
+      },
+      {
+       "name": "Savin Hill Beach",
+       "address": "Savin Hill Beach, Dorchester, MA",
+       "latitude": 42.30673,
+       "longitude": -71.04724,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Phở Hòa",
+       "address": "1370 Dorchester Ave, Dorchester, MA",
+       "latitude": 42.30394,
+       "longitude": -71.05907,
+       "travel": "train",
+       "note": "One stop to Fields Corner. With a group, do the seven courses of beef",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Sandwich on the rocks at the top was the best part of my weekend"
+      },
+      {
+       "verdict": "good",
+       "text": "Two big meals is a lot. I would do the sandwich and the hill and call it"
+      }
+     ]
+    },
+    {
+     "title": "About an hour around Roxbury",
+     "category": "affordable",
+     "neighborhood": "Roxbury",
+     "minutes": 75,
+     "cost": 17,
+     "stops": [
+      {
+       "name": "Joe's Famous Steak & Cheese",
+       "address": "140 Dudley St, Roxbury, MA",
+       "latitude": 42.32879,
+       "longitude": -71.08391,
+       "travel": null,
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Highland Park (Fort Hill)",
+       "address": "Beech Glen St and Fort Ave, Roxbury, MA",
+       "latitude": 42.32528,
+       "longitude": -71.09444,
+       "travel": "walk",
+       "note": "The tower is an old water standpipe from 1869",
+       "photo": "Cochituate Standpipe (2), November 2026.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Quick one after work. Sub, hill, home"
+      },
+      {
+       "verdict": "good",
+       "text": "Uphill on a full stomach was a choice, but the park is lovely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "emmett",
+   "name": "Emmett",
+   "bio": "Test account. Trolleys, rivers and big plates",
+   "days": [
+    {
+     "title": "Half a day around Mattapan",
+     "category": "food_drink",
+     "neighborhood": "Mattapan",
+     "minutes": 270,
+     "cost": 42,
+     "stops": [
+      {
+       "name": "Ali's Roti",
+       "address": "1188 Blue Hill Ave, Mattapan, MA",
+       "latitude": 42.28392,
+       "longitude": -71.09179,
+       "travel": null,
+       "note": "Get a booth, you can see them making the roti in the kitchen",
+       "photo": null
+      },
+      {
+       "name": "Neponset River Greenway",
+       "address": "Mattapan Station, Blue Hill Ave, Mattapan, MA",
+       "latitude": 42.26971,
+       "longitude": -71.08749,
+       "travel": "bus",
+       "note": "Stop at the top of the canopy bridge and look down at the old trolleys in the yard",
+       "photo": "Neponset River west from the Harvest River Bridge, March 2023.jpg"
+      },
+      {
+       "name": "Ventura Park",
+       "address": "Ventura St, Dorchester, MA",
+       "latitude": 42.26989,
+       "longitude": -71.06556,
+       "travel": "walk",
+       "note": "",
+       "photo": "Ventura Park from Milton, September 2026.JPG"
+      },
+      {
+       "name": "Marabou Café",
+       "address": "1592 Blue Hill Ave, Mattapan, MA",
+       "latitude": 42.26918,
+       "longitude": -71.09352,
+       "travel": "train",
+       "note": "Trolley back to Mattapan, then sit down for the griot",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "River walk one way and the trolley back is such a good trick"
+      },
+      {
+       "verdict": "good",
+       "text": "Longer than it looks. Wear real shoes and come hungry twice"
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Hyde Park",
+     "category": "food_drink",
+     "neighborhood": "Hyde Park",
+     "minutes": 210,
+     "cost": 40,
+     "stops": [
+      {
+       "name": "Stony Brook Reservation",
+       "address": "95 Turtle Pond Pkwy, Hyde Park, MA",
+       "latitude": 42.26089,
+       "longitude": -71.13984,
+       "travel": null,
+       "note": "",
+       "photo": "Pond in the Stony Brook Reservation, December 2011.png"
+      },
+      {
+       "name": "Rincón Caribeño",
+       "address": "18 Fairmount Ave, Hyde Park, MA",
+       "latitude": 42.2555,
+       "longitude": -71.12069,
+       "travel": "drive",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Ron's Gourmet Ice Cream and Bowling",
+       "address": "1231 Hyde Park Ave, Hyde Park, MA",
+       "latitude": 42.25682,
+       "longitude": -71.12411,
+       "travel": "walk",
+       "note": "Candlepin and ice cream in the same room. Ten lanes, and you can just walk in",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "I am terrible at candlepin and I still want to go back"
+      },
+      {
+       "verdict": "good",
+       "text": "Fun, but easier with a car. The bowling was the highlight for us"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "nadia",
+   "name": "Nadia",
+   "bio": "Test account. Will watch any sport",
+   "days": [
+    {
+     "title": "Half a day around Fenway",
+     "category": "attractions",
+     "neighborhood": "Fenway",
+     "minutes": 300,
+     "cost": 85,
+     "stops": [
+      {
+       "name": "The Sausage Guy",
+       "address": "49 Lansdowne St, Boston, MA",
+       "latitude": 42.34725,
+       "longitude": -71.09644,
+       "travel": null,
+       "note": "Steamed sausage, fresh roll, mustard. Eat it standing on Lansdowne",
+       "photo": null
+      },
+      {
+       "name": "Fenway Park",
+       "address": "4 Jersey St, Boston, MA",
+       "latitude": 42.34646,
+       "longitude": -71.0971,
+       "travel": "walk",
+       "note": "Season's April to September. No backpacks, but you can bring your own food in",
+       "photo": "131023-F-PR861-033 Hanscom participates in World Series pregame events.jpg"
+      },
+      {
+       "name": "The Kenmore",
+       "address": "476 Commonwealth Ave, Boston, MA",
+       "latitude": 42.34854,
+       "longitude": -71.09386,
+       "travel": "walk",
+       "note": "Basement bar. Burgers get really cheap after 10, so it's perfect after a night game",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Did this in July. Sausage before, burger after, didn't buy food inside once"
+      },
+      {
+       "verdict": "good",
+       "text": "Fun night but Kenmore station was packed after, walk to St Mary's instead"
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Allston",
+     "category": "attractions",
+     "neighborhood": "Allston",
+     "minutes": 270,
+     "cost": 80,
+     "stops": [
+      {
+       "name": "Sanbada",
+       "address": "165 Brighton Ave, Allston, MA",
+       "latitude": 42.35296,
+       "longitude": -71.13285,
+       "travel": null,
+       "note": "Get the smoky mackerel set. The banchan bar is unlimited and so is the ice cream",
+       "photo": null
+      },
+      {
+       "name": "Agganis Arena",
+       "address": "925 Commonwealth Ave, Boston, MA",
+       "latitude": 42.35222,
+       "longitude": -71.11773,
+       "travel": "train",
+       "note": "Fleet home games are here now. B line to Babcock or Amory, doors open an hour before",
+       "photo": "Inside Agganis Arena.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "So much easier than getting to Lowell. Small rink, loud crowd, good hockey"
+      },
+      {
+       "verdict": "good",
+       "text": "Way too full of fish and rice to stand up and cheer, no regrets"
+      }
+     ]
+    },
+    {
+     "title": "A full day around North End",
+     "category": "attractions",
+     "neighborhood": "North End",
+     "minutes": 330,
+     "cost": 140,
+     "stops": [
+      {
+       "name": "Regina Pizzeria",
+       "address": "11 1/2 Thacher St, Boston, MA",
+       "latitude": 42.3654,
+       "longitude": -71.05686,
+       "travel": null,
+       "note": "Get the Giambotta: pepperoni, sausage, salami, peppers, onions. There can be a line",
+       "photo": "Regina Pizzeria (10868).jpg"
+      },
+      {
+       "name": "TD Garden",
+       "address": "100 Legends Way, Boston, MA",
+       "latitude": 42.3663,
+       "longitude": -71.06216,
+       "travel": "walk",
+       "note": "",
+       "photo": "TD Garden (54960947755).jpg"
+      },
+      {
+       "name": "Caffe Vittoria",
+       "address": "290-296 Hanover St, Boston, MA",
+       "latitude": 42.36407,
+       "longitude": -71.05437,
+       "travel": "walk",
+       "note": "Open till midnight so it works after a game. Bring cash to be safe",
+       "photo": "Caffe Vittoria (54960894119).jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Bruins game, then hot chocolate at 11pm. Best way to end a Garden night"
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Pizza was great but tickets add up fast. I'd watch the game at a bar next time"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "marcus",
+   "name": "Marcus",
+   "bio": "Test account. Climbs, paddles, always hungry",
+   "days": [
+    {
+     "title": "Half a day around Somerville",
+     "category": "outdoors",
+     "neighborhood": "Somerville",
+     "minutes": 270,
+     "cost": 50,
+     "stops": [
+      {
+       "name": "Bouldering Project",
+       "address": "12A Tyler St, Somerville, MA",
+       "latitude": 42.38164,
+       "longitude": -71.10588,
+       "travel": null,
+       "note": "Day pass covers yoga too. There's rope climbing here, not just bouldering",
+       "photo": null
+      },
+      {
+       "name": "Prospect Hill Tower",
+       "address": "Munroe St, Somerville, MA",
+       "latitude": 42.38172,
+       "longitude": -71.09349,
+       "travel": "walk",
+       "note": "Up the hill from Union Sq. You get Boston and Cambridge in one view",
+       "photo": "Prospect Hill Monument - Somerville, MA - DSC03320.JPG"
+      },
+      {
+       "name": "Remnant Brewing",
+       "address": "2 Bow Market Way, Somerville, MA",
+       "latitude": 42.38116,
+       "longitude": -71.09793,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Forearms were gone by the time we got up the hill. The beer after was earned"
+      },
+      {
+       "verdict": "good",
+       "text": "Never climbed before and it was fine, they rent shoes. Bring a snack"
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Esplanade",
+     "category": "outdoors",
+     "neighborhood": "Esplanade",
+     "minutes": 210,
+     "cost": 48,
+     "stops": [
+      {
+       "name": "Community Boating",
+       "address": "21 David G Mugar Way, Boston, MA",
+       "latitude": 42.35984,
+       "longitude": -71.07306,
+       "travel": null,
+       "note": "April to October, walk up only. Bring your own lock for the locker. You will get wet",
+       "photo": "Community Boating, Inc clubhouse.jpg"
+      },
+      {
+       "name": "Hatch Shell",
+       "address": "47 David G Mugar Way, Boston, MA",
+       "latitude": 42.3573,
+       "longitude": -71.0737,
+       "travel": "walk",
+       "note": "",
+       "photo": "Boston Pops Esplanade Orchestra 2005-07-04.jpg"
+      },
+      {
+       "name": "J.P. Licks",
+       "address": "150 Charles St, Boston, MA",
+       "latitude": 42.36011,
+       "longitude": -71.07098,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Perfect August Saturday. Two hours paddling was plenty for me"
+      },
+      {
+       "verdict": "good",
+       "text": "Too windy so they kept us in the lagoon. Still nice, just not the big river"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "linh",
+   "name": "Linh",
+   "bio": "Test account. Board games, clay, cold hands",
+   "days": [
+    {
+     "title": "A full day around Coolidge Corner",
+     "category": "arts_culture",
+     "neighborhood": "Coolidge Corner",
+     "minutes": 390,
+     "cost": 65,
+     "stops": [
+      {
+       "name": "Coolidge Corner Theatre",
+       "address": "290 Harvard St, Brookline, MA",
+       "latitude": 42.34244,
+       "longitude": -71.1227,
+       "travel": null,
+       "note": "",
+       "photo": "Coolidge Corner Theater Marquee 2023 01.jpg"
+      },
+      {
+       "name": "The Clayroom",
+       "address": "1408 Beacon St, Brookline, MA",
+       "latitude": 42.34142,
+       "longitude": -71.12534,
+       "travel": "walk",
+       "note": "Go on a Tuesday after 5, there's free pizza. It's BYOB too",
+       "photo": null
+      },
+      {
+       "name": "Knight Moves",
+       "address": "1402 Beacon St, Brookline, MA",
+       "latitude": 42.34149,
+       "longitude": -71.12508,
+       "travel": "walk",
+       "note": "Basically next door. One fee and you can play till they close",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Movie, painted a mug, lost at three different games. Great rainy Tuesday"
+      },
+      {
+       "verdict": "good",
+       "text": "Remember you have to come back for the pottery after it's fired"
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Downtown",
+     "category": "attractions",
+     "neighborhood": "Downtown",
+     "minutes": 180,
+     "cost": 55,
+     "stops": [
+      {
+       "name": "Boston Common Frog Pond",
+       "address": "38 Beacon St, Boston, MA",
+       "latitude": 42.35609,
+       "longitude": -71.06571,
+       "travel": null,
+       "note": "Ice is winter only. Ticket has no time limit but you can't leave and come back in",
+       "photo": "Autumnrink.jpg"
+      },
+      {
+       "name": "Versus",
+       "address": "42 Province St, Boston, MA",
+       "latitude": 42.35686,
+       "longitude": -71.05996,
+       "travel": "walk",
+       "note": "Skee-ball, pinball and Zelda fries. 21+ after 7",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "good",
+       "text": "Skate rental costs more than getting in, so borrow a pair if you can"
+      },
+      {
+       "verdict": "again",
+       "text": "Cold toes, then Ms. Pac-Man. Good winter Saturday"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "caleb",
+   "name": "Caleb",
+   "bio": "Test account. Bad at sports, still plays",
+   "days": [
+    {
+     "title": "Half a day around South Boston",
+     "category": "outdoors",
+     "neighborhood": "South Boston",
+     "minutes": 270,
+     "cost": 45,
+     "stops": [
+      {
+       "name": "PKL Boston",
+       "address": "64 C St, Boston, MA",
+       "latitude": 42.33708,
+       "longitude": -71.05579,
+       "travel": null,
+       "note": "Book the court ahead. Pig Beach BBQ is in the same building if you get hungry",
+       "photo": null
+      },
+      {
+       "name": "Castle Island",
+       "address": "2010 William J Day Blvd, Boston, MA",
+       "latitude": 42.33728,
+       "longitude": -71.01127,
+       "travel": "bike",
+       "note": "",
+       "photo": "Fort Independence on Castle Island.JPG"
+      },
+      {
+       "name": "Sullivan's",
+       "address": "2080 William J Day Blvd, Boston, MA",
+       "latitude": 42.33885,
+       "longitude": -71.01318,
+       "travel": "walk",
+       "note": "They shut at 5, so play in the morning",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Pickleball, bike ride, hot dog by the water. Did it in May and it was ideal"
+      },
+      {
+       "verdict": "good",
+       "text": "Courts aren't cheap so bring four people and split it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "bea",
+   "name": "Bea",
+   "bio": "Test account. Toddler, snacks, early starts",
+   "days": [
+    {
+     "title": "Half a day around Fort Point",
+     "category": "attractions",
+     "neighborhood": "Fort Point",
+     "minutes": 240,
+     "cost": 38,
+     "stops": [
+      {
+       "name": "Boston Children's Museum",
+       "address": "308 Congress St, Boston, MA",
+       "latitude": 42.35185,
+       "longitude": -71.04965,
+       "travel": null,
+       "note": "PlaySpace is the bit for under 3s. Closed Tuesdays, so check the day.",
+       "photo": "Boston Children's Museum Yawkey Center June 2026.jpg"
+      },
+      {
+       "name": "Martin's Park",
+       "address": "64 Sleeper St, Boston, MA",
+       "latitude": 42.35274,
+       "longitude": -71.04914,
+       "travel": "walk",
+       "note": "You can climb inside the pirate ship. No bathrooms, so go at the museum first.",
+       "photo": "Martin's Park P1030194.jpg"
+      },
+      {
+       "name": "Flour Bakery",
+       "address": "12 Farnsworth St, Boston, MA",
+       "latitude": 42.35141,
+       "longitude": -71.04881,
+       "travel": "walk",
+       "note": "There's a kid's pb+j or grilled cheese. Sticky bun for you.",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Museum first, then the ship to burn off what was left. Nap in the stroller by 1."
+      },
+      {
+       "verdict": "good",
+       "text": "Fun morning but tickets add up when the adults pay the same as the kid."
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around East Boston",
+     "category": "affordable",
+     "neighborhood": "East Boston",
+     "minutes": 150,
+     "cost": 12,
+     "stops": [
+      {
+       "name": "East Boston Branch Library",
+       "address": "365 Bremen St, Boston, MA",
+       "latitude": 42.37778,
+       "longitude": -71.0281,
+       "travel": null,
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Bremen Street Park",
+       "address": "Bremen St, Boston, MA",
+       "latitude": 42.37507,
+       "longitude": -71.03079,
+       "travel": "walk",
+       "note": "Pack a swimsuit in summer, the spray fountain is across from Airport station",
+       "photo": "Amphitheater in Bremen Street Park (2), August 2026.jpg"
+      },
+      {
+       "name": "Santarpio's Pizza",
+       "address": "111 Chelsea St, Boston, MA",
+       "latitude": 42.37267,
+       "longitude": -71.03534,
+       "travel": "walk",
+       "note": "Cash only. Split one cheese pizza and add a sausage.",
+       "photo": "Santarpios-5apr09.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Books, playground, pizza. My kid asked to do it again the next day."
+      },
+      {
+       "verdict": "good",
+       "text": "Easy on the Blue Line. Forgot cash for the pizza, so learn from me."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "omar",
+   "name": "Omar",
+   "bio": "Test account. Two kids, one a teen",
+   "days": [
+    {
+     "title": "Half a day around Cambridge",
+     "category": "arts_culture",
+     "neighborhood": "Cambridge",
+     "minutes": 240,
+     "cost": 38,
+     "stops": [
+      {
+       "name": "Harvard Museum of Natural History",
+       "address": "26 Oxford St, Cambridge, MA",
+       "latitude": 42.37847,
+       "longitude": -71.11565,
+       "travel": null,
+       "note": "Look up in the mammal hall, there are whale skeletons hanging from the ceiling",
+       "photo": "Harvard Museum of Natural History (54940853196).jpg"
+      },
+      {
+       "name": "Felipe's Taqueria",
+       "address": "21 Brattle St, Cambridge, MA",
+       "latitude": 42.37347,
+       "longitude": -71.12051,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Newbury Comics",
+       "address": "36 John F. Kennedy St, Cambridge, MA",
+       "latitude": 42.37262,
+       "longitude": -71.1194,
+       "travel": "walk",
+       "note": "It's inside The Garage, the little mall that used to be a parking garage",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "The teen claimed to be bored, then spent ages with the whales."
+      },
+      {
+       "verdict": "good",
+       "text": "Good mix for different ages. I could have used longer in the museum."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Franklin Park",
+     "category": "attractions",
+     "neighborhood": "Franklin Park",
+     "minutes": 240,
+     "cost": 38,
+     "stops": [
+      {
+       "name": "Franklin Park Zoo",
+       "address": "1 Franklin Park Rd, Boston, MA",
+       "latitude": 42.30516,
+       "longitude": -71.08889,
+       "travel": null,
+       "note": "Cold day? The gorillas are in the Tropical Forest and it stays 72 in there.",
+       "photo": "Franklyn Park Zoo Entrance.jpg"
+      },
+      {
+       "name": "City Feed and Supply",
+       "address": "672 Centre St, Boston, MA",
+       "latitude": 42.31235,
+       "longitude": -71.11396,
+       "travel": "drive",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Went in winter and it was calm. We kept going back in to warm up with the gorillas."
+      },
+      {
+       "verdict": "good",
+       "text": "Some animals stay inside when it is cold. Sandwiches after were a good call."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Waterfront",
+     "category": "attractions",
+     "neighborhood": "Waterfront",
+     "minutes": 270,
+     "cost": 58,
+     "stops": [
+      {
+       "name": "New England Aquarium",
+       "address": "1 Central Wharf, Boston, MA",
+       "latitude": 42.3592,
+       "longitude": -71.04918,
+       "travel": null,
+       "note": "Ask at the info desk what time the penguins get fed, it happens every day",
+       "photo": "New England Aquarium (54960820818).jpg"
+      },
+      {
+       "name": "Greenway Carousel",
+       "address": "Atlantic Ave, Boston, MA",
+       "latitude": 42.36055,
+       "longitude": -71.05276,
+       "travel": "walk",
+       "note": "You ride harbor animals, not horses. Check hours, it shuts some weekdays in winter.",
+       "photo": null
+      },
+      {
+       "name": "Boston Public Market",
+       "address": "100 Hanover St, Boston, MA",
+       "latitude": 42.36212,
+       "longitude": -71.05754,
+       "travel": "walk",
+       "note": "Mini cider donuts at Red Apple Farm. Everyone else can pick their own lunch.",
+       "photo": "Boston - Boston Public Market (48718568138).jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "good",
+       "text": "Penguins were the hit. Pricey for a family, so we made a full day of it."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Too crowded for my youngest. The carousel and donuts saved it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "wen",
+   "name": "Wen",
+   "bio": "Test account. Goes where the dog goes",
+   "days": [
+    {
+     "title": "A couple of hours around Jamaica Plain",
+     "category": "outdoors",
+     "neighborhood": "Jamaica Plain",
+     "minutes": 130,
+     "cost": 12,
+     "stops": [
+      {
+       "name": "Jamaica Pond",
+       "address": "Jamaica Pond, Boston, MA",
+       "latitude": 42.31768,
+       "longitude": -71.1203,
+       "travel": null,
+       "note": "Flat paved loop, about a mile and a half. Leash stays on.",
+       "photo": "Jamaica-pond-3.jpg"
+      },
+      {
+       "name": "J.P. Licks",
+       "address": "659 Centre St, Boston, MA",
+       "latitude": 42.31309,
+       "longitude": -71.11421,
+       "travel": "walk",
+       "note": "Ask for Cow Paws, the peanut butter and honey one made for dogs",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Dog got a walk, a treat and ice cream. I got a coffee and a tired dog."
+      },
+      {
+       "verdict": "good",
+       "text": "Lovely loop, lots of other dogs. Mine is shy so we went early."
+      }
+     ]
+    },
+    {
+     "title": "About an hour around South Boston",
+     "category": "outdoors",
+     "neighborhood": "South Boston",
+     "minutes": 80,
+     "cost": 14,
+     "stops": [
+      {
+       "name": "Castle Island",
+       "address": "2010 William J Day Blvd, Boston, MA",
+       "latitude": 42.33728,
+       "longitude": -71.01127,
+       "travel": null,
+       "note": "Dogs are fine on the path, but not on the beach from May to mid September",
+       "photo": "Fort Independence on Castle Island.JPG"
+      },
+      {
+       "name": "Sullivan's",
+       "address": "2080 William J Day Blvd, Boston, MA",
+       "latitude": 42.33885,
+       "longitude": -71.01318,
+       "travel": "walk",
+       "note": "Season starts around the end of February, so leave this one for spring",
+       "photo": "Sullivan's Castle Island in the fog April 2025.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Around the fort, hot dog, home. Best hour of my week."
+      },
+      {
+       "verdict": "good",
+       "text": "Windy even on a nice day. The dog loved it more than I did."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "carla",
+   "name": "Carla",
+   "bio": "Test account. Hosts parents, plans short walks",
+   "days": [
+    {
+     "title": "A couple of hours around Back Bay",
+     "category": "arts_culture",
+     "neighborhood": "Back Bay",
+     "minutes": 150,
+     "cost": 18,
+     "stops": [
+      {
+       "name": "The Newsfeed Café",
+       "address": "700 Boylston St, Boston, MA",
+       "latitude": 42.34907,
+       "longitude": -71.07817,
+       "travel": null,
+       "note": "GBH does live broadcasts in here on Tuesdays, Wednesdays and Fridays",
+       "photo": null
+      },
+      {
+       "name": "Boston Public Library, McKim Building",
+       "address": "230 Dartmouth St, Boston, MA",
+       "latitude": 42.34945,
+       "longitude": -71.07799,
+       "travel": "walk",
+       "note": "",
+       "photo": "Boston Library eb1.jpg"
+      },
+      {
+       "name": "Swan Boats",
+       "address": "Public Garden, 4 Charles St, Boston, MA",
+       "latitude": 42.35404,
+       "longitude": -71.06966,
+       "travel": "train",
+       "note": "Spring and summer only. The ride is 10 to 15 minutes and you buy tickets at the dock.",
+       "photo": "Boston Swan Boat Lagoon Bridge.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "My mother in law still talks about the boat. Hardly any walking."
+      },
+      {
+       "verdict": "good",
+       "text": "The boat ride is slow and short. That was perfect for my dad, less so for me."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Charlestown",
+     "category": "attractions",
+     "neighborhood": "Charlestown",
+     "minutes": 240,
+     "cost": 42,
+     "stops": [
+      {
+       "name": "Long Wharf",
+       "address": "Long Wharf, Boston, MA",
+       "latitude": 42.3599,
+       "longitude": -71.0501,
+       "travel": null,
+       "note": "",
+       "photo": "2017 Long Wharf, Boston, Massachusetts from Boston Harbor.jpg"
+      },
+      {
+       "name": "USS Constitution",
+       "address": "Charlestown Navy Yard, Boston, MA",
+       "latitude": 42.36895,
+       "longitude": -71.05971,
+       "travel": "ferry",
+       "note": "Adults need photo ID to board. Below deck is steep ladders, so my dad stayed up top.",
+       "photo": "USS Constitution fires a 17-gun salute.jpg"
+      },
+      {
+       "name": "USS Constitution Museum",
+       "address": "Building 22, Charlestown Navy Yard, Boston, MA",
+       "latitude": 42.37389,
+       "longitude": -71.05552,
+       "travel": "walk",
+       "note": "",
+       "photo": "USS Constitution Museum.jpg"
+      },
+      {
+       "name": "Warren Tavern",
+       "address": "2 Pleasant St, Boston, MA",
+       "latitude": 42.37419,
+       "longitude": -71.06311,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "The ferry was the best part for my parents, and it is just the T."
+      },
+      {
+       "verdict": "good",
+       "text": "Check the ship is open that day. The walk up to lunch was enough for my mom."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "tess",
+   "name": "Tess",
+   "bio": "Test account. Birds first, then breakfast",
+   "days": [
+    {
+     "title": "A couple of hours around South Boston",
+     "category": "outdoors",
+     "neighborhood": "South Boston",
+     "minutes": 90,
+     "cost": 0,
+     "stops": [
+      {
+       "name": "Pleasure Bay",
+       "address": "William J. Day Blvd, Boston, MA",
+       "latitude": 42.33569,
+       "longitude": -71.02338,
+       "travel": null,
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Castle Island",
+       "address": "2010 William J. Day Blvd, Boston, MA",
+       "latitude": 42.33728,
+       "longitude": -71.01127,
+       "travel": "walk",
+       "note": "Winter is when the sea ducks and loons show up. Bring a thermos, Sully's is seasonal",
+       "photo": "Fort Independence on Castle Island.JPG"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Flat, free and full of ducks. My hands gave up before I did."
+      },
+      {
+       "verdict": "good",
+       "text": "Nice loop but the wind off the water in January is no joke."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Cambridge",
+     "category": "outdoors",
+     "neighborhood": "Cambridge",
+     "minutes": 210,
+     "cost": 20,
+     "stops": [
+      {
+       "name": "Mount Auburn Cemetery",
+       "address": "580 Mount Auburn St, Cambridge, MA",
+       "latitude": 42.3753,
+       "longitude": -71.14311,
+       "travel": null,
+       "note": "Come in May for warblers. The main gate on Mount Auburn St opens at 6 in spring",
+       "photo": "Mount Auburn Cemetery - June 2005.jpg"
+      },
+      {
+       "name": "Sofra Bakery & Cafe",
+       "address": "1 Belmont St, Cambridge, MA",
+       "latitude": 42.37486,
+       "longitude": -71.1503,
+       "travel": "walk",
+       "note": "Turkish-style breakfast if you make it early",
+       "photo": "Sofra Bakery & Cafe - Cambridge, MA.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Early birds, then breakfast. Best kind of May morning."
+      },
+      {
+       "verdict": "good",
+       "text": "I can't tell one warbler from another but the walk was lovely."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around East Boston & Revere",
+     "category": "outdoors",
+     "neighborhood": "East Boston & Revere",
+     "minutes": 240,
+     "cost": 25,
+     "stops": [
+      {
+       "name": "Constitution Beach",
+       "address": "Bennington St & Trident St, East Boston, MA",
+       "latitude": 42.38359,
+       "longitude": -71.01136,
+       "travel": null,
+       "note": "Great spot to watch planes land at Logan. Short walk from Orient Heights",
+       "photo": "Constitution Beach in winter.jpg"
+      },
+      {
+       "name": "Belle Isle Marsh Reservation",
+       "address": "1399 Bennington St, East Boston, MA",
+       "latitude": 42.38798,
+       "longitude": -70.99344,
+       "travel": "walk",
+       "note": "Check the bird feeders by the main lot before you head out on the paths",
+       "photo": null
+      },
+      {
+       "name": "Revere Beach",
+       "address": "Revere Beach Blvd, Revere, MA",
+       "latitude": 42.41879,
+       "longitude": -70.98642,
+       "travel": "train",
+       "note": "",
+       "photo": "Sunset-after-rain-revere-beach-causevic.jpg"
+      },
+      {
+       "name": "Kelly's Roast Beef",
+       "address": "410 Revere Beach Blvd, Revere, MA",
+       "latitude": 42.42351,
+       "longitude": -70.98396,
+       "travel": "walk",
+       "note": "",
+       "photo": "Kelly's Roast Beef Revere.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Marsh, ocean and a roast beef sandwich, all off the Blue Line."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Lots of standing around looking at a marsh. The beach part was good."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "kofi",
+   "name": "Kofi",
+   "bio": "Test account. Runs slowly, brings snacks",
+   "days": [
+    {
+     "title": "About an hour around Back Bay & Beacon Hill",
+     "category": "outdoors",
+     "neighborhood": "Back Bay & Beacon Hill",
+     "minutes": 50,
+     "cost": 0,
+     "stops": [
+      {
+       "name": "Charles River Esplanade",
+       "address": "Charles River Esplanade, Boston, MA",
+       "latitude": 42.35872,
+       "longitude": -71.07371,
+       "travel": null,
+       "note": "",
+       "photo": "Charles River Esplanade - IMG 3777.jpg"
+      },
+      {
+       "name": "Longfellow Bridge",
+       "address": "Longfellow Bridge, Boston, MA",
+       "latitude": 42.36146,
+       "longitude": -71.0746,
+       "travel": "walk",
+       "note": "Time it for dusk and wait for a Red Line train to go over",
+       "photo": "Longfellow Bridge, November 2019.jpg"
+      },
+      {
+       "name": "Harvard Bridge",
+       "address": "Massachusetts Ave at the Charles River, Boston, MA",
+       "latitude": 42.35164,
+       "longitude": -71.08988,
+       "travel": "walk",
+       "note": "",
+       "photo": "2017 Harvard Bridge from Memorial Drive, Cambridge, Massachusetts.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "My default run. Short enough that I never talk myself out of it."
+      },
+      {
+       "verdict": "good",
+       "text": "Pretty at dusk, but you share the path with everyone."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Jamaica Plain",
+     "category": "outdoors",
+     "neighborhood": "Jamaica Plain",
+     "minutes": 210,
+     "cost": 8,
+     "stops": [
+      {
+       "name": "Southwest Corridor Park",
+       "address": "Dartmouth St across from Back Bay Station, Boston, MA",
+       "latitude": 42.34741,
+       "longitude": -71.07524,
+       "travel": null,
+       "note": "Path starts across from Back Bay station. Walkers drift into the bike lane so go easy",
+       "photo": "SouthwestCorridorParkRuggles.JPG"
+      },
+      {
+       "name": "Jamaica Pond",
+       "address": "507 Jamaicaway, Boston, MA",
+       "latitude": 42.31768,
+       "longitude": -71.1203,
+       "travel": "bike",
+       "note": "",
+       "photo": "Jamaica-pond-3.jpg"
+      },
+      {
+       "name": "J.P. Licks",
+       "address": "659 Centre St, Jamaica Plain, MA",
+       "latitude": 42.31285,
+       "longitude": -71.11446,
+       "travel": "bike",
+       "note": "Hot chocolate if it's too cold for a cone",
+       "photo": null
+      },
+      {
+       "name": "Peters Hill, Arnold Arboretum",
+       "address": "Peters Hill Gate, Flora Way, Boston, MA",
+       "latitude": 42.29349,
+       "longitude": -71.12792,
+       "travel": "bike",
+       "note": "End here for sunset, you can see downtown from the top. Bikes stay on the paved paths",
+       "photo": "Boston Skyline from Peters Hill Arnold Arboretum 1.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Bike path to pond to ice cream to a hill with a view. Would do it every week."
+      },
+      {
+       "verdict": "good",
+       "text": "The last hill is work after ice cream. View is worth it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "rui",
+   "name": "Rui",
+   "bio": "Test account. Long rides, frequent stops",
+   "days": [
+    {
+     "title": "Half a day around Arlington & Lexington",
+     "category": "outdoors",
+     "neighborhood": "Arlington & Lexington",
+     "minutes": 210,
+     "cost": 8,
+     "stops": [
+      {
+       "name": "Spy Pond",
+       "address": "Spy Pond Park, 56 Pond Ln, Arlington, MA",
+       "latitude": 42.40758,
+       "longitude": -71.15119,
+       "travel": null,
+       "note": "Get on the Minuteman at Alewife. There's a Bluebikes dock there if you need a bike",
+       "photo": "Spy pond frozen sunset.jpg"
+      },
+      {
+       "name": "Lexington Battle Green",
+       "address": "Massachusetts Ave & Bedford St, Lexington, MA",
+       "latitude": 42.4493,
+       "longitude": -71.23072,
+       "travel": "bike",
+       "note": "",
+       "photo": "Monument - Lexington, MA.JPG"
+      },
+      {
+       "name": "Rancatore's Ice Cream & Yogurt",
+       "address": "1752 Massachusetts Ave, Lexington, MA",
+       "latitude": 42.44728,
+       "longitude": -71.22742,
+       "travel": "bike",
+       "note": "They make their own ice cream, and do hot chocolate when it's cold out",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Easy ride with ice cream at the far end. I'd do it every weekend."
+      },
+      {
+       "verdict": "good",
+       "text": "Weekends are crowded on the path. Go early."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Mattapan & Dorchester",
+     "category": "outdoors",
+     "neighborhood": "Mattapan & Dorchester",
+     "minutes": 180,
+     "cost": 8,
+     "stops": [
+      {
+       "name": "Lower Neponset River Trail",
+       "address": "Mattapan Station, River St, Boston, MA",
+       "latitude": 42.26751,
+       "longitude": -71.09234,
+       "travel": null,
+       "note": "Look for the old building covered in murals. The trail starts behind it on a boardwalk",
+       "photo": "Neponset Trail east of Shawmut underpass in August 2016.JPG"
+      },
+      {
+       "name": "The Ice Creamsmith",
+       "address": "2295 Dorchester Ave, Dorchester, MA",
+       "latitude": 42.27242,
+       "longitude": -71.06817,
+       "travel": "bike",
+       "note": "Only open in season, from March. Get add-ins blended into your ice cream",
+       "photo": null
+      },
+      {
+       "name": "Pope John Paul II Park",
+       "address": "Hallet St, Dorchester, MA",
+       "latitude": 42.281,
+       "longitude": -71.04266,
+       "travel": "bike",
+       "note": "Look toward Quincy, sometimes there are harbor seals under the bridges",
+       "photo": "BostonMA PopeJohnPaulIIPark 3.jpg"
+      },
+      {
+       "name": "Tenean Beach",
+       "address": "Tenean St, Dorchester, MA",
+       "latitude": 42.29254,
+       "longitude": -71.04319,
+       "travel": "bike",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "River, ice cream, ocean. Mostly flat the whole way."
+      },
+      {
+       "verdict": "good",
+       "text": "No seals for me, but a really easy ride."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hana",
+   "name": "Hana",
+   "bio": "Test account. Hikes without a car",
+   "days": [
+    {
+     "title": "Half a day around Boston Harbor",
+     "category": "outdoors",
+     "neighborhood": "Boston Harbor",
+     "minutes": 300,
+     "cost": 33,
+     "stops": [
+      {
+       "name": "Long Wharf",
+       "address": "Long Wharf, Boston, MA",
+       "latitude": 42.3599,
+       "longitude": -71.0501,
+       "travel": null,
+       "note": "Be at the north side 20 min before the boat. It only runs mid May to mid October",
+       "photo": "2017 Long Wharf, Boston, Massachusetts from Boston Harbor.jpg"
+      },
+      {
+       "name": "Spectacle Island",
+       "address": "Spectacle Island, Boston, MA",
+       "latitude": 42.32385,
+       "longitude": -70.98614,
+       "travel": "ferry",
+       "note": "North Drumlin has the big view. Take the South one if you want fewer people",
+       "photo": "Spectacle Island in Boston Harbor.jpg"
+      },
+      {
+       "name": "Bova's Bakery",
+       "address": "134 Salem St, Boston, MA",
+       "latitude": 42.3652,
+       "longitude": -71.05559,
+       "travel": "ferry",
+       "note": "Walk up from the boat for a Florentine cannoli. Open 24 hours",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Felt like leaving town for the price of a ferry ticket."
+      },
+      {
+       "verdict": "good",
+       "text": "Most of the day goes to boat timing, but the views make up for it."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Blue Hills, Milton",
+     "category": "outdoors",
+     "neighborhood": "Blue Hills, Milton",
+     "minutes": 300,
+     "cost": 10,
+     "stops": [
+      {
+       "name": "Blue Hills Trailside Museum",
+       "address": "1904 Canton Ave, Milton, MA",
+       "latitude": 42.21845,
+       "longitude": -71.11873,
+       "travel": null,
+       "note": "716 bus from Mattapan gets you here. Say hi to the otter before you climb",
+       "photo": null
+      },
+      {
+       "name": "Eliot Tower, Great Blue Hill",
+       "address": "Great Blue Hill, Milton, MA",
+       "latitude": 42.2136,
+       "longitude": -71.11262,
+       "travel": "walk",
+       "note": "Red dot trail from the south lot. Short but rocky, so wear real shoes",
+       "photo": "Eliot Tower Milton MA 03.jpg"
+      },
+      {
+       "name": "Houghton's Pond",
+       "address": "840 Hillside St, Milton, MA",
+       "latitude": 42.20728,
+       "longitude": -71.09597,
+       "travel": "walk",
+       "note": "Summer swim to finish. The weekend 716 stops here until mid October",
+       "photo": "Houghton's Pond, Milton MA.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Hill, tower, swim, bus home. Didn't miss having a car."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "The bus took planning and the climb was rockier than I wanted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ines",
+   "name": "Ines",
+   "bio": "Test account. Small and mostly free museums",
+   "days": [
+    {
+     "title": "Half a day around Dorchester",
+     "category": "arts_culture",
+     "neighborhood": "Dorchester",
+     "minutes": 180,
+     "cost": 25,
+     "stops": [
+      {
+       "name": "Commonwealth Museum",
+       "address": "220 Morrissey Blvd, Boston, MA",
+       "latitude": 42.31402,
+       "longitude": -71.03445,
+       "travel": null,
+       "note": "The 1629 charter is in the Treasures Gallery. Weekdays only",
+       "photo": "Massachusetts Archives and Commonwealth Museum.jpg"
+      },
+      {
+       "name": "Museum of Bad Art",
+       "address": "1250 Massachusetts Ave, Boston, MA",
+       "latitude": 42.32222,
+       "longitude": -71.06225,
+       "travel": "bike",
+       "note": "It hangs inside Dorchester Brewing. In Jan and Feb the doors open at 3",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Read every label at the bad art place, they are half the fun. We stayed for barbecue."
+      },
+      {
+       "verdict": "good",
+       "text": "The charter room is small and quiet. Odd pairing with a brewery but it worked for us."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Brighton",
+     "category": "affordable",
+     "neighborhood": "Brighton",
+     "minutes": 180,
+     "cost": 0,
+     "stops": [
+      {
+       "name": "McMullen Museum of Art",
+       "address": "2101 Commonwealth Ave, Boston, MA",
+       "latitude": 42.3403,
+       "longitude": -71.16475,
+       "travel": null,
+       "note": "It shuts between shows, so check first. The next one opens Jan 31",
+       "photo": "McMullen Museum of Art.jpg"
+      },
+      {
+       "name": "Chestnut Hill Reservoir",
+       "address": "Chestnut Hill Reservoir, Boston, MA",
+       "latitude": 42.33512,
+       "longitude": -71.15834,
+       "travel": "walk",
+       "note": "",
+       "photo": "Chestnut Hill Reservoir, Boston.jpg"
+      },
+      {
+       "name": "Waterworks Museum",
+       "address": "2450 Beacon St, Boston, MA",
+       "latitude": 42.33161,
+       "longitude": -71.15577,
+       "travel": "walk",
+       "note": "Free walk-in Wed to Sun. You pay extra for the tour that climbs the engines",
+       "photo": "High Service Pumping Station, Chestnut Hill, Sudbury Aqueduct.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Did not expect to care about steam engines. The size of them got me."
+      },
+      {
+       "verdict": "good",
+       "text": "Whole afternoon for nothing. The art half depends on what show is up."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dele",
+   "name": "Dele",
+   "bio": "Test account. Local history, murals, long walks",
+   "days": [
+    {
+     "title": "A couple of hours around Beacon Hill",
+     "category": "attractions",
+     "neighborhood": "Beacon Hill",
+     "minutes": 150,
+     "cost": 15,
+     "stops": [
+      {
+       "name": "Robert Gould Shaw Memorial",
+       "address": "Beacon St at Park St, Boston, MA",
+       "latitude": 42.35748,
+       "longitude": -71.0635,
+       "travel": null,
+       "note": "Look at the faces. The sculptor hired forty men to model for them",
+       "photo": "Robert Gould Shaw Memorial (36053).jpg"
+      },
+      {
+       "name": "George Middleton House",
+       "address": "5 Pinckney St, Boston, MA",
+       "latitude": 42.35891,
+       "longitude": -71.06532,
+       "travel": "walk",
+       "note": "Finished in 1787, oldest house left on the hill. Private, so just look",
+       "photo": null
+      },
+      {
+       "name": "African Meeting House",
+       "address": "46 Joy St, Boston, MA",
+       "latitude": 42.35996,
+       "longitude": -71.06547,
+       "travel": "walk",
+       "note": "Get the ticket with the meeting house talk, the cheaper one leaves it out",
+       "photo": "African Meeting House (54958978684).jpg"
+      },
+      {
+       "name": "Lewis and Harriet Hayden House",
+       "address": "66 Phillips St, Boston, MA",
+       "latitude": 42.36019,
+       "longitude": -71.06905,
+       "travel": "walk",
+       "note": "",
+       "photo": "Lewis and Harriet Hayden House (54958732271).jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "The talk in the meeting house made the rest of the walk make sense."
+      },
+      {
+       "verdict": "good",
+       "text": "Most of it is looking at houses from the sidewalk, so read up before you go."
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around Roxbury",
+     "category": "arts_culture",
+     "neighborhood": "Roxbury",
+     "minutes": 110,
+     "cost": 12,
+     "stops": [
+      {
+       "name": "Eliot Burying Ground",
+       "address": "Eustis St at Washington St, Boston, MA",
+       "latitude": 42.33194,
+       "longitude": -71.08194,
+       "travel": null,
+       "note": "",
+       "photo": "Eliot Burying Ground 1.jpg"
+      },
+      {
+       "name": "Donna Summer mural",
+       "address": "2136 Washington St, Boston, MA",
+       "latitude": 42.33159,
+       "longitude": -71.08178,
+       "travel": "walk",
+       "note": "Save the library's Nubian Square art walk PDF, it maps 14 pieces",
+       "photo": null
+      },
+      {
+       "name": "Bolling Building",
+       "address": "2300 Washington St, Boston, MA",
+       "latitude": 42.33021,
+       "longitude": -71.08364,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Faces of Dudley mural",
+       "address": "2385 Washington St, Boston, MA",
+       "latitude": 42.32916,
+       "longitude": -71.08511,
+       "travel": "walk",
+       "note": "Find Malcolm X, Elma Lewis and Melnea Cass",
+       "photo": null
+      },
+      {
+       "name": "Nubian Markets",
+       "address": "2565 Washington St, Boston, MA",
+       "latitude": 42.32649,
+       "longitude": -71.0879,
+       "travel": "walk",
+       "note": "On Sundays the cafe is closed and only the grocery opens",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Short loop with a lot packed in. The Donna Summer one stopped me on the sidewalk."
+      },
+      {
+       "verdict": "good",
+       "text": "Liked the murals more than the burying ground. Finish hungry."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "tuan",
+   "name": "Tuan",
+   "bio": "Test account. Science nerd, always gets dessert",
+   "days": [
+    {
+     "title": "Half a day around Kendall Square",
+     "category": "attractions",
+     "neighborhood": "Kendall Square",
+     "minutes": 270,
+     "cost": 28,
+     "stops": [
+      {
+       "name": "MIT Museum",
+       "address": "314 Main St, Cambridge, MA",
+       "latitude": 42.36198,
+       "longitude": -71.08642,
+       "travel": null,
+       "note": "",
+       "photo": "(USA-Massachusetts) MIT Museum Entrance 2024-06-11.jpg"
+      },
+      {
+       "name": "MIT List Visual Arts Center",
+       "address": "20 Ames St, Cambridge, MA",
+       "latitude": 42.36102,
+       "longitude": -71.08774,
+       "travel": "walk",
+       "note": "Free, but it opens at noon and is closed Mondays",
+       "photo": "MIT List Visual Arts Center - Wiesner Building (Building E15) (54960888559).jpg"
+      },
+      {
+       "name": "Stata Center",
+       "address": "32 Vassar St, Cambridge, MA",
+       "latitude": 42.36154,
+       "longitude": -71.09067,
+       "travel": "walk",
+       "note": "Go in, the ground floor has old student hacks on show",
+       "photo": "Ray and Maria Stata Center (MIT).JPG"
+      },
+      {
+       "name": "MIT Chapel",
+       "address": "48 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.35834,
+       "longitude": -71.09415,
+       "travel": "walk",
+       "note": "Visitors get in weekdays 10 to 11 and 1:30 to 2:30, so time it",
+       "photo": "MIT Chapel Exterior.png"
+      },
+      {
+       "name": "Toscanini's",
+       "address": "899 Main St, Cambridge, MA",
+       "latitude": 42.36355,
+       "longitude": -71.09943,
+       "travel": "walk",
+       "note": "Burnt caramel. They invented it by burning a batch",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "The chapel for ten quiet minutes, then ice cream. Best part of the day."
+      },
+      {
+       "verdict": "good",
+       "text": "Good route but a lot of stops. I would drop one next time."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Harvard Square",
+     "category": "arts_culture",
+     "neighborhood": "Harvard Square",
+     "minutes": 210,
+     "cost": 10,
+     "stops": [
+      {
+       "name": "Collection of Historical Scientific Instruments",
+       "address": "1 Oxford St, Cambridge, MA",
+       "latitude": 42.37649,
+       "longitude": -71.11705,
+       "travel": null,
+       "note": "Find the control panel from Harvard's old cyclotron. Shut Saturdays",
+       "photo": "Universal compass sundial in Putnam Gallery, 2009-11-24.jpg"
+      },
+      {
+       "name": "Harvard Art Museums",
+       "address": "32 Quincy St, Cambridge, MA",
+       "latitude": 42.3741,
+       "longitude": -71.11411,
+       "travel": "walk",
+       "note": "",
+       "photo": "Fogg Art Museum - Harvard Art Museums (54941056523).jpg"
+      },
+      {
+       "name": "Carpenter Center for the Visual Arts",
+       "address": "24 Quincy St, Cambridge, MA",
+       "latitude": 42.3737,
+       "longitude": -71.11428,
+       "travel": "walk",
+       "note": "Walk the ramp, it cuts through the building and you see into studios",
+       "photo": null
+      },
+      {
+       "name": "L.A. Burdick",
+       "address": "52 Brattle St, Cambridge, MA",
+       "latitude": 42.37443,
+       "longitude": -71.12207,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Three free places close together and a hot chocolate after. Easy yes."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "The instrument room lost me, too many brass things. The art museum was great."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "orla",
+   "name": "Orla",
+   "bio": "Test account. Concrete, cemeteries, open studios",
+   "days": [
+    {
+     "title": "A couple of hours around West End",
+     "category": "attractions",
+     "neighborhood": "West End",
+     "minutes": 120,
+     "cost": 12,
+     "stops": [
+      {
+       "name": "Boston City Hall",
+       "address": "1 City Hall Square, Boston, MA",
+       "latitude": 42.36037,
+       "longitude": -71.05798,
+       "travel": null,
+       "note": "The tall concrete hood above the plaza door is the council chamber",
+       "photo": "Boston City Hall (54958978424).jpg"
+      },
+      {
+       "name": "Boston Government Service Center",
+       "address": "25 Staniford St, Boston, MA",
+       "latitude": 42.36335,
+       "longitude": -71.06305,
+       "travel": "walk",
+       "note": "See it soon, the state is picking a developer. Best stairs in town",
+       "photo": "Government-Service-Center-Boston-05-2018d.jpg"
+      },
+      {
+       "name": "The West End Museum",
+       "address": "150 Staniford St, Boston, MA",
+       "latitude": 42.3645,
+       "longitude": -71.06399,
+       "travel": "walk",
+       "note": "Weekends only. It covers the neighborhood that used to be here",
+       "photo": "West End Museum, Boston MA.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "good",
+       "text": "Came for the concrete, stayed for the museum. It explains what was here before."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "I tried but I still find City Hall ugly. The curved stairs are cool though."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Jamaica Plain",
+     "category": "arts_culture",
+     "neighborhood": "Jamaica Plain",
+     "minutes": 210,
+     "cost": 32,
+     "stops": [
+      {
+       "name": "Brassica Kitchen + Cafe",
+       "address": "3712 Washington St, Boston, MA",
+       "latitude": 42.30027,
+       "longitude": -71.11313,
+       "travel": null,
+       "note": "Weekend brunch. Chicken and waffles with the maple umeboshi",
+       "photo": null
+      },
+      {
+       "name": "Forest Hills Cemetery",
+       "address": "95 Forest Hills Ave, Boston, MA",
+       "latitude": 42.29447,
+       "longitude": -71.10613,
+       "travel": "walk",
+       "note": "Grab the visitor's guide at the kiosk inside the main gate",
+       "photo": "Forest Hills Cemetery.JPG"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Death and the Sculptor is worth the trip alone. Eat first, the grounds are huge."
+      },
+      {
+       "verdict": "good",
+       "text": "Peaceful and a bit sad. Brunch was good but not cheap."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around South End",
+     "category": "arts_culture",
+     "neighborhood": "South End",
+     "minutes": 200,
+     "cost": 40,
+     "stops": [
+      {
+       "name": "Boston Sculptors Gallery",
+       "address": "486 Harrison Ave, Boston, MA",
+       "latitude": 42.3422,
+       "longitude": -71.06582,
+       "travel": null,
+       "note": "Go on a First Friday, they stay open until 8:30",
+       "photo": "Boston Sculptors Gallery, Boston MA.jpg"
+      },
+      {
+       "name": "SoWa Artists Guild",
+       "address": "450 Harrison Ave, Boston, MA",
+       "latitude": 42.34266,
+       "longitude": -71.06456,
+       "travel": "walk",
+       "note": "Three floors of studios. If you miss First Friday, they open every Sunday",
+       "photo": null
+      },
+      {
+       "name": "Kingston Gallery",
+       "address": "450 Harrison Ave, No. 43, Boston, MA",
+       "latitude": 42.34266,
+       "longitude": -71.06456,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Myers + Chang",
+       "address": "1145 Washington St, Boston, MA",
+       "latitude": 42.34392,
+       "longitude": -71.06624,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Talked to a painter about her work for ages, then dumplings. Great Friday."
+      },
+      {
+       "verdict": "good",
+       "text": "More studios than I could get through. Pick one floor and take your time."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "vera",
+   "name": "Vera",
+   "bio": "Test account. Jazz sets and bachata nights",
+   "days": [
+    {
+     "title": "Half a day around South End",
+     "category": "arts_culture",
+     "neighborhood": "South End",
+     "minutes": 240,
+     "cost": 60,
+     "stops": [
+      {
+       "name": "Wally's Cafe Jazz Club",
+       "address": "427 Massachusetts Ave, Boston, MA",
+       "latitude": 42.34067,
+       "longitude": -71.08229,
+       "travel": null,
+       "note": "Be in line by 6:45 for the 7pm jam, Tue to Sat. There are barely any seats.",
+       "photo": "Wally's Cafe, 2023.jpg"
+      },
+      {
+       "name": "Franklin Cafe",
+       "address": "278 Shawmut Ave, Boston, MA",
+       "latitude": 42.34291,
+       "longitude": -71.06897,
+       "travel": "walk",
+       "note": "Kitchen goes til 1:30am, so eat after the music. Turkey meatloaf with fig gravy.",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Stood the whole first set and did not care. Steak frites after was the right call."
+      },
+      {
+       "verdict": "good",
+       "text": "Loved the jam, but my feet wanted a chair. Get there early."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Inman Square",
+     "category": "arts_culture",
+     "neighborhood": "Inman Square",
+     "minutes": 210,
+     "cost": 38,
+     "stops": [
+      {
+       "name": "Toscanini's",
+       "address": "899 Main St, Cambridge, MA",
+       "latitude": 42.36355,
+       "longitude": -71.09943,
+       "travel": null,
+       "note": "",
+       "photo": "Toscanini's, Cambridge MA.jpg"
+      },
+      {
+       "name": "The Lilypad",
+       "address": "1353 Cambridge St, Cambridge, MA",
+       "latitude": 42.37375,
+       "longitude": -71.10008,
+       "travel": "walk",
+       "note": "Go on a Monday. Jerry Bergonzi plays at 8:30, then stay put for The Fringe.",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Two sets of jazz on a Monday, seated and close to the band."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "The late set was too free for me. Ice cream was great though."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Central Square",
+     "category": "affordable",
+     "neighborhood": "Central Square",
+     "minutes": 180,
+     "cost": 15,
+     "stops": [
+      {
+       "name": "Graffiti Alley (Modica Way)",
+       "address": "565 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.36517,
+       "longitude": -71.10187,
+       "travel": null,
+       "note": "",
+       "photo": "2013 HealthFoo 22488.jpg"
+      },
+      {
+       "name": "Havana Club",
+       "address": "288 Green St, Cambridge, MA",
+       "latitude": 42.36461,
+       "longitude": -71.10435,
+       "travel": "walk",
+       "note": "Bachata Mondays are 18+ with no alcohol. Beginner lesson at 8:15, no partner needed.",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Came alone, took the lesson, danced til I was soaked. Never missed having a drink."
+      },
+      {
+       "verdict": "good",
+       "text": "Mostly bachata, so go another night if you want salsa."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "zeke",
+   "name": "Zeke",
+   "bio": "Test account. Loud bands, cheap comedy",
+   "days": [
+    {
+     "title": "Half a day around Allston",
+     "category": "arts_culture",
+     "neighborhood": "Allston",
+     "minutes": 300,
+     "cost": 60,
+     "stops": [
+      {
+       "name": "Lone Star Taco Bar",
+       "address": "477 Cambridge St, Allston, MA",
+       "latitude": 42.35386,
+       "longitude": -71.13695,
+       "travel": null,
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "O'Brien's Pub",
+       "address": "3 Harvard Ave, Allston, MA",
+       "latitude": 42.35524,
+       "longitude": -71.13287,
+       "travel": "walk",
+       "note": "Tiny room and usually 21+. Buy ahead, it can cost a few bucks more at the door.",
+       "photo": "O'Briens Pub in Allston, Boston December 2026.jpg"
+      },
+      {
+       "name": "Silhouette Lounge",
+       "address": "200 Brighton Ave, Allston, MA",
+       "latitude": 42.35312,
+       "longitude": -71.13439,
+       "travel": "walk",
+       "note": "Popcorn with your beer, hot dogs if you need more, then darts or pinball",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Four bands, ringing ears, popcorn for dessert. That is Allston."
+      },
+      {
+       "verdict": "good",
+       "text": "Bring earplugs. We talked more at the Sil than at the show."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Davis Square",
+     "category": "arts_culture",
+     "neighborhood": "Davis Square",
+     "minutes": 320,
+     "cost": 50,
+     "stops": [
+      {
+       "name": "Union Comedy",
+       "address": "593 Somerville Ave, Somerville, MA",
+       "latitude": 42.38397,
+       "longitude": -71.109,
+       "travel": null,
+       "note": "Sunday 5pm jam. Put your name in the bucket to play, or just sit back and watch.",
+       "photo": null
+      },
+      {
+       "name": "The Burren",
+       "address": "247 Elm St, Somerville, MA",
+       "latitude": 42.39539,
+       "longitude": -71.12174,
+       "travel": "bus",
+       "note": "Sunday old time session starts at 6 in the front room, so eat up there",
+       "photo": null
+      },
+      {
+       "name": "Somerville Theatre",
+       "address": "55 Davis Square, Somerville, MA",
+       "latitude": 42.39665,
+       "longitude": -71.12303,
+       "travel": "walk",
+       "note": "",
+       "photo": "Somerville Theatre detail.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Improv jam, fiddles with dinner, then a movie. Best Sunday in ages."
+      },
+      {
+       "verdict": "good",
+       "text": "The jam is hit or miss, which is the point. Burren was my favorite part."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "andre",
+   "name": "Andre",
+   "bio": "Test account. Karaoke, drag, late dancing",
+   "days": [
+    {
+     "title": "A full day around Jamaica Plain",
+     "category": "food_drink",
+     "neighborhood": "Jamaica Plain",
+     "minutes": 360,
+     "cost": 70,
+     "stops": [
+      {
+       "name": "Arnold Arboretum",
+       "address": "125 Arborway, Boston, MA",
+       "latitude": 42.29935,
+       "longitude": -71.12263,
+       "travel": null,
+       "note": "Free, and it closes at sunset, so do this bit first",
+       "photo": "Arnold Arboretum - Aug 2005 (b).JPG"
+      },
+      {
+       "name": "Brassica Kitchen + Cafe",
+       "address": "3712 Washington St, Boston, MA",
+       "latitude": 42.30027,
+       "longitude": -71.11313,
+       "travel": "walk",
+       "note": "Menu prices already include the staff fee and tax, so it hurts less than it looks",
+       "photo": null
+      },
+      {
+       "name": "Midway Cafe",
+       "address": "3496 Washington St, Boston, MA",
+       "latitude": 42.30619,
+       "longitude": -71.10754,
+       "travel": "walk",
+       "note": "Thursday is Queeraoke. Bring cash for the door and the bar.",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Sang badly, got cheered anyway, then danced between songs."
+      },
+      {
+       "verdict": "good",
+       "text": "Great crowd. Dinner cost more than the rest of the night put together."
+      }
+     ]
+    },
+    {
+     "title": "A full day around Dorchester",
+     "category": "food_drink",
+     "neighborhood": "Dorchester",
+     "minutes": 390,
+     "cost": 50,
+     "stops": [
+      {
+       "name": "Savin Hill Park",
+       "address": "Savin Hill, Dorchester, Boston, MA",
+       "latitude": 42.31077,
+       "longitude": -71.04879,
+       "travel": null,
+       "note": "",
+       "photo": "BostonMA SavinHillPark.jpg"
+      },
+      {
+       "name": "Pho Hoa",
+       "address": "1370 Dorchester Ave, Boston, MA",
+       "latitude": 42.30394,
+       "longitude": -71.05907,
+       "travel": "train",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Blend",
+       "address": "1310 Dorchester Ave, Boston, MA",
+       "latitude": 42.30571,
+       "longitude": -71.05875,
+       "travel": "walk",
+       "note": "Friday Feels starts at 10 with local queens hosting and a DJ",
+       "photo": null
+      },
+      {
+       "name": "dbar",
+       "address": "1236 Dorchester Ave, Boston, MA",
+       "latitude": 42.30836,
+       "longitude": -71.05802,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Pho first, then two dance floors a short walk apart. No need to go downtown."
+      },
+      {
+       "verdict": "good",
+       "text": "Blend was the fun one for us. We were too tired to give dbar a fair go."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "nell",
+   "name": "Nell",
+   "bio": "Test account. Sober nights, strange movies",
+   "days": [
+    {
+     "title": "Half a day around Harvard Square",
+     "category": "arts_culture",
+     "neighborhood": "Harvard Square",
+     "minutes": 240,
+     "cost": 42,
+     "stops": [
+      {
+       "name": "L.A. Burdick",
+       "address": "52 Brattle St, Cambridge, MA",
+       "latitude": 42.37443,
+       "longitude": -71.12207,
+       "travel": null,
+       "note": "Dark hot chocolate. It is thick, so a small is plenty.",
+       "photo": null
+      },
+      {
+       "name": "Club Passim",
+       "address": "47 Palmer St, Cambridge, MA",
+       "latitude": 42.37422,
+       "longitude": -71.12001,
+       "travel": "walk",
+       "note": "Open mic is two songs each. Order food early, the kitchen stops halfway through.",
+       "photo": "Club Passim (90029).jpg"
+      },
+      {
+       "name": "Harvard Book Store",
+       "address": "1256 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.37254,
+       "longitude": -71.11636,
+       "travel": "walk",
+       "note": "",
+       "photo": "Harvard Book Store.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "A room full of people actually listening. Mocktail and fries, home with a book."
+      },
+      {
+       "verdict": "good",
+       "text": "Some acts were shaky and some were lovely. Everyone got clapped for."
+      }
+     ]
+    },
+    {
+     "title": "A full day around Coolidge Corner",
+     "category": "arts_culture",
+     "neighborhood": "Coolidge Corner",
+     "minutes": 360,
+     "cost": 48,
+     "stops": [
+      {
+       "name": "Knight Moves Board Game Cafe",
+       "address": "1402 Beacon St, Brookline, MA",
+       "latitude": 42.34149,
+       "longitude": -71.12508,
+       "travel": null,
+       "note": "One game fee covers you until close. No table bookings, so join the waitlist online.",
+       "photo": null
+      },
+      {
+       "name": "Coolidge Corner Theatre",
+       "address": "290 Harvard St, Brookline, MA",
+       "latitude": 42.34244,
+       "longitude": -71.1227,
+       "travel": "walk",
+       "note": "After Midnite runs Fridays and Saturdays. Some of them are on 35mm.",
+       "photo": "Coolidge Corner Theater Marquee 2023 01.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Milkshake, three games, then something deranged on a big screen. No bar needed."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Fell asleep in the movie. The games part I would do any night."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "asha",
+   "name": "Asha",
+   "bio": "Test account. Student, broke, always out",
+   "days": [
+    {
+     "title": "Half a day around Harvard Square",
+     "category": "affordable",
+     "neighborhood": "Harvard Square",
+     "minutes": 210,
+     "cost": 16,
+     "stops": [
+      {
+       "name": "Harvard Art Museums",
+       "address": "32 Quincy St, Cambridge, MA",
+       "latitude": 42.3741,
+       "longitude": -71.11411,
+       "travel": null,
+       "note": "Free for everyone, not just Harvard people. Closed Mondays.",
+       "photo": "Fogg Art Museum - Harvard Art Museums (54941056523).jpg"
+      },
+      {
+       "name": "Harvard Book Store",
+       "address": "1256 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.37254,
+       "longitude": -71.11636,
+       "travel": "walk",
+       "note": "Skip the front tables and go downstairs, that's where the cheap used books are",
+       "photo": "Harvard Book Store.jpg"
+      },
+      {
+       "name": "Felipe's Taqueria",
+       "address": "21 Brattle St, Cambridge, MA",
+       "latitude": 42.37347,
+       "longitude": -71.12051,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Came home with two used books and a full stomach. Art was free so I felt fine about it."
+      },
+      {
+       "verdict": "good",
+       "text": "Three floors is a lot. I ran out of steam before I got to the top one."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Fenway",
+     "category": "arts_culture",
+     "neighborhood": "Fenway",
+     "minutes": 270,
+     "cost": 0,
+     "stops": [
+      {
+       "name": "Museum of Fine Arts",
+       "address": "465 Huntington Ave, Boston, MA",
+       "latitude": 42.33946,
+       "longitude": -71.0939,
+       "travel": null,
+       "note": "Ask if your school gets you in free. BU does, just show ID at the ticket window.",
+       "photo": "Museum of Fine Arts, Boston (54954248311).jpg"
+      },
+      {
+       "name": "Isabella Stewart Gardner Museum",
+       "address": "25 Evans Way, Boston, MA",
+       "latitude": 42.33825,
+       "longitude": -71.09915,
+       "travel": "walk",
+       "note": "Free Thursdays from 5, but you need a ticket. They open up two days before.",
+       "photo": "IsabellaStewartGardenerMuseumMainLobby.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Did this on a Thursday and paid nothing. Bring headphones for the Gardner audio guide."
+      },
+      {
+       "verdict": "good",
+       "text": "Two museums back to back is too much for me. Next time I would just do the Gardner."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ivo",
+   "name": "Ivo",
+   "bio": "Test account. New here, says yes",
+   "days": [
+    {
+     "title": "Half a day around Mission Hill",
+     "category": "attractions",
+     "neighborhood": "Mission Hill",
+     "minutes": 240,
+     "cost": 35,
+     "stops": [
+      {
+       "name": "Flour Bakery + Cafe",
+       "address": "1618 Tremont St, Boston, MA",
+       "latitude": 42.33378,
+       "longitude": -71.10422,
+       "travel": null,
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Kevin W. Fitzgerald Park",
+       "address": "St Alphonsus St, Boston, MA",
+       "latitude": 42.3323,
+       "longitude": -71.10334,
+       "travel": "walk",
+       "note": "Stairs from the parking lot, then a winding path. You can see the city from the top.",
+       "photo": "Puddingston Park Welcome Sign.JPG"
+      },
+      {
+       "name": "Tavern of Tales",
+       "address": "1478 Tremont St, Boston, MA",
+       "latitude": 42.33186,
+       "longitude": -71.09841,
+       "travel": "walk",
+       "note": "Go on a Tuesday, it's the board game meetup, so turning up alone is normal",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Knew nobody, got pulled into a game anyway. Going back."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "I like board games less than I thought. The view from the park was the best bit."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Union Square, Somerville",
+     "category": "food_drink",
+     "neighborhood": "Union Square, Somerville",
+     "minutes": 240,
+     "cost": 30,
+     "stops": [
+      {
+       "name": "Prospect Hill Monument",
+       "address": "Munroe St, Somerville, MA",
+       "latitude": 42.38172,
+       "longitude": -71.09349,
+       "travel": null,
+       "note": "Tower shuts when it's cold but the overlook has benches",
+       "photo": "Prospect Hill Monument - Somerville, MA - DSC03320.JPG"
+      },
+      {
+       "name": "Bow Market",
+       "address": "1 Bow Market Way, Somerville, MA",
+       "latitude": 42.381,
+       "longitude": -71.09802,
+       "travel": "walk",
+       "note": "Hot Box does bar pizza from 5 on Tuesdays. Plenty of other food if you're early.",
+       "photo": null
+      },
+      {
+       "name": "Aeronaut Brewing Company",
+       "address": "14 Tyler St, Somerville, MA",
+       "latitude": 42.38198,
+       "longitude": -71.10624,
+       "travel": "walk",
+       "note": "Trivia is Tuesdays at 8, no cover",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "We came near the bottom at trivia and I still have two new numbers in my phone."
+      },
+      {
+       "verdict": "good",
+       "text": "Good Tuesday. Bring at least one person who knows music."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "lena",
+   "name": "Lena",
+   "bio": "Test account. Plans dates, hates tablecloths",
+   "days": [
+    {
+     "title": "Half a day around Coolidge Corner, Brookline",
+     "category": "arts_culture",
+     "neighborhood": "Coolidge Corner, Brookline",
+     "minutes": 240,
+     "cost": 40,
+     "stops": [
+      {
+       "name": "Brookline Booksmith",
+       "address": "279 Harvard St, Brookline, MA",
+       "latitude": 42.34266,
+       "longitude": -71.12174,
+       "travel": null,
+       "note": "Used Book Cellar is downstairs. Pick a book for each other, it kills the small talk.",
+       "photo": null
+      },
+      {
+       "name": "Coolidge Corner Theatre",
+       "address": "290 Harvard St, Brookline, MA",
+       "latitude": 42.34244,
+       "longitude": -71.1227,
+       "travel": "walk",
+       "note": "",
+       "photo": "Coolidge Corner Theater Marquee 2023 01.jpg"
+      },
+      {
+       "name": "Bar Lunette",
+       "address": "278A Harvard St, Brookline, MA",
+       "latitude": 42.34252,
+       "longitude": -71.12202,
+       "travel": "walk",
+       "note": "Tiny and packed most nights, so have a backup",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "First date and we never ran out of things to say. The book thing works."
+      },
+      {
+       "verdict": "good",
+       "text": "Film was great. The bar was full so we just walked around instead."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around South Boston",
+     "category": "outdoors",
+     "neighborhood": "South Boston",
+     "minutes": 270,
+     "cost": 95,
+     "stops": [
+      {
+       "name": "Dorchester Heights",
+       "address": "Thomas Park, South Boston, MA",
+       "latitude": 42.33287,
+       "longitude": -71.04578,
+       "travel": null,
+       "note": "",
+       "photo": "Dorchester Heights National Historic Site South Boston MA 01.jpg"
+      },
+      {
+       "name": "Moki Sauna",
+       "address": "385 Dorchester Ave, Boston, MA",
+       "latitude": 42.33453,
+       "longitude": -71.05803,
+       "travel": "walk",
+       "note": "Bring a swimsuit and a water bottle. Towel and sandals are included.",
+       "photo": null
+      },
+      {
+       "name": "Cafe Polonia",
+       "address": "611 Dorchester Ave, Boston, MA",
+       "latitude": 42.3288,
+       "longitude": -71.05709,
+       "travel": "walk",
+       "note": "Mains come with soup or salad. Get the pickle soup.",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Did this for our anniversary in January. Cold plunge, then dumplings. Perfect."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "The cold plunge is not my idea of romance. Dinner was lovely though."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "quinn",
+   "name": "Quinn",
+   "bio": "Test account. Solo days, winter person",
+   "days": [
+    {
+     "title": "A couple of hours around Beacon Hill and Back Bay",
+     "category": "outdoors",
+     "neighborhood": "Beacon Hill and Back Bay",
+     "minutes": 165,
+     "cost": 42,
+     "stops": [
+      {
+       "name": "Boston Common Frog Pond",
+       "address": "Boston Common, Boston, MA",
+       "latitude": 42.35609,
+       "longitude": -71.06571,
+       "travel": null,
+       "note": "Skate as long as you like in winter, but once you leave the gates you pay again",
+       "photo": "Boston Common Frog Pond - IMG 8279.JPG"
+      },
+      {
+       "name": "Boston Public Garden",
+       "address": "4 Charles St, Boston, MA",
+       "latitude": 42.35409,
+       "longitude": -71.07004,
+       "travel": "walk",
+       "note": "",
+       "photo": "Boston Common Lake April 2025.jpg"
+      },
+      {
+       "name": "L.A. Burdick",
+       "address": "220 Clarendon St, Boston, MA",
+       "latitude": 42.35111,
+       "longitude": -71.07557,
+       "travel": "walk",
+       "note": "",
+       "photo": "Boston (26) (49332050658).jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "My January cure. Bring your own skates if you have them, rental costs more than getting in."
+      },
+      {
+       "verdict": "good",
+       "text": "Fell twice, nobody cared. The hot chocolate is very rich, I could have split one."
+      }
+     ]
+    },
+    {
+     "title": "About an hour around Downtown Crossing",
+     "category": "shopping",
+     "neighborhood": "Downtown Crossing",
+     "minutes": 75,
+     "cost": 12,
+     "stops": [
+      {
+       "name": "Brattle Book Shop",
+       "address": "9 West St, Boston, MA",
+       "latitude": 42.35468,
+       "longitude": -71.06203,
+       "travel": null,
+       "note": "Shuts at 5:30, so do the outside lot first, then the two used floors",
+       "photo": "Brattle Book Shop.jpg"
+      },
+      {
+       "name": "Democracy Brewing",
+       "address": "35 Temple Pl, Boston, MA",
+       "latitude": 42.35511,
+       "longitude": -71.06206,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Exactly an hour, one paperback, one beer. Better than going straight home."
+      },
+      {
+       "verdict": "good",
+       "text": "I got out of work late and only had ten minutes with the books."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Back Bay",
+     "category": "arts_culture",
+     "neighborhood": "Back Bay",
+     "minutes": 240,
+     "cost": 30,
+     "stops": [
+      {
+       "name": "Boston Public Library, Central Library",
+       "address": "700 Boylston St, Boston, MA",
+       "latitude": 42.34907,
+       "longitude": -71.07817,
+       "travel": null,
+       "note": "Open till 8 Monday to Thursday, so you can read right up to the concert",
+       "photo": "Boston Library eb1.jpg"
+      },
+      {
+       "name": "Symphony Hall",
+       "address": "301 Massachusetts Ave, Boston, MA",
+       "latitude": 42.34284,
+       "longitude": -71.08568,
+       "travel": "train",
+       "note": "Under 40? Some concerts are $30 with the code under40. Bring ID.",
+       "photo": "Symphony Hall front view.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Went alone on a Thursday and loved not having to talk about it after."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Beautiful room, but I got restless. I am more of a loud gig person."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "marisol",
+   "name": "Marisol",
+   "bio": "Test account. Vintage racks and used books",
+   "days": [
+    {
+     "title": "Half a day around Jamaica Plain",
+     "category": "shopping",
+     "neighborhood": "Jamaica Plain",
+     "minutes": 180,
+     "cost": 45,
+     "stops": [
+      {
+       "name": "Monumental Market",
+       "address": "36 South St, Jamaica Plain, MA",
+       "latitude": 42.30837,
+       "longitude": -71.11537,
+       "travel": null,
+       "note": "The whole bakery is nut-free, and they sell records too",
+       "photo": null
+      },
+      {
+       "name": "40 South Street",
+       "address": "40 South St, Jamaica Plain, MA",
+       "latitude": 42.30828,
+       "longitude": -71.11536,
+       "travel": "walk",
+       "note": "Go to the back room for the old jeans and corduroys",
+       "photo": null
+      },
+      {
+       "name": "Papercuts Bookshop",
+       "address": "60 South St, Jamaica Plain, MA",
+       "latitude": 42.30759,
+       "longitude": -71.11532,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Diversity Consignment",
+       "address": "713 Centre St, Jamaica Plain, MA",
+       "latitude": 42.31135,
+       "longitude": -71.11469,
+       "travel": "walk",
+       "note": "Two floors. Records and decor in there too, not just clothes",
+       "photo": null
+      },
+      {
+       "name": "Jamaica Pond",
+       "address": "Jamaicaway, Jamaica Plain, MA",
+       "latitude": 42.31768,
+       "longitude": -71.1203,
+       "travel": "walk",
+       "note": "",
+       "photo": "Jamaica-pond-3.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Tried on six pairs of jeans, bought none, still had a great time."
+      },
+      {
+       "verdict": "good",
+       "text": "I ran out of steam by the last shop. The pond walk fixed that."
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around Cambridge",
+     "category": "affordable",
+     "neighborhood": "Cambridge",
+     "minutes": 150,
+     "cost": 30,
+     "stops": [
+      {
+       "name": "Michette",
+       "address": "305 Webster Ave, Cambridge, MA",
+       "latitude": 42.37363,
+       "longitude": -71.09436,
+       "travel": null,
+       "note": "This one has seats. Get the breakfast focaccia with egg and bacon",
+       "photo": null
+      },
+      {
+       "name": "The Garment District",
+       "address": "200 Broadway, Cambridge, MA",
+       "latitude": 42.36592,
+       "longitude": -71.09293,
+       "travel": "bike",
+       "note": "Bottom floor is clothes by the pound, $2 a pound. Dig deep",
+       "photo": null
+      },
+      {
+       "name": "MIT Press Bookstore",
+       "address": "314 Main St, Cambridge, MA",
+       "latitude": 42.36223,
+       "longitude": -71.08653,
+       "travel": "bike",
+       "note": "",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "good",
+       "text": "The pile takes patience. I left with one good sweater."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Pastry was lovely. Digging through a heap of clothes is just not my thing."
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around Beacon Hill",
+     "category": "shopping",
+     "neighborhood": "Beacon Hill",
+     "minutes": 150,
+     "cost": 40,
+     "stops": [
+      {
+       "name": "Brick Street Bagels",
+       "address": "160 Charles St, Boston, MA",
+       "latitude": 42.36007,
+       "longitude": -71.07094,
+       "travel": null,
+       "note": "Dill pickle schmear. They do gluten-free bagels too",
+       "photo": null
+      },
+      {
+       "name": "Covet",
+       "address": "109 Charles St, Boston, MA",
+       "latitude": 42.35929,
+       "longitude": -71.07053,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Vintage Taste",
+       "address": "100 Charles St, Boston, MA",
+       "latitude": 42.35911,
+       "longitude": -71.0705,
+       "travel": "walk",
+       "note": "Designer stuff, so I mostly look. Closed Sundays",
+       "photo": null
+      },
+      {
+       "name": "Beacon Hill Books & Cafe",
+       "address": "71 Charles St, Boston, MA",
+       "latitude": 42.3582,
+       "longitude": -71.07033,
+       "travel": "walk",
+       "note": "Five floors in an old townhouse. Look for the reading nooks",
+       "photo": null
+      },
+      {
+       "name": "Boston Public Garden",
+       "address": "4 Charles St, Boston, MA",
+       "latitude": 42.35409,
+       "longitude": -71.07004,
+       "travel": "walk",
+       "note": "",
+       "photo": "Boston Common Lake April 2025.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Nice slow morning with a friend. The bookshop took up most of it."
+      },
+      {
+       "verdict": "good",
+       "text": "Fun to browse, but the clothes were out of my budget."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "femi",
+   "name": "Femi",
+   "bio": "Test account. Records, coffee, no hurry",
+   "days": [
+    {
+     "title": "Half a day around Cambridge",
+     "category": "arts_culture",
+     "neighborhood": "Cambridge",
+     "minutes": 240,
+     "cost": 35,
+     "stops": [
+      {
+       "name": "Cheapo Records",
+       "address": "538 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.36431,
+       "longitude": -71.10227,
+       "travel": null,
+       "note": "Dollar records by the entrance, dance and house at the back",
+       "photo": null
+      },
+      {
+       "name": "Armageddon Shop",
+       "address": "12 Eliot St, Cambridge, MA",
+       "latitude": 42.37232,
+       "longitude": -71.12155,
+       "travel": "train",
+       "note": "This is the one for punk, hardcore and metal",
+       "photo": null
+      },
+      {
+       "name": "Brattle Theatre",
+       "address": "40 Brattle St, Cambridge, MA",
+       "latitude": 42.37353,
+       "longitude": -71.12148,
+       "travel": "walk",
+       "note": "Check the calendar first, some nights are double features",
+       "photo": "BrattleTheatreC.JPG"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Four records and an old movie. That's my ideal Saturday."
+      },
+      {
+       "verdict": "good",
+       "text": "I don't do metal so I waited outside for one stop. Film was worth it."
+      }
+     ]
+    },
+    {
+     "title": "Half a day around Davis Square",
+     "category": "arts_culture",
+     "neighborhood": "Davis Square",
+     "minutes": 210,
+     "cost": 30,
+     "stops": [
+      {
+       "name": "Stereo Jack's Records",
+       "address": "736 Broadway, Somerville, MA",
+       "latitude": 42.40028,
+       "longitude": -71.11383,
+       "travel": null,
+       "note": "New and used. They have CDs, cassettes and even 8-tracks",
+       "photo": null
+      },
+      {
+       "name": "Diesel Cafe",
+       "address": "257 Elm St, Somerville, MA",
+       "latitude": 42.39571,
+       "longitude": -71.12196,
+       "travel": "walk",
+       "note": "Pool table and an old dip photo booth in here",
+       "photo": null
+      },
+      {
+       "name": "Somerville Theatre",
+       "address": "55 Davis Sq, Somerville, MA",
+       "latitude": 42.39665,
+       "longitude": -71.12303,
+       "travel": "walk",
+       "note": "",
+       "photo": "Somerville Theatre detail.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Went for one record, lost an hour. The coffee stop was needed."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "samira",
+   "name": "Samira",
+   "bio": "Test account. Laptop, pastry, then shops",
+   "days": [
+    {
+     "title": "Half a day around Porter Square",
+     "category": "shopping",
+     "neighborhood": "Porter Square",
+     "minutes": 270,
+     "cost": 45,
+     "stops": [
+      {
+       "name": "Porter Square Books",
+       "address": "1815 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.38726,
+       "longitude": -71.11898,
+       "travel": null,
+       "note": "Page & Leaf cafe is inside. I read there before I look at the shelves",
+       "photo": null
+      },
+      {
+       "name": "Raspberry Beret",
+       "address": "2302 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.39513,
+       "longitude": -71.12795,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Big Dig Records",
+       "address": "2325 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.39587,
+       "longitude": -71.12825,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Harvard Art Museums",
+       "address": "32 Quincy St, Cambridge, MA",
+       "latitude": 42.3741,
+       "longitude": -71.11411,
+       "travel": "bus",
+       "note": "Free every day but closed Mondays. Sit in the courtyard",
+       "photo": "Fogg Art Museum - Harvard Art Museums (54941056523).jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Got my reading done first, then the shops felt like a reward."
+      },
+      {
+       "verdict": "good",
+       "text": "A lot for one afternoon. I'd save the museum for its own day."
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around Harvard Square",
+     "category": "shopping",
+     "neighborhood": "Harvard Square",
+     "minutes": 105,
+     "cost": 25,
+     "stops": [
+      {
+       "name": "Grolier Poetry Book Shop",
+       "address": "6 Plympton St, Cambridge, MA",
+       "latitude": 42.37241,
+       "longitude": -71.11645,
+       "travel": null,
+       "note": "All poetry. Ask the staff, they really know it",
+       "photo": "Grolerpoetybookshopaug2005.jpg"
+      },
+      {
+       "name": "Harvard Book Store",
+       "address": "1256 Massachusetts Ave, Cambridge, MA",
+       "latitude": 42.37254,
+       "longitude": -71.11636,
+       "travel": "walk",
+       "note": "Used books are downstairs, start there",
+       "photo": "Harvard Book Store.jpg"
+      },
+      {
+       "name": "Rodney's Bookstore",
+       "address": "23 Church St, Cambridge, MA",
+       "latitude": 42.3745,
+       "longitude": -71.1199,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "L.A. Burdick",
+       "address": "52 Brattle St, Cambridge, MA",
+       "latitude": 42.37443,
+       "longitude": -71.12207,
+       "travel": "walk",
+       "note": "Hot chocolate, and a chocolate mouse to take home",
+       "photo": null
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Did this on a rainy Sunday and never minded the weather."
+      },
+      {
+       "verdict": "not_for_me",
+       "text": "Three bookshops in a row is too many for me. Hot chocolate was great."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "colm",
+   "name": "Colm",
+   "bio": "Test account. Rainy Sundays, usually browsing",
+   "days": [
+    {
+     "title": "Half a day around Coolidge Corner",
+     "category": "shopping",
+     "neighborhood": "Coolidge Corner",
+     "minutes": 270,
+     "cost": 45,
+     "stops": [
+      {
+       "name": "Newbery Street Cafe",
+       "address": "240 Harvard St, Brookline, MA",
+       "latitude": 42.34127,
+       "longitude": -71.12123,
+       "travel": null,
+       "note": "Salt bread and a pour-over. The beans are Thai",
+       "photo": null
+      },
+      {
+       "name": "Brookline Booksmith",
+       "address": "279 Harvard St, Brookline, MA",
+       "latitude": 42.34266,
+       "longitude": -71.12174,
+       "travel": "walk",
+       "note": "Go straight to the Used Book Cellar",
+       "photo": null
+      },
+      {
+       "name": "Village Vinyl & Hi-Fi",
+       "address": "307 Harvard St, Brookline, MA",
+       "latitude": 42.34329,
+       "longitude": -71.12285,
+       "travel": "walk",
+       "note": "They fix up and sell old turntables and speakers too",
+       "photo": null
+      },
+      {
+       "name": "Coolidge Corner Theatre",
+       "address": "290 Harvard St, Brookline, MA",
+       "latitude": 42.34244,
+       "longitude": -71.1227,
+       "travel": "walk",
+       "note": "",
+       "photo": "Coolidge Corner Theater Marquee 2023 01.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "It poured all day and we barely noticed. Everything is on one street."
+      },
+      {
+       "verdict": "good",
+       "text": "The salt bread was the best part. Skip the film if you're short on time."
+      }
+     ]
+    },
+    {
+     "title": "A couple of hours around Roslindale",
+     "category": "affordable",
+     "neighborhood": "Roslindale",
+     "minutes": 165,
+     "cost": 20,
+     "stops": [
+      {
+       "name": "The Square Root",
+       "address": "2 Corinth St, Roslindale, MA",
+       "latitude": 42.28677,
+       "longitude": -71.13056,
+       "travel": null,
+       "note": "Coffee by day, live music on Friday and Saturday nights",
+       "photo": null
+      },
+      {
+       "name": "The Thrift Shop of Boston",
+       "address": "33 Corinth St, Roslindale, MA",
+       "latitude": 42.28601,
+       "longitude": -71.12967,
+       "travel": "walk",
+       "note": "They sell furniture as well. Closed Sundays",
+       "photo": null
+      },
+      {
+       "name": "Rozzie Bound Co-op",
+       "address": "739 South St, Roslindale, MA",
+       "latitude": 42.28704,
+       "longitude": -71.12882,
+       "travel": "walk",
+       "note": "",
+       "photo": null
+      },
+      {
+       "name": "Peters Hill, Arnold Arboretum",
+       "address": "Peters Hill Gate, Walter St, Roslindale, MA",
+       "latitude": 42.29349,
+       "longitude": -71.12792,
+       "travel": "walk",
+       "note": "You can see the skyline from the top, even in winter",
+       "photo": "Boston Skyline from Peters Hill Arnold Arboretum 1.jpg"
+      }
+     ],
+     "reviews": [
+      {
+       "verdict": "again",
+       "text": "Bought a novel and a lamp, then carried the lamp up a hill."
+      },
+      {
+       "verdict": "good",
+       "text": "Small and quiet. The hill was windy but I'm glad we went up."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

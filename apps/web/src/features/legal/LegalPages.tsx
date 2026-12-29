@@ -42,6 +42,10 @@ export function PrivacyPage() {
           private to you, except finished trails can appear on your profile and to people who follow you.
         </li>
         <li>
+          <b>The launch list:</b> if you leave your email on our home page, we keep that address and when you left it. We
+          use it once, to tell you the iPhone app is out, and then delete it. Contact the team to be removed sooner.
+        </li>
+        <li>
           <b>Reports</b> you send about content, so our team can review them.
         </li>
       </ul>

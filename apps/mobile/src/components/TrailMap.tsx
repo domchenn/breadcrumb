@@ -5,7 +5,7 @@
  * without a real route get no line: never straight lines (PRD §5.5). `showsUser` shows your
  * blue dot, read on the phone only and never stored. Renders nothing without coordinates.
  * Zooms again when the stops change. Used by TrailPage and Make (still, on the page; full
- * screen when tapped), and for saved places (`numbered` off, pins open the place).
+ * screen when tapped) and PlaceSheet (one place, `numbered` off).
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
@@ -57,7 +57,6 @@ export function TrailMap({
   interactive = true,
   names = true,
   numbered = true,
-  onPressStop,
 }: {
   stops: MapStop[]
   /** Real walking, cycling and driving routes, keyed by the stop they arrive at. */
@@ -69,10 +68,8 @@ export function TrailMap({
   interactive?: boolean
   /** False for numbers only, where a list beside the map names the stops. */
   names?: boolean
-  /** False for places on their own, which have no order. */
+  /** False for a single place, which has no order. */
   numbered?: boolean
-  /** Tapping a pin; gets the stop's id. */
-  onPressStop?: (id: string) => void
 }) {
   const ref = useRef<MapView>(null)
   const pins = useMemo(() => mappableStops(stops), [stops])
@@ -112,7 +109,7 @@ export function TrailMap({
       zoomEnabled={interactive}
       rotateEnabled={interactive}
       pitchEnabled={false}
-      accessibilityLabel={numbered ? "Map of the itinerary's stops, numbered in order" : 'Map of places'}
+      accessibilityLabel={numbered ? "Map of the itinerary's stops, numbered in order" : 'Map of the place'}
     >
       {stops.map((stop) => {
         const route = routes[stop.id]
@@ -130,7 +127,7 @@ export function TrailMap({
         ) : null
         return (
           // Keyed by what it draws, since a still marker only draws once.
-          <Marker key={`${pin.id}-${pin.number}-${above}`} coordinate={pin.coordinate} tracksViewChanges={false} onPress={onPressStop && (() => onPressStop(pin.id))}>
+          <Marker key={`${pin.id}-${pin.number}-${above}`} coordinate={pin.coordinate} tracksViewChanges={false}>
             <View collapsable={false} style={styles.marker} accessibilityLabel={numbered ? `Stop ${pin.number}, ${pin.name}` : pin.name}>
               <View style={[styles.labelSlot, styles.labelTop]}>{above ? label : null}</View>
               <View style={styles.pin}>

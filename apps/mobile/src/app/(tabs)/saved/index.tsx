@@ -3,8 +3,7 @@
  * tabs you can also swipe between, each with its own list. Itineraries are written like
  * Home's days ("Jules went to Rowes Wharf, the Harborwalk, then the ICA", with places you
  * saved in orange) and the day you saved them (features/saved/ItinerariesTab). Places are
- * single places, as a list or a map (features/saved/PlacesTab); while the map shows, you
- * can't swipe between tabs, so dragging moves the map. What you did and made is on You.
+ * single places (features/saved/PlacesTab). What you did and made is on You.
  */
 import { useRef, useState, type ComponentRef } from 'react'
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
@@ -44,7 +43,6 @@ function SavedView() {
   const { width } = useWindowDimensions()
   const places = useSavedPlaces()
   const [page, setPage] = useState(0)
-  const [mapped, setMapped] = useState(false)
   const pager = useRef<ComponentRef<typeof ScrollView>>(null)
 
   const goTo = (next: number) => {
@@ -76,7 +74,6 @@ function SavedView() {
         ref={pager}
         horizontal
         pagingEnabled
-        scrollEnabled={!(page === 1 && mapped && places.places?.length)}
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
         style={styles.flex}
@@ -85,7 +82,7 @@ function SavedView() {
           <ItinerariesTab isSavedPlace={(place) => places.find(place) !== null} />
         </View>
         <View style={{ width }}>
-          <PlacesTab saved={places} mapped={mapped} onMapped={setMapped} />
+          <PlacesTab saved={places} />
         </View>
       </ScrollView>
     </View>

@@ -1,7 +1,7 @@
 /**
  * One saved place: where it is on a map, its address, Apple Maps / Google Maps, the
  * itineraries that go there (from usePlaceItineraries), and Remove. Opened from Saved's
- * Places tab, from its list or its map.
+ * Places tab.
  */
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'

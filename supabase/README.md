@@ -97,6 +97,6 @@ Additional migrations already present at M00:
 | `20261122130147_seed_more_researched_trails` | Additional researched demo content |
 | `20261122133657_add_custom_trail_category` | Custom category and save_trail support |
 
-Later migrations describe themselves in their header comments. Latest: `20261228020000_add_saved_places` (`saved_places`: single places a person keeps for later, private to them; Saved → Places).
+Later migrations describe themselves in their header comments. Latest: `20261229030000_add_app_waitlist` (`private.app_waitlist` and `join_waitlist()`: emails left on the landing page, readable only in the dashboard). Before it: `20261228020000_add_saved_places` (`saved_places`: single places a person keeps for later, private to them; Saved → Places).
 
 At M00 there were 21 migration files and 18 pgTAP test files. See [M00 baseline](../docs/refactor/BASELINE.md) for local ledger drift. Add a row when adding a migration. Applied history must be verified per environment; `npm run db:status` queries the linked remote, so inspect the intended target first.

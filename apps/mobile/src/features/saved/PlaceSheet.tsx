@@ -1,9 +1,8 @@
 /**
- * One saved place: where it is on a map, its address, itineraries that go there (real
- * ones, from the feed, matched by lib/samePlace), Apple Maps / Google Maps, and Remove.
- * Opened from Saved's Places tab.
+ * One saved place: where it is on a map, its address, Apple Maps / Google Maps, the
+ * itineraries that go there (from usePlaceItineraries), and Remove. Opened from Saved's
+ * Places tab, from its list or its map.
  */
-import { useEffect, useState } from 'react'
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { ChevronRight } from 'lucide-react-native'
@@ -13,37 +12,22 @@ import { Button } from '@/components/Button'
 import { TrailMap } from '@/components/TrailMap'
 import { firstName } from '@/features/explore/HomePost'
 import { kindLabel } from '@/features/make/placeKinds'
-import { api } from '@/lib/api'
 import { placeLink } from '@/lib/mapsLinks'
-import { samePlace } from '@/lib/samePlace'
 import { colors, display, fonts } from '@/theme/tokens'
 
 /** "Tatte, Public Garden, then the ICA". */
 const stopNames = (trail: FeedTrail) => trail.places.map((p, i, all) => (i === 0 ? '' : i === all.length - 1 ? ', then ' : ', ') + p.name).join('')
 
-export function PlaceSheet({ place, onRemove, onClose }: { place: SavedPlace | null; onRemove: (place: SavedPlace) => void; onClose: () => void }) {
+export function PlaceSheet({ place, trails, onRemove, onClose }: { place: SavedPlace | null; trails: FeedTrail[]; onRemove: (place: SavedPlace) => void; onClose: () => void }) {
   return (
     <Modal visible={place !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      {place ? <Sheet place={place} onRemove={onRemove} onClose={onClose} /> : null}
+      {place ? <Sheet place={place} trails={trails} onRemove={onRemove} onClose={onClose} /> : null}
     </Modal>
   )
 }
 
-function Sheet({ place, onRemove, onClose }: { place: SavedPlace; onRemove: (place: SavedPlace) => void; onClose: () => void }) {
+function Sheet({ place, trails, onRemove, onClose }: { place: SavedPlace; trails: FeedTrail[]; onRemove: (place: SavedPlace) => void; onClose: () => void }) {
   const router = useRouter()
-  const [trails, setTrails] = useState<FeedTrail[]>([])
-
-  useEffect(() => {
-    let cancelled = false
-    api?.getTrails({}).then(
-      (list) => !cancelled && setTrails(list.filter((t) => t.places.some((p) => samePlace(p, place)))),
-      () => undefined,
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [place])
-
   const line = [kindLabel(place.kind), place.address || place.neighborhood].filter(Boolean).join(' · ')
   return (
     <View style={styles.screen}>
@@ -76,7 +60,7 @@ function Sheet({ place, onRemove, onClose }: { place: SavedPlace; onRemove: (pla
             <AppText style={styles.label} accessibilityRole="header">
               Itineraries that go here
             </AppText>
-            {trails.slice(0, 5).map((t) => (
+            {trails.map((t) => (
               <Pressable
                 key={t.id}
                 accessibilityRole="link"

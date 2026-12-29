@@ -1,6 +1,7 @@
 /**
  * Saved's Itineraries tab (canvas board "Saved"): who, "Jules went to A, B, then C" with
- * places you saved in orange, and the day you saved it, newest first; the bookmark
+ * places you saved in orange, then its neighborhood, length and the day you saved it,
+ * newest first. The team's own show the Breadcrumb logo instead of a face. The bookmark
  * unsaves. One you've started says so and has no bookmark, since unsaving would end it.
  * From GET /v1/me/saved-trails; an older API sends only the first and last stops, so the
  * ones between are counted instead of named. Used by the Saved screen.
@@ -11,6 +12,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { Bookmark } from 'lucide-react-native'
 import type { SavedTrail } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
+import { CrumbMark } from '@/components/Logo'
 import { Avatar } from '@/components/PersonRow'
 import { StateView } from '@/components/StateView'
 import { firstName } from '@/features/explore/HomePost'
@@ -18,7 +20,7 @@ import { api } from '@/lib/api'
 import { tapLight } from '@/lib/haptics'
 import type { Spot } from '@/lib/samePlace'
 import { useSession } from '@/lib/session'
-import { dayLabel } from '@/lib/trailFormat'
+import { dayLabel, formatMinutes } from '@/lib/trailFormat'
 import { colors } from '@/theme/tokens'
 import { savedStyles } from './savedStyles'
 
@@ -116,12 +118,19 @@ function SavedItinerary({ trail, isSavedPlace, onUnsave }: { trail: SavedTrail; 
   const team = trail.isCurated ?? creator?.username === 'breadcrumb'
   const who = person && !team ? (creator!.id !== undefined && creator!.id === me ? 'You' : firstName(person)) : null
   const day = started ? 'Started' : savedDay(trail.updatedAt)
-  const label = `${who && stops.length > 0 ? `${who} went to ` : ''}${stops.map((s) => s.text).join(', ') || trail.title}. ${day}`
+  const line = [trail.neighborhood, trail.estimatedMinutes ? `${trail.neighborhood ? 'about' : 'About'} ${formatMinutes(trail.estimatedMinutes)}` : null, day].filter(Boolean).join(' · ')
+  const label = `${who && stops.length > 0 ? `${who} went to ` : ''}${stops.map((s) => s.text).join(', ') || trail.title}. ${line}`
 
   return (
     <View style={savedStyles.row}>
       <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={() => router.push(`/trail/${trail.id}`)} style={({ pressed }) => [styles.main, pressed && savedStyles.pressed]}>
-        <Avatar person={person ?? { username: 'Breadcrumb', display_name: null }} size={40} />
+        {team || !person ? (
+          <View style={styles.logo}>
+            <CrumbMark size={22} />
+          </View>
+        ) : (
+          <Avatar person={person} size={40} />
+        )}
         <View style={savedStyles.body}>
           <AppText style={savedStyles.name}>
             {stops.length === 0 ? trail.title : who ? `${who} went to ` : ''}
@@ -132,7 +141,7 @@ function SavedItinerary({ trail, isSavedPlace, onUnsave }: { trail: SavedTrail; 
               </AppText>
             ))}
           </AppText>
-          <AppText style={savedStyles.line}>{day}</AppText>
+          <AppText style={savedStyles.line}>{line}</AppText>
         </View>
       </Pressable>
       {started ? null : (
@@ -146,5 +155,6 @@ function SavedItinerary({ trail, isSavedPlace, onUnsave }: { trail: SavedTrail; 
 
 const styles = StyleSheet.create({
   main: { flex: 1, flexDirection: 'row', gap: 12 },
+  logo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.crumbTint, alignItems: 'center', justifyContent: 'center' },
   hit: { color: colors.crumbStrong },
 })

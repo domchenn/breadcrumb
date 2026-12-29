@@ -473,6 +473,9 @@ Status: owner request: "update the saved section with saved itineraries, and ind
 - **API:** GET /v1/me/saved-trails also sends every stop, the creator's id, name and photo, and whether it's the team's own (additive). With an older API the stops between the first and last are counted, not named.
 - **Saving a place:** the bookmark beside a stop's name on an itinerary, or Add a place in the Places tab (Apple's search, or your own place without a pin). The itinerary's own Save is unchanged.
 - **A saved place** opens to a map, its address, Apple Maps / Google Maps, and real itineraries that go there.
+- **Places is a list or a map** (owner, same day): Home's Map pill switches to a map of only your saved places, and back; tapping a pin opens the place. Places without a location are counted, not guessed. You can't swipe between the tabs while the map shows.
+- **Which itineraries go to a saved place** shows under its name ("On Jules’s itinerary", "On 3 itineraries") and is listed when you open it. Matched on the phone against the feed by name and distance, so it only covers published itineraries you're allowed to see.
+- **Each saved itinerary** also says its neighborhood and length, and the team's own show the Breadcrumb logo.
 - **Make** suggests your saved places first when nothing is added yet, then those within a mile and a half of your last stop, as "You saved this".
 - **Data:** new table `saved_places` (additive), private to its owner by RLS, removed with the account. It copies the place's details because stops are replaced whenever their itinerary is saved. It never stores where you are. The same name at the same spot can't be saved twice.
 - **Not included:** named lists ("Date ideas", "Boston list"), and Home or Search highlighting itineraries that include a place you saved.

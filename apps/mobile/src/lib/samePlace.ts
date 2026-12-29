@@ -11,7 +11,7 @@ export type Spot = { name: string; latitude: number | null; longitude: number | 
 export const SAME_MILES = 0.15
 
 /** "Trident Booksellers & Café" and "… and Cafe" are one name. */
-const norm = (name: string) =>
+export const nameKey = (name: string) =>
   name
     .normalize('NFD')
     .toLowerCase()
@@ -24,4 +24,4 @@ export function milesApart(a: Spot, b: Spot): number | null {
   return milesBetween({ latitude: a.latitude, longitude: a.longitude }, { latitude: b.latitude, longitude: b.longitude })
 }
 
-export const samePlace = (a: Spot, b: Spot) => norm(a.name) === norm(b.name) && (milesApart(a, b) ?? 0) <= SAME_MILES
+export const samePlace = (a: Spot, b: Spot) => nameKey(a.name) === nameKey(b.name) && (milesApart(a, b) ?? 0) <= SAME_MILES

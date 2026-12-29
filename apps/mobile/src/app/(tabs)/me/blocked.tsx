@@ -37,7 +37,7 @@ export default function BlockedPeopleScreen() {
 
   function confirmUnblock(person: Person) {
     const name = personName(person)
-    Alert.alert(`Unblock ${name}?`, 'You’ll be able to see each other’s profiles and trails again.', [
+    Alert.alert(`Unblock ${name}?`, 'You’ll be able to see each other’s profiles and itineraries again.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Unblock',

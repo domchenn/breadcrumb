@@ -34,6 +34,7 @@ import { whoseItinerary } from '@/features/trail/RemixRows'
 import { pickPhotos } from '@/features/trail/useTrailPhotos'
 import { api } from '@/lib/api'
 import { tapLight, tapSuccess } from '@/lib/haptics'
+import { usePreferences } from '@/lib/preferences'
 import { useSession } from '@/lib/session'
 import { formatMinutes, outingLabel } from '@/lib/trailFormat'
 import { useStopRoutes } from '@/lib/travelRoutes'
@@ -95,6 +96,7 @@ async function loadForRemix(id: string, userId: string): Promise<Load> {
 export default function MakeScreen() {
   const { id, remix } = useLocalSearchParams<{ id?: string; remix?: string }>()
   const { session } = useSession()
+  const { prefs } = usePreferences()
   const router = useRouter()
   const userId = session?.user.id ?? null
   const [load, setLoad] = useState<{ key: string; value: Load } | null>(null)
@@ -122,11 +124,14 @@ export default function MakeScreen() {
       </Closable>
     )
   }
-  if (!id && !remix) return <TrailMaker key={key} initial={emptyDraft()} editing={null} remixing={null} />
+  // New ones and remixes start with who you picked in Settings; wait for it, so they never start more public.
+  if (!id && !prefs) return <Closable><StateView kind="loading" /></Closable>
+  if (!id && !remix) return <TrailMaker key={key} initial={{ ...emptyDraft(), visibility: prefs!.visibility }} editing={null} remixing={null} />
   const current = load?.key === key ? load.value : { status: 'loading' as const }
   if (current.status === 'loading') return <Closable><StateView kind="loading" /></Closable>
   if (current.status === 'error') return <Closable><StateView kind="message" title={id ? 'Can’t edit this itinerary' : 'Can’t remix this itinerary'} body={current.message} /></Closable>
-  return <TrailMaker key={key} initial={current.draft} editing={current.editing} remixing={current.remixing} />
+  const start = current.remixing ? { ...current.draft, visibility: prefs!.visibility } : current.draft
+  return <TrailMaker key={key} initial={start} editing={current.editing} remixing={current.remixing} />
 }
 
 /** A full-screen state with the board's round close button, since Make has no header. */
@@ -147,10 +152,12 @@ function Closable({ children }: { children: ReactNode }) {
 const draftHeading = (draft: TrailDraft, minutes: number | null) =>
   outingLabel(minutes, draft.stops[0]?.neighborhood ?? null, draft.stops.length).slice(0, 120)
 
-function TrailMaker({ initial, editing, remixing }: { initial: TrailDraft; editing: Editing | null; remixing: Remixing | null }) {
+function TrailMaker({ initial: given, editing, remixing }: { initial: TrailDraft; editing: Editing | null; remixing: Remixing | null }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const userId = useSession().session?.user.id ?? null
+  /** What it opened with, to tell whether anything changed. */
+  const [initial] = useState(given)
   const [draft, setDraft] = useState(initial)
   const [busy, setBusy] = useState<'draft' | 'published' | 'unpublish' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -530,7 +537,7 @@ function TrailMaker({ initial, editing, remixing }: { initial: TrailDraft; editi
           summary={summary}
           onMyTrails={() => {
             router.back()
-            router.navigate('/me?tab=itineraries')
+            router.navigate('/me?tab=made')
           }}
           onDone={() => router.back()}
         />

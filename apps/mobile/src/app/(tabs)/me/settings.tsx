@@ -1,26 +1,31 @@
 /**
- * Settings, opened from the gear on You: who you're logged in as, Edit profile (the
- * onboarding screen), Log out, the privacy policy and terms (on the website), and
- * Delete account (DELETE /v1/me, after two confirmations): removes the account and
- * everything linked to it, as the website does. Privacy: the private-account switch
- * (PUT /v1/me/privacy), "Let friends find me from their contacts" (PUT
- * /v1/me/contact-finding; on by default), Close friends and Blocked people. Logging out
- * or deleting the account lands on the welcome (the root layout switches by itself).
+ * Settings (owner's board "Settings"), opened from the gear on You: headings with rows
+ * divided by hairlines (features/settings/SettingsRows). Who sees new itineraries and the
+ * maps app are kept on this phone (lib/preferences); private account, contact finding,
+ * close friends and blocks are on the account. Delete account (DELETE /v1/me) asks twice.
+ * Logging out or deleting lands on the welcome (the root layout switches by itself). The
+ * board's "Tell me when" isn't here: the app has no notifications yet.
  */
-import { useEffect, useState } from 'react'
-import { Alert, Linking, ScrollView, StyleSheet, Switch, View } from 'react-native'
-import { Stack, useRouter } from 'expo-router'
+import { useCallback, useEffect, useState } from 'react'
+import { Alert, Linking, ScrollView, StyleSheet } from 'react-native'
+import Constants from 'expo-constants'
+import { Stack, useFocusEffect, useRouter } from 'expo-router'
 import { AppText } from '@/components/AppText'
-import { Button } from '@/components/Button'
+import { VISIBILITY_CHOICES } from '@/features/make/OptionsSheet'
+import { chooseOne, SettingRow, SettingsSection, SettingSwitch } from '@/features/settings/SettingsRows'
 import { api } from '@/lib/api'
 import { config } from '@/lib/config'
+import { MAPS_APPS } from '@/lib/mapsLinks'
+import { forgetPreferences, usePreferences, type Preferences } from '@/lib/preferences'
 import { useSession } from '@/lib/session'
-import { colors, fonts, text } from '@/theme/tokens'
+import { colors, display, fonts } from '@/theme/tokens'
 
 export default function SettingsScreen() {
   const { session, signOut } = useSession()
   const router = useRouter()
+  const { prefs, change } = usePreferences()
   const [deleting, setDeleting] = useState(false)
+  const [closeCount, setCloseCount] = useState<number | null>(null)
   const userId = session?.user.id ?? null
   // Whether your account is private (null while loading).
   const [isPrivate, setIsPrivate] = useState<{ userId: string; value: boolean } | null>(null)
@@ -45,6 +50,20 @@ export default function SettingsScreen() {
     }
   }, [userId])
 
+  // Again on the way back from Close friends, where it changes.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false
+      api?.getCloseFriendIds().then(
+        (ids) => !cancelled && setCloseCount(ids.length),
+        () => undefined,
+      )
+      return () => {
+        cancelled = true
+      }
+    }, []),
+  )
+
   async function changePrivate(value: boolean) {
     if (!api || !userId) return
     setIsPrivate({ userId, value })
@@ -67,6 +86,13 @@ export default function SettingsScreen() {
     }
   }
 
+  function confirmLogOut() {
+    Alert.alert('Log out?', undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log out', style: 'destructive', onPress: () => void signOut() },
+    ])
+  }
+
   async function deleteAccount() {
     if (!api) return
     setDeleting(true)
@@ -77,15 +103,16 @@ export default function SettingsScreen() {
       Alert.alert('Couldn’t delete your account', 'Check your connection and try again.')
       return
     }
+    if (userId) await forgetPreferences(userId)
     // The account is gone; clear the session on the phone (its token no longer works anyway).
     await signOut().catch(() => undefined)
-    Alert.alert('Your account is deleted', 'Your trails, progress, photos and reviews are gone.')
+    Alert.alert('Your account is deleted', 'Your itineraries, progress, photos and reviews are gone.')
   }
 
   function confirmDelete() {
     Alert.alert(
       'Delete your account?',
-      'This removes your profile, the trails you made, your progress, photos and reviews. It can’t be undone.',
+      'This removes your profile, the itineraries you made, your progress, photos and reviews. It can’t be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -101,83 +128,80 @@ export default function SettingsScreen() {
     )
   }
 
+  const visibility = prefs?.visibility ?? null
+  // A private account's itineraries only reach friends, whatever they're set to.
+  const audience = visibility === null ? undefined : visibility === 'public' && privateNow ? 'Friends' : VISIBILITY_CHOICES.find((v) => v.value === visibility)?.label
+  const save = (patch: Partial<Preferences>) =>
+    void change(patch).catch(() => Alert.alert('Couldn’t save that', 'Try again in a moment.'))
+  const providers = (session?.user.app_metadata.providers ?? []) as string[]
+
   return (
     <ScrollView contentContainerStyle={styles.screen}>
-      <Stack.Screen options={{ title: 'Settings', headerBackTitle: 'You' }} />
-      {session?.user.email ? (
-        <View style={styles.group}>
-          <AppText style={styles.label}>Logged in as</AppText>
-          <AppText style={styles.value}>{session.user.email}</AppText>
-        </View>
-      ) : null}
+      <Stack.Screen options={{ title: 'Settings', headerTitle: '', headerBackButtonDisplayMode: 'minimal', headerTintColor: colors.ink }} />
+      <AppText style={styles.title} accessibilityRole="header">
+        Settings
+      </AppText>
 
-      <View style={styles.actions}>
-        <Button label="Edit profile" variant="secondary" onPress={() => router.push('/onboarding')} />
-        <Button
-          label="Log out"
-          variant="ghost"
-          onPress={() => void signOut()}
+      <SettingsSection title="Your itineraries">
+        <SettingRow
+          label="Who can see new ones"
+          value={audience}
+          onPress={prefs ? () => chooseOne('Who can see new itineraries', VISIBILITY_CHOICES, (value) => save({ visibility: value })) : undefined}
         />
-      </View>
+        <SettingRow
+          label="Open stops in"
+          value={MAPS_APPS.find((a) => a.value === prefs?.mapsApp)?.label}
+          onPress={prefs ? () => chooseOne('Open stops in', MAPS_APPS, (value) => save({ mapsApp: value })) : undefined}
+        />
+      </SettingsSection>
 
-      <View style={styles.actions}>
-        <AppText style={styles.label}>About</AppText>
-        <Button label="Privacy policy" variant="ghost" onPress={() => void Linking.openURL(`${config.websiteUrl}/privacy`)} />
-        <Button label="Terms" variant="ghost" onPress={() => void Linking.openURL(`${config.websiteUrl}/terms`)} />
-      </View>
+      <SettingsSection title="Friends">
+        <SettingRow label="Close friends" value={closeCount === null ? undefined : String(closeCount)} opens onPress={() => router.push('/me/close-friends')} />
+        <SettingRow label="Find friends from contacts" opens onPress={() => router.push('/find-friends')} />
+      </SettingsSection>
 
-      {session ? (
-        <View style={styles.actions}>
-          <AppText style={styles.label}>Privacy</AppText>
-          <View style={styles.switchRow}>
-            <View style={styles.flex}>
-              <AppText style={styles.value}>Private account</AppText>
-              <AppText style={styles.hint}>Only friends (people you follow who follow you back) see your trails.</AppText>
-            </View>
-            <Switch
-              value={privateNow ?? false}
-              disabled={privateNow === null}
-              onValueChange={(v) => void changePrivate(v)}
-              trackColor={{ true: colors.crumbStrong, false: colors.lineStrong }}
-              accessibilityLabel="Private account"
-            />
-          </View>
-          <View style={styles.switchRow}>
-            <View style={styles.flex}>
-              <AppText style={styles.value}>Let friends find me from their contacts</AppText>
-              <AppText style={styles.hint}>People who have your email in their contacts see you under Find your friends.</AppText>
-            </View>
-            <Switch
-              value={findableNow ?? true}
-              disabled={findableNow === null}
-              onValueChange={(v) => void changeFindable(v)}
-              trackColor={{ true: colors.crumbStrong, false: colors.lineStrong }}
-              accessibilityLabel="Let friends find me from their contacts"
-            />
-          </View>
-          <Button label="Close friends" variant="ghost" onPress={() => router.push('/me/close-friends')} />
-          <Button label="Blocked people" variant="ghost" onPress={() => router.push('/me/blocked')} />
-        </View>
-      ) : null}
+      <SettingsSection title="Privacy">
+        <SettingSwitch
+          label="Private account"
+          hint="Only friends, people you follow who follow you back, see your itineraries."
+          value={privateNow}
+          onChange={(v) => void changePrivate(v)}
+        />
+        <SettingSwitch
+          label="Let friends find me"
+          hint="People who have your email in their contacts can find you."
+          value={findableNow}
+          onChange={(v) => void changeFindable(v)}
+        />
+        <SettingRow label="Blocked people" opens onPress={() => router.push('/me/blocked')} />
+        <SettingRow label="Location, photos and contacts" hint="Choose what Breadcrumb can use, in iPhone Settings." opens onPress={() => void Linking.openSettings()} />
+      </SettingsSection>
 
-      {session ? (
-        <View style={styles.actions}>
-          <AppText style={styles.label}>Account</AppText>
-          <Button label="Delete account" variant="secondary" busy={deleting} onPress={confirmDelete} />
-          <AppText style={styles.hint}>Deletes your account and everything linked to it. This can’t be undone.</AppText>
-        </View>
-      ) : null}
+      <SettingsSection title="Account">
+        <SettingRow label="Edit profile" opens onPress={() => router.push('/onboarding')} />
+        {session?.user.email ? <SettingRow label="Email" value={session.user.email} /> : null}
+        {providers.includes('email') ? <SettingRow label="Change password" opens onPress={() => router.push('/me/password')} /> : null}
+        {providers.includes('google') ? <SettingRow label="Log in with" value="Google" /> : null}
+      </SettingsSection>
+
+      <SettingsSection title="About">
+        <SettingRow label="Privacy policy" opens onPress={() => void Linking.openURL(`${config.websiteUrl}/privacy`)} />
+        <SettingRow label="Terms" opens onPress={() => void Linking.openURL(`${config.websiteUrl}/terms`)} />
+        {Constants.expoConfig?.version ? <SettingRow label="Version" value={Constants.expoConfig.version} /> : null}
+      </SettingsSection>
+
+      <SettingsSection>
+        <SettingRow label="Log out" onPress={confirmLogOut} />
+        <SettingRow label="Delete account" danger busy={deleting} onPress={confirmDelete} />
+      </SettingsSection>
+
+      <AppText style={styles.note}>Breadcrumb never tracks where you go. You add places yourself.</AppText>
     </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 16, gap: 28 },
-  group: { gap: 2 },
-  label: { fontFamily: fonts.medium, fontSize: text.sm, color: colors.muted },
-  value: { fontFamily: fonts.regular, fontSize: text.md, color: colors.ink },
-  actions: { gap: 10 },
-  hint: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.muted },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  flex: { flex: 1 },
+  screen: { paddingHorizontal: 20, paddingBottom: 140, gap: 30 },
+  title: { fontFamily: display.semibold, fontSize: 29, lineHeight: 38, letterSpacing: display.tracking(29), color: colors.ink },
+  note: { paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.lineStrong, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.ink2 },
 })

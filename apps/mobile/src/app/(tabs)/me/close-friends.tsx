@@ -1,7 +1,7 @@
 /**
  * Settings → Close friends: your friends (mutual follows, GET /v1/me/friends) with a
  * switch for each to put them on your close friends list (PUT / DELETE
- * /v1/me/close-friends/:id). Only you see the list; trails shared with "Close friends"
+ * /v1/me/close-friends/:id). Only you see the list; itineraries shared with "Close friends"
  * are visible to the people on it. Only friends can be added (the database checks).
  */
 import { useCallback, useState } from 'react'
@@ -69,7 +69,7 @@ export default function CloseFriendsScreen() {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <AppText variant="secondary" style={styles.intro}>
-              Trails you share with “Close friends” are only seen by the people you switch on here. Only you see this list.
+              Itineraries you share with “Close friends” are only seen by the people you switch on here. Only you see this list.
             </AppText>
           }
           ListEmptyComponent={

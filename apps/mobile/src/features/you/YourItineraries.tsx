@@ -1,7 +1,7 @@
 /**
- * You's Itineraries tab: drafts (open the editor), the ones you made with who can see
- * them, then the ones you did with the day and your answer. Done and Made moved here from
- * Saved (owner's board, 2026-12-28). Used by the You screen.
+ * You's Made and Done tabs. MadeList: drafts first (they open the editor), then what you
+ * posted with who can see it. DoneList: the ones you did, with the day and your answer.
+ * isDraft keeps drafts out of the tab's number. Used by the You screen.
  */
 import type { ReactNode } from 'react'
 import { Image, Pressable, StyleSheet, View } from 'react-native'
@@ -22,19 +22,23 @@ const VISIBILITY = {
   close_friends: { label: 'Close friends', Icon: UserCheck },
 } as const
 
-export function YourItineraries({ made, done }: { made: ProfileTrail[]; done: ProfileTrail[] }) {
-  const router = useRouter()
-  const drafts = made.filter((t) => t.trailStatus === 'draft')
-  const posted = made.filter((t) => t.trailStatus !== 'draft')
+export const isDraft = (trail: ProfileTrail) => trail.trailStatus === 'draft'
 
-  if (made.length === 0 && done.length === 0) {
-    return (
-      <View style={styles.empty}>
-        <AppText style={styles.emptyTitle}>No itineraries yet</AppText>
-        <AppText style={styles.emptyBody}>Tap + to make one, or “I did this” on someone else’s.</AppText>
-      </View>
-    )
-  }
+function Empty({ title, body }: { title: string; body: string }) {
+  return (
+    <View style={styles.empty}>
+      <AppText style={styles.emptyTitle}>{title}</AppText>
+      <AppText style={styles.emptyBody}>{body}</AppText>
+    </View>
+  )
+}
+
+export function MadeList({ made }: { made: ProfileTrail[] }) {
+  const router = useRouter()
+  const drafts = made.filter(isDraft)
+  const posted = made.filter((t) => !isDraft(t))
+
+  if (made.length === 0) return <Empty title="Nothing made yet" body="Tap + to make an itinerary." />
   return (
     <>
       <Section title="Drafts" trails={drafts}>
@@ -44,7 +48,7 @@ export function YourItineraries({ made, done }: { made: ProfileTrail[]; done: Pr
           </Row>
         )}
       </Section>
-      <Section title="Made" trails={posted}>
+      <Section title={drafts.length > 0 ? 'Posted' : null} trails={posted}>
         {(t) => {
           const vis = t.visibility ? VISIBILITY[t.visibility] : null
           return (
@@ -59,25 +63,31 @@ export function YourItineraries({ made, done }: { made: ProfileTrail[]; done: Pr
           )
         }}
       </Section>
-      <Section title="Done" trails={done}>
-        {(t) => (
-          <Row key={t.id} trail={t} onPress={() => router.push(`/trail/${t.id}`)}>
-            {t.completedAt ? <AppText style={styles.line}>{dayLabel(t.completedAt)}</AppText> : null}
-            <Answer trail={t} />
-          </Row>
-        )}
-      </Section>
     </>
   )
 }
 
-function Section({ title, trails, children }: { title: string; trails: ProfileTrail[]; children: (trail: ProfileTrail) => ReactNode }) {
+export function DoneList({ done }: { done: ProfileTrail[] }) {
+  const router = useRouter()
+  if (done.length === 0) return <Empty title="Nothing done yet" body="Tap “I did this” on an itinerary you’ve been on." />
+  return done.map((t) => (
+    <Row key={t.id} trail={t} onPress={() => router.push(`/trail/${t.id}`)}>
+      {t.completedAt ? <AppText style={styles.line}>{dayLabel(t.completedAt)}</AppText> : null}
+      <Answer trail={t} />
+    </Row>
+  ))
+}
+
+/** Rows under a small heading; without a title when there's nothing to tell apart. */
+function Section({ title, trails, children }: { title: string | null; trails: ProfileTrail[]; children: (trail: ProfileTrail) => ReactNode }) {
   if (trails.length === 0) return null
   return (
-    <View style={styles.section}>
-      <AppText style={styles.label} accessibilityRole="header">
-        {title}
-      </AppText>
+    <View style={title ? styles.section : null}>
+      {title ? (
+        <AppText style={styles.label} accessibilityRole="header">
+          {title}
+        </AppText>
+      ) : null}
       {trails.map(children)}
     </View>
   )

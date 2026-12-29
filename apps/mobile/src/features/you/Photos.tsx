@@ -1,9 +1,8 @@
 /**
- * You → Crumbs (prototype You board): every photo you've added on a trail (GET
- * /v1/me/photos), newest first, in a three-column grid edge to edge that keeps each photo's shape. Tapping one opens a sheet:
- * "Crumb 3 of 9", the photo, its caption, the stop · date, "From the trail" (opens the
- * trail) and Newer / Older. The design's typed tips aren't a thing the app records, so
- * only photos show. `count` reports how many there are, for the You header.
+ * You's Photos tab: every photo you've added at a stop (GET /v1/me/photos), newest first,
+ * in a three-column grid edge to edge that keeps each photo's shape. Tapping one opens a
+ * sheet: "Photo 3 of 9", the photo, its caption, the stop · date, "From the itinerary"
+ * (opens it) and Newer / Older. useMyPhotos is also what You counts and Badges reads.
  */
 import { useCallback, useState } from 'react'
 import { Image, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
@@ -40,7 +39,7 @@ export function useMyPhotos(userId: string): MyPhoto[] | null {
   return photos?.userId === userId ? photos.list : null
 }
 
-export function Crumbs({ photos }: { photos: MyPhoto[] }) {
+export function Photos({ photos }: { photos: MyPhoto[] }) {
   const { width } = useWindowDimensions()
   const [ratios, setRatios] = useState<Record<string, number>>({})
   const [open, setOpen] = useState<number | null>(null)
@@ -49,7 +48,7 @@ export function Crumbs({ photos }: { photos: MyPhoto[] }) {
   if (photos.length === 0) {
     return (
       <View style={styles.empty}>
-        <AppText style={styles.emptyTitle}>No crumbs yet</AppText>
+        <AppText style={styles.emptyTitle}>No photos yet</AppText>
         <AppText style={styles.emptyBody}>Photos you add at stops on an itinerary collect here.</AppText>
       </View>
     )
@@ -72,7 +71,7 @@ export function Crumbs({ photos }: { photos: MyPhoto[] }) {
             <Pressable
               key={photo.id}
               accessibilityRole="button"
-              accessibilityLabel={`Crumb at ${photo.stopName ?? photo.trail.title}`}
+              accessibilityLabel={`Photo at ${photo.stopName ?? photo.trail.title}`}
               onPress={() => setOpen(index)}
               style={({ pressed }) => [styles.cell, pressed && styles.pressed]}
             >
@@ -89,12 +88,12 @@ export function Crumbs({ photos }: { photos: MyPhoto[] }) {
           ))}
         </View>
       ))}
-      <CrumbSheet photos={photos} index={open} onIndex={setOpen} />
+      <PhotoSheet photos={photos} index={open} onIndex={setOpen} />
     </View>
   )
 }
 
-function CrumbSheet({ photos, index, onIndex }: { photos: MyPhoto[]; index: number | null; onIndex: (i: number | null) => void }) {
+function PhotoSheet({ photos, index, onIndex }: { photos: MyPhoto[]; index: number | null; onIndex: (i: number | null) => void }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const photo = index === null ? null : photos[index]
@@ -102,7 +101,7 @@ function CrumbSheet({ photos, index, onIndex }: { photos: MyPhoto[]; index: numb
 
   return (
     <Modal visible={photo !== null && photo !== undefined} transparent animationType="slide" onRequestClose={close}>
-      <Pressable style={styles.scrim} accessibilityRole="button" accessibilityLabel="Close crumb" onPress={close} />
+      <Pressable style={styles.scrim} accessibilityRole="button" accessibilityLabel="Close photo" onPress={close} />
       {photo && index !== null ? (
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.handle} />
@@ -110,7 +109,7 @@ function CrumbSheet({ photos, index, onIndex }: { photos: MyPhoto[]; index: numb
             <View style={styles.counter}>
               <Footprints size={14} strokeWidth={2} color={colors.crumbStrong} />
               <AppText style={styles.counterText}>
-                Crumb {index + 1} of {photos.length}
+                Photo {index + 1} of {photos.length}
               </AppText>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close} style={styles.close}>
@@ -137,7 +136,7 @@ function CrumbSheet({ photos, index, onIndex }: { photos: MyPhoto[]; index: numb
               <Footprints size={16} strokeWidth={2} color={colors.crumbStrong} />
             </View>
             <View style={styles.fromBody}>
-              <AppText style={styles.fromLabel}>From the trail</AppText>
+              <AppText style={styles.fromLabel}>From the itinerary</AppText>
               <AppText style={styles.fromTitle} numberOfLines={1}>
                 {photo.trail.title}
               </AppText>

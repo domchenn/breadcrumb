@@ -14,7 +14,7 @@
   leave your email and send the page to a friend (#get). Emails go to /api/waitlist (apps/web/api/waitlist.ts).
   A link ending in #who=Sam makes the headline "Go where Sam went."; the name stays in the browser.
   Look: headlines in Nunito, everything else in Inter, as in the app. The logo's three crumbs are the signature: they frame
-  the photos, number the stops on the map and mark the current step. Orange is only for that, places and the main button.
+  the photos and mark the current step. Stops on the map use the app's numbered circles. Orange is only for that, places and the main button.
   The nav is a full-width bar that shrinks to a pill on scroll. With reduced motion nothing is pinned to the scroll
   except the phone's steps. Real distances and times aren't claimed for the map: its line follows real streets and track.
   App Store link is a setting: window.BREADCRUMB_APP_STORE_URL. Until set, buttons lead to the email form.
@@ -341,8 +341,7 @@ const LEAD = .27, SAVED = [['Gardner Museum', -753, -915], ['Coolidge Corner The
 const DAY = .78, COPLEY = 8291
 const pin = new Path2D('M-5-7H5a1 1 0 0 1 1 1V8L0 4-6 8V-6a1 1 0 0 1 1-1z')
 const NAMES = ['Arnold Arboretum', 'Jamaica Pond', 'Fenway Park', 'Gourmet Dumpling House'], LEGS = [[.06, .22], [.28, .52], [.58, .78]]
-const marks = $$('.brand svg')[0].querySelectorAll('path')
-let shapes, cum, stopAt, crumb, spots = []
+let shapes, cum, stopAt, spots = []
 function along(d) { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const a = M.route[i - 1], b = M.route[i], t = clamp((d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)); return [mix(a[0], b[0], t), mix(a[1], b[1], t), i] }
 /* Smooths the camera around corners */
 function glide(d) { let x = 0, y = 0; for (let k = -4; k <= 4; k++) { const q = along(Math.max(0, Math.min(cum[cum.length - 1], d + k * 45))); x += q[0]; y += q[1] } return [x / 9, y / 9] }
@@ -390,9 +389,9 @@ function drawMap(all) {
     const x = sx(q[0]), y = sy(q[1]), saved = i === 1 && here < 1, on = start ? here > 0 : swap > 0 || stopAt[i] <= d + 1, f = `800 ${big}px Inter,sans-serif`
     cx.globalAlpha = 1; if (saved) keep(x, y)
     cx.globalAlpha = here * seen
-    /* The big crumb of the logo, centred on the stop */
-    cx.save(); cx.translate(x, y); cx.scale(.145, .145); cx.translate(-137.91, -237.58); cx.lineWidth = 38; cx.lineJoin = 'round'; cx.strokeStyle = '#fff'; cx.stroke(crumb[0]); cx.fillStyle = on ? '#C2410C' : '#736E66'; cx.fill(crumb[0]); cx.restore()
-    cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '600 13px Inter,sans-serif'; cx.fillText(i + 1, x, y + .5)
+    /* The app's numbered circle */
+    cx.beginPath(); cx.arc(x, y, 17, 0, 7); cx.fillStyle = '#fff'; cx.shadowColor = 'rgba(27,25,22,.22)'; cx.shadowBlur = 5; cx.shadowOffsetY = 1; cx.fill(); cx.shadowColor = 'transparent'; cx.beginPath(); cx.arc(x, y, 14.5, 0, 7); cx.fillStyle = on ? '#C2410C' : '#736E66'; cx.fill()
+    cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '600 15px Inter,sans-serif'; cx.fillText(i + 1, x, y + 1)
     if (i === 1) cx.globalAlpha = 1
     cx.font = f; const tw = cx.measureText(name).width
     let tx = x; if (x > -40 && x < w + 40) tx = Math.max(tw / 2 + 12, Math.min(w - tw / 2 - 12, x))
@@ -401,13 +400,12 @@ function drawMap(all) {
     word(name, mix(tx, x + 24 + tw / 2, side), mix(y + (low ? 34 : -34), y, side), f, '#1B1916', 6)
   })
   cx.globalAlpha = 1
-  if (out < 1) { const x = sx(end[0]), y = sy(end[1]), R = 20; cx.globalAlpha = 1 - out; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fillStyle = '#fff'; cx.shadowColor = 'rgba(27,25,22,.3)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2; cx.fill(); cx.shadowColor = 'transparent'; cx.translate(x - 11.5, y - 12); cx.scale(.057, .057); cx.translate(-20, -29); cx.fillStyle = '#E8552D'; crumb.forEach((k) => cx.fill(k)); cx.globalAlpha = 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  if (out < 1) { const x = sx(end[0]), y = sy(end[1]), R = 11; cx.globalAlpha = 1 - out; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fillStyle = '#fff'; cx.shadowColor = 'rgba(27,25,22,.3)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2; cx.fill(); cx.shadowColor = 'transparent'; cx.beginPath(); cx.arc(x, y, 7.5, 0, 7); cx.fillStyle = '#C2410C'; cx.fill(); cx.globalAlpha = 1 }
   const now = start > .5 ? (found > .5 ? 1 : 0) : swap > .3 ? 7 : back > .45 ? 6 : at + 2
   if (now !== seen) { seen = now; legs.forEach((l, i) => l.classList.toggle('on', i === now)); if (!calm) $$('#map-h span').forEach((l, i) => l.classList.toggle('on', i === (now === 7 ? 1 : 0))) }
 }
 fetch('/landing/map.json').then((r) => r.json()).then((m) => {
   shapes = Object.fromEntries(['g', 'w', 'a', 'b', 's'].map((k) => [k, new Path2D(m[k])]))
-  crumb = [...marks].map((e) => new Path2D(e.getAttribute('d')))
   cum = [0]; m.route.forEach((q, i) => { if (i) cum.push(cum[i - 1] + Math.hypot(q[0] - m.route[i - 1][0], q[1] - m.route[i - 1][1])) })
   stopAt = m.at.map((i) => cum[i]); M = m; paint()
 }).catch(() => { trip.hidden = true })

@@ -492,7 +492,7 @@ Status: owner decision: "the font needs to be uniform throughout the app so use 
 
 Status: owner request after research on why it still looked generic. Changes the look, order and copy of the entry below; the version before it is git tag `landing-v1` (commit c90bc08).
 
-- **Signature:** the logo's three crumbs. They hold the photos in the hero, on the sideways post and in the last section, number the stops on the map and mark the current step.
+- **Signature:** the logo's three crumbs. They hold the photos in the hero, on the sideways post and in the last section, and mark the current step. Stops on the map use the app's numbered circles instead (owner, 2026-12-29).
 - **Font:** headlines in Nunito ExtraBold (OFL, cut down to Latin), on the website only; the app and all other text stay in Inter. The owner picked it from 34 options after dropping Bagel Fat One ("i really dislike this font").
 - **People:** the owner chose stock photos for now. Three are from Burst (free for commercial use) and one from StockSnap (CC0). The footer says they aren't Breadcrumb users. Never caption them as customers or put them at a real place; replace them with real photos when there are some.
 - **Photo cards** (owner, same day: "cards that overlap like the onboarding one"): nine real Boston places before the map, fanned like the app's welcome screen with the middle card in front. An ordinary sideways scroller (trackpad, touch, keyboard, arrows, mouse drag) that never takes over the page scroll. Photos are from Wikimedia Commons, credited in the footer; whose itinerary they are on is sample content, like the rest of the page.

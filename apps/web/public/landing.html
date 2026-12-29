@@ -8,8 +8,8 @@
   Images and fonts are in /landing/. The phone screens are screenshots of the iOS app with sample itineraries:
   when a screen changes, retake it at 804 x 1748 and keep the file name. people-*.webp are stock photos.
   Sections: hero (the word after "your" rotates), how it works (#how-it-works, pinned phone), one post read sideways
-  (#walk; stacked on phones), the same post on a map (#map; map.json is OpenStreetMap data under ODbL, so keep
-  the credit), photo cards you swipe through (#places), search clears the wall to one post (#wall), questions, then
+  (#walk; stacked on phones), saved places as cards you swipe through (#places), a map where one of those places turns out
+  to be on that post and the whole day gets connected (#map; map.json is OpenStreetMap data under ODbL, so keep the credit), search clears the wall to one post (#wall), questions, then
   leave your email and send the page to a friend (#get). Emails go to /api/waitlist (apps/web/api/waitlist.ts).
   A link ending in #who=Sam makes the headline "Go where Sam went."; the name stays in the browser.
   Look: headlines in Nunito, everything else in Inter, as in the app. The logo's three crumbs are the signature: they frame
@@ -105,22 +105,23 @@ h2{font-size:clamp(36px,4.8vw,66px);font-weight:900;line-height:1.02}
 .tst{display:grid;grid-template-columns:calc(max(var(--gut),calc((100vw - var(--max))/2)) + clamp(290px,27vw,400px)) minmax(0,1fr);height:min(100svh,760px);overflow:hidden}
 .moving .tst{position:sticky;top:0;height:100svh}
 .tm{position:relative;min-height:0;background:#F4F2EE}.tm canvas{position:absolute;inset:0;width:100%;height:100%}
-.tm a{position:absolute;left:12px;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.88);font-size:12px;color:var(--ink2);text-decoration:none}
+.tm a{position:absolute;right:12px;bottom:10px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.88);font-size:12px;color:var(--ink2);text-decoration:none}
 .tc{display:flex;flex-direction:column;padding:120px 32px 56px max(var(--gut),calc((100vw - var(--max))/2))}.tm{order:1}
 .tc h2{font-size:clamp(34px,3.7vw,54px)}
 .leg{position:relative;min-height:200px;margin-top:auto}.leg>div{position:absolute;left:0;right:0;bottom:0;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}.leg>div.on{opacity:1;visibility:visible;transform:none}
-.leg h3{font-size:22px;line-height:1.25;letter-spacing:-.02em}.leg p{margin-top:6px;color:var(--ink2)}.leg small{display:block;margin-bottom:4px;font-size:17px;color:var(--ink2)}
+.leg h3{font-size:22px;line-height:1.25;letter-spacing:-.02em}.leg p{text-wrap:balance;margin-top:6px;color:var(--ink2)}.leg small{display:block;margin-bottom:4px;font-size:17px;color:var(--ink2)}
 
 /* Photo cards, fanned like the app's welcome screen: the one in the middle stands up in front. It is an ordinary sideways
    scroller, so trackpad, touch and keyboard work by themselves; JS tilts each card by how far it is from the middle */
-.places{padding-top:clamp(80px,9vw,130px);text-align:center;overflow:hidden}
-.places h2{padding-inline:var(--gut)}
+.places{padding-block:clamp(80px,9vw,130px) clamp(56px,6vw,90px);text-align:center;overflow:hidden}
+.places h2{padding-inline:var(--gut)}.places .lede{max-width:calc(46ch + 2*var(--gut));margin:18px auto 0;padding-inline:var(--gut);color:var(--ink2);text-wrap:balance}
 .strip{--w:min(330px,64vw,40svh);--step:calc(var(--w)*.58);position:relative;display:flex;padding:44px calc(50% - var(--step)/2) 72px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab}.strip::-webkit-scrollbar{display:none}
 .strip.drag{cursor:grabbing;scroll-snap-type:none;user-select:none;-webkit-user-select:none}
 .strip:focus-visible{outline-offset:-3px}
 .strip li{position:relative;flex:none;width:var(--step);height:calc(var(--w)*286/210);scroll-snap-align:center}
 .card{position:absolute;top:0;left:calc((var(--step) - var(--w))/2);width:var(--w);height:100%;border-radius:calc(var(--w)*.115);overflow:hidden;background:#F1EEE8;color:#fff;text-align:left;box-shadow:0 22px 44px rgba(27,25,22,.22);will-change:transform}
 .card img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.flag{position:absolute;top:16px;right:16px;width:42px;height:42px;padding:11px;border-radius:50%;background:#fff;fill:var(--ink)}
 .card p{position:absolute;inset:auto 0 0;padding:130px 22px 22px;background:linear-gradient(transparent,rgba(27,25,22,.72) 58%,rgba(27,25,22,.9));font-size:15px;line-height:1.35}.card b{display:block;margin-bottom:3px;font:800 24px/1.1 var(--big);letter-spacing:-.02em}
 .arr{display:flex;justify-content:center;gap:10px;margin-top:-18px}.arr button{display:grid;place-items:center;width:54px;height:54px;padding:0;border:0;border-radius:50%;background:#F1EEE8;cursor:pointer;transition:background .15s,opacity .2s}.arr button:hover{background:var(--line)}.arr button[disabled]{opacity:.4;cursor:default}
 
@@ -193,12 +194,12 @@ footer .brand{flex-basis:100%}
 <div class="line" id="line"><span aria-hidden="true">Your roommate went to</span><span aria-hidden="true">the Arnold Arboretum,</span><figure><div><img src="/landing/photo-arboretum.webp" width="760" height="640" loading="lazy" alt="Sun through the trees at the Arnold Arboretum"></div><figcaption>Go in by the Arborway gate, near the lilacs.</figcaption></figure><span aria-hidden="true">Jamaica Pond,</span><figure><div><img src="/landing/photo-pond.webp" width="760" height="640" loading="lazy" alt="The boathouse gate at Jamaica Pond"></div><figcaption>The boathouse rents rowboats.</figcaption></figure><span aria-hidden="true">Fenway Park,</span><figure><div><img src="/landing/photo-fenway.webp" width="760" height="640" loading="lazy" alt="Fenway Park at night with the skyline behind it"></div><figcaption>Take the ballpark tour if there’s no game.</figcaption></figure><span aria-hidden="true">then <em>Gourmet Dumpling House.</em></span></div>
 <p class="by">That’s a whole post: where they went, in order, and what to know when you get there.</p></div></section>
 
-<section class="trip" id="map" aria-labelledby="map-h"><div class="tst"><div class="tm"><canvas id="cv" role="img" aria-label="Map of Boston: by bike from the Arnold Arboretum to Jamaica Pond and on to Fenway Park, then the Green Line from Kenmore to Boylston for Gourmet Dumpling House"></canvas><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
-<div class="tc"><h2 id="map-h">Lilacs to dumplings, by bike and T</h2><div class="leg" id="leg"><div class="on"><small>Start here</small><h3>Arnold Arboretum</h3><p>Go in by the Arborway gate, near the lilacs.</p></div><div><small>7 min bike ride</small><h3>Jamaica Pond</h3><p>The boathouse rents rowboats.</p></div><div><small>15 min bike ride</small><h3>Fenway Park</h3><p>Take the ballpark tour if there’s no game.</p></div><div><small>Take the T here</small><h3>Gourmet Dumpling House</h3><p>Get the soup dumplings first.</p></div><div><h3>The whole day</h3><p>About 5 hours and $45. 9 of 10 would do it again.</p></div></div></div></div></section>
-
-<section class="places" id="places" aria-labelledby="places-h"><h2 id="places-h">Been there, would go again</h2>
-<ul class="strip" id="strip" tabindex="0" role="list" aria-label="Photos of places friends went"><li><div class="card"><img src="/landing/place-spectacle.webp" width="660" height="899" loading="lazy" draggable="false" alt="People watching the sunset from the pier on Spectacle Island"><p><b>Spectacle Island</b>Your sister, after Long Wharf</p></div></li><li><div class="card"><img src="/landing/place-gardner.webp" width="660" height="899" loading="lazy" draggable="false" alt="The indoor garden courtyard at the Isabella Stewart Gardner Museum"><p><b>The Gardner Museum</b>Your brother, after the Fens</p></div></li><li><div class="card"><img src="/landing/place-books.webp" width="660" height="899" loading="lazy" draggable="false" alt="Harvard Book Store lit up at dusk"><p><b>Harvard Book Store</b>Your teammate, after Harvard Yard</p></div></li><li><div class="card"><img src="/landing/place-coolidge.webp" width="660" height="899" loading="lazy" draggable="false" alt="The neon marquee of the Coolidge Corner Theatre"><p><b>Coolidge Corner Theatre</b>Your upstairs neighbor, before Brookline Booksmith</p></div></li><li><div class="card"><img src="/landing/place-swan.webp" width="660" height="899" loading="lazy" draggable="false" alt="A swan boat full of people passing ducks in the Public Garden"><p><b>The Public Garden</b>Your bandmate, before Newbury Street</p></div></li><li><div class="card"><img src="/landing/place-library.webp" width="660" height="899" loading="lazy" draggable="false" alt="Green reading lamps in Bates Hall at the Boston Public Library"><p><b>Boston Public Library</b>Your coworker, before Trident Booksellers</p></div></li><li><div class="card"><img src="/landing/place-harborwalk.webp" width="660" height="899" loading="lazy" draggable="false" alt="The Harborwalk beside the water, with the ICA behind"><p><b>The Harborwalk</b>Your neighbor, before the ICA</p></div></li><li><div class="card"><img src="/landing/place-esplanade.webp" width="660" height="899" loading="lazy" draggable="false" alt="Sailboats on the Charles beside the Esplanade"><p><b>The Esplanade</b>Your running buddy, before Tatte</p></div></li></ul>
+<section class="places" id="places" aria-labelledby="places-h"><h2 id="places-h">Start with one place</h2><p class="lede">Save the ones you keep meaning to get to. Breadcrumb shows you whose itinerary they’re on.</p>
+<ul class="strip" id="strip" tabindex="0" role="list" aria-label="Saved places"><li><div class="card"><img src="/landing/place-spectacle.webp" width="660" height="899" loading="lazy" draggable="false" alt="People watching the sunset from the pier on Spectacle Island"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>Spectacle Island</b>On your sister’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-gardner.webp" width="660" height="899" loading="lazy" draggable="false" alt="The indoor garden courtyard at the Isabella Stewart Gardner Museum"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>The Gardner Museum</b>On your brother’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-books.webp" width="660" height="899" loading="lazy" draggable="false" alt="Harvard Book Store lit up at dusk"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>Harvard Book Store</b>On your teammate’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-coolidge.webp" width="660" height="899" loading="lazy" draggable="false" alt="The neon marquee of the Coolidge Corner Theatre"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>Coolidge Corner Theatre</b>On your upstairs neighbor’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-pond.webp" width="470" height="640" loading="lazy" draggable="false" alt="The boathouse gate at Jamaica Pond"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>Jamaica Pond</b>On your roommate’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-swan.webp" width="660" height="899" loading="lazy" draggable="false" alt="A swan boat full of people passing ducks in the Public Garden"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>The Public Garden</b>On your bandmate’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-library.webp" width="660" height="899" loading="lazy" draggable="false" alt="Green reading lamps in Bates Hall at the Boston Public Library"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>Boston Public Library</b>On your coworker’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-harborwalk.webp" width="660" height="899" loading="lazy" draggable="false" alt="The Harborwalk beside the water, with the ICA behind"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>The Harborwalk</b>On your neighbor’s itinerary</p></div></li><li><div class="card"><img src="/landing/place-esplanade.webp" width="660" height="899" loading="lazy" draggable="false" alt="Sailboats on the Charles beside the Esplanade"><svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.500a1 1 0 0 1 1-1z"/></svg><p><b>The Esplanade</b>On your running buddy’s itinerary</p></div></li></ul>
 <div class="arr"><button type="button" id="prev" aria-label="Previous place" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" id="next" aria-label="Next place"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></section>
+
+<section class="trip" id="map" aria-labelledby="map-h"><div class="tst"><div class="tm"><canvas id="cv" role="img" aria-label="Map of Boston: saved places, then the itinerary one of them is on, by bike from the Arnold Arboretum to Jamaica Pond and on to Fenway Park, then the Green Line from Kenmore to Boylston for Gourmet Dumpling House"></canvas><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div class="tc"><h2 id="map-h">End up with a whole day</h2><div class="leg" id="leg"><div class="on"><small>You saved</small><h3>Jamaica Pond</h3><p>And a few other places, all over town.</p></div><div><small>Jamaica Pond is on</small><h3>Your roommate’s itinerary</h3><p>Three more stops around it, already in order.</p></div><div><small>Start here</small><h3>Arnold Arboretum</h3><p>Go in by the Arborway gate, near the lilacs.</p></div><div><small>7 min bike ride</small><h3>Jamaica Pond</h3><p>The boathouse rents rowboats.</p></div><div><small>15 min bike ride</small><h3>Fenway Park</h3><p>Take the ballpark tour if there’s no game.</p></div><div><small>Take the T here</small><h3>Gourmet Dumpling House</h3><p>Get the soup dumplings first.</p></div><div><small>Your roommate’s itinerary</small><h3>Four stops, one Saturday</h3><p>About 5 hours and $45. 9 of 10 would do it again.</p></div></div></div></div></section>
 
 <section class="plan" id="search" aria-labelledby="pl-h"><div class="wrap"><h2 id="pl-h">Been meaning to go to the ICA?</h2><p class="lede">Search it. Somebody you know already went, and they can tell you where to go before.</p></div>
 <div class="wall" id="wall"><div class="wst" id="wst"><p class="vh">For example, searching “ICA” finds: Your neighbor went to Rowes Wharf, the Harborwalk, then the ICA. Ends right on the harbor.</p>
@@ -209,7 +210,7 @@ footer .brand{flex-basis:100%}
 <section class="faq" id="questions" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h">Fair questions</h2><dl>
 <div><dt>Does Breadcrumb track where I go?</dt><dd>Nope. You type in the places after you’ve been. Breadcrumb never stores your location.</dd></div>
 <div><dt>Do my friends need the app?</dt><dd>Not to look. Your link opens as a web page with every stop, note and photo. They only need an account to save it.</dd></div>
-<div><dt>Which maps app does it use?</dt><dd>Apple Maps or Google Maps, whichever you like. The stops open in order.</dd></div>
+<div><dt>Can’t I just save places in Maps?</dt><dd>You can, and then you have a pin. Here you see a friend’s whole day around it: where they went before, where they went after and how they got there.</dd></div>
 <div><dt>Is this an AI trip planner?</dt><dd>No. Real people went to these places. If Breadcrumb suggests a next stop, it says why, like “Your roommate went here next”.</dd></div>
 <div><dt>Why no star ratings?</dt><dd>Nobody knows what 3.7 stars means. We ask if you’d do it again, and show how many people said yes.</dd></div>
 <div><dt>Where does it work?</dt><dd>Anywhere you can search for a place. We’re in Boston, so that’s where we’re starting.</dd></div>
@@ -309,7 +310,7 @@ function fit() {
     walk.classList.toggle('moving', !small)
     if (small) { dist = 0; walk.style.height = track.style.transform = ''; pics.forEach((f) => f.style.removeProperty('--px')) }
     else { $('#pin').scrollLeft = 0; dist = Math.max(1, track.offsetWidth - innerWidth); walk.style.height = innerHeight + dist * .36 + 'px' }
-    trip.classList.add('moving'); trip.style.height = small ? '240vh' : '270vh'
+    trip.classList.add('moving'); trip.style.height = small ? '300vh' : '350vh'
     wall.classList.add('moving'); wall.style.height = small ? '160vh' : '180vh'
     const b = wst.getBoundingClientRect(), c = slot.getBoundingClientRect(), g = parseFloat(getComputedStyle(wst).paddingLeft), top = $('#gridw').getBoundingClientRect().top - b.top
     const k = Math.min((b.width - g * 2) / c.width, (innerHeight - top - 120) / c.height)
@@ -326,20 +327,24 @@ addEventListener('resize', () => { if (innerWidth !== was[0] || Math.abs(innerHe
 $$('[data-step]').forEach((b) => b.addEventListener('click', () => { const t = how.getBoundingClientRect().top + scrollY; scrollTo({ top: t + (how.offsetHeight - innerHeight) * [.02, .17, .58, .76, .95][b.dataset.step], behavior: calm ? 'auto' : 'smooth' }) }))
 
 /* The map: streets, parks, water and track from OpenStreetMap, in metres, drawn at any zoom */
+/* It opens on the places you saved: the one on the itinerary (stop 2) stays, the rest fade. SAVED is in the map's metres */
+const LEAD = .27, SAVED = [['Gardner Museum', -753, -915], ['Coolidge Corner Theatre', -2691, -1380], ['Boston Public Library', 934, -2145]]
+const pin = new Path2D('M-5-7H5a1 1 0 0 1 1 1V8L0 4-6 8V-6a1 1 0 0 1 1-1z')
 const NAMES = ['Arnold Arboretum', 'Jamaica Pond', 'Fenway Park', 'Gourmet Dumpling House'], LEGS = [[.06, .22], [.28, .52], [.58, .78]]
 const marks = $$('.brand svg')[0].querySelectorAll('path')
 let shapes, cum, stopAt, crumb
 function along(d) { let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const a = M.route[i - 1], b = M.route[i], t = clamp((d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)); return [mix(a[0], b[0], t), mix(a[1], b[1], t), i] }
 /* Smooths the camera around corners */
 function glide(d) { let x = 0, y = 0; for (let k = -4; k <= 4; k++) { const q = along(Math.max(0, Math.min(cum[cum.length - 1], d + k * 45))); x += q[0]; y += q[1] } return [x / 9, y / 9] }
-function drawMap(p) {
+function drawMap(whole) {
+  const p = clamp((whole - LEAD) / (1 - LEAD)), found = calm ? 1 : clamp((whole - .09) / .07), start = calm ? 0 : 1 - soft(clamp((whole - .2) / .09)), gone = clamp(found * 2), here = clamp(found * 2 - 1)
   const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1)
   if (!w) return
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr) }
   let d = 0, hop = 0, at = 0
   LEGS.forEach(([a, b], i) => { const t = clamp((p - a) / (b - a)); if (t > 0) { d = mix(stopAt[i], stopAt[i + 1], soft(t)); hop = Math.sin(Math.PI * t) * (i ? 1 : .5); at = t > .06 ? i + 1 : i } })
   const xs = M.route.map((q) => q[0]), ys = M.route.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
-  const out = soft(clamp((p - .82) / .12)), near = Math.max(.42, Math.min(.85, w / 1000)), room = Math.min(190, h * .5), wide = Math.max(w / 9300, Math.min(w / (x1 - x0 + 1900), (h - room) / (y1 - y0)))
+  const back = soft(clamp((p - .82) / .12)), out = Math.max(back, start), near = Math.max(.42, Math.min(.85, w / 1000)), room = Math.min(190, h * .5), wide = Math.max(w / 9300, Math.min(w / (x1 - x0 + 1900), (h - room) / (y1 - y0)))
   const z = Math.exp(mix(Math.log(near * (1 - .45 * hop)), Math.log(wide), out)), c = glide(d), X = mix(c[0], (x0 + x1) / 2, out), Y = mix(c[1], (y0 + y1) / 2 + - room * .14 / wide, out)
   const sx = (x) => (x - X) * z + w / 2, sy = (y) => (y - Y) * z + h / 2
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#F4F2EE'; cx.fillRect(0, 0, w, h)
@@ -350,25 +355,34 @@ function drawMap(p) {
   road('b', 15, 1.4); road('a', 21, 2)
   const end = along(d)
   const trace = (a, b) => { cx.beginPath(); cx.moveTo(...M.route[a]); for (let i = a + 1; i <= b && i < end[2]; i++) cx.lineTo(...M.route[i]); if (b >= end[2]) cx.lineTo(end[0], end[1]) }
-  trace(0, M.route.length - 1); cx.strokeStyle = '#fff'; cx.lineWidth = 11 / z; cx.stroke(); cx.strokeStyle = '#C2410C'; cx.lineWidth = 6 / z; cx.stroke()
+  /* The whole route shows faintly as soon as the itinerary does, then fills in as you ride it */
+  if (here) { cx.beginPath(); M.route.forEach((q, i) => i ? cx.lineTo(...q) : cx.moveTo(...q)); cx.globalAlpha = here * .38; cx.strokeStyle = '#C2410C'; cx.lineWidth = 5 / z; cx.stroke(); cx.globalAlpha = 1 }
+  if (d > 0) { trace(0, M.route.length - 1); cx.strokeStyle = '#fff'; cx.lineWidth = 11 / z; cx.stroke(); cx.strokeStyle = '#C2410C'; cx.lineWidth = 6 / z; cx.stroke() }
   /* The Green Line leg gets a white dash so it reads as track, not a bike ride */
   M.seg.forEach(([a, b, k]) => { if (k !== 'rail' || end[2] <= a) return; trace(a, b); cx.setLineDash([7 / z, 8 / z]); cx.lineCap = 'butt'; cx.strokeStyle = '#fff'; cx.lineWidth = 2.4 / z; cx.stroke(); cx.setLineDash([]); cx.lineCap = 'round' })
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.textBaseline = 'middle'
   const word = (t, x, y, font, col, halo) => { cx.font = font; cx.lineWidth = halo; cx.strokeStyle = 'rgba(255,255,255,.92)'; cx.strokeText(t, x, y); cx.fillStyle = col; cx.fillText(t, x, y) }
   cx.textAlign = 'center'
-  if (w > 560 || out < .5) M.lab.forEach(([t, x, y, k]) => word(t, sx(x), sy(y), '600 13px Inter,sans-serif', k === 'w' ? '#4B7391' : k === 'g' ? '#5C7349' : '#736E66', 4))
+  if (w > 560 || out < .5) M.lab.forEach(([t, x, y, k]) => (start && k !== 'w') || word(t, sx(x), sy(y), '600 13px Inter,sans-serif', k === 'w' ? '#4B7391' : k === 'g' ? '#5C7349' : '#736E66', 4))
   const big = w > 560 ? 18 : 15
+  /* A saved place: the app's bookmark on a dark dot */
+  const keep = (x, y) => { cx.beginPath(); cx.arc(x, y, 18, 0, 7); cx.fillStyle = '#fff'; cx.fill(); cx.beginPath(); cx.arc(x, y, 15.5, 0, 7); cx.fillStyle = '#1B1916'; cx.fill(); cx.save(); cx.translate(x, y); cx.fillStyle = '#fff'; cx.fill(pin); cx.restore() }
+  if (gone < 1) { cx.globalAlpha = 1 - gone; cx.textAlign = 'center'; SAVED.forEach(([t, a, b], i) => { const x = sx(a), y = sy(b); keep(x, y); cx.font = `800 ${big - 1}px Inter,sans-serif`; const tw = cx.measureText(t).width / 2 + 12; word(t, Math.max(tw, Math.min(w - tw, x)), y + (i ? -32 : 34), cx.font, '#1B1916', 6) }); cx.globalAlpha = 1 }
   M.at.forEach((ri, i) => {
-    const q = M.route[ri], x = sx(q[0]), y = sy(q[1]), on = stopAt[i] <= d + 1, f = `800 ${big}px Inter,sans-serif`
+    const q = M.route[ri], x = sx(q[0]), y = sy(q[1]), saved = i === 1 && here < 1, on = start ? here > 0 : stopAt[i] <= d + 1, f = `800 ${big}px Inter,sans-serif`
+    cx.globalAlpha = 1; if (saved) keep(x, y)
+    cx.globalAlpha = here
     /* The big crumb of the logo, centred on the stop */
     cx.save(); cx.translate(x, y); cx.scale(.145, .145); cx.translate(-137.91, -237.58); cx.lineWidth = 38; cx.lineJoin = 'round'; cx.strokeStyle = '#fff'; cx.stroke(crumb[0]); cx.fillStyle = on ? '#C2410C' : '#736E66'; cx.fill(crumb[0]); cx.restore()
     cx.textAlign = 'center'; cx.fillStyle = '#fff'; cx.font = '600 13px Inter,sans-serif'; cx.fillText(i + 1, x, y + .5)
+    if (i === 1) cx.globalAlpha = 1
     cx.font = f; const tw = cx.measureText(NAMES[i]).width
     let tx = x; if (x > -40 && x < w + 40) tx = Math.max(tw / 2 + 12, Math.min(w - tw / 2 - 12, x))
     word(NAMES[i], tx, y + (out > .5 && i % 2 === 0 ? 34 : -34), f, '#1B1916', 6)
   })
+  cx.globalAlpha = 1
   if (out < 1) { const x = sx(end[0]), y = sy(end[1]), R = 20; cx.globalAlpha = 1 - out; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fillStyle = '#fff'; cx.shadowColor = 'rgba(27,25,22,.3)'; cx.shadowBlur = 10; cx.shadowOffsetY = 2; cx.fill(); cx.shadowColor = 'transparent'; cx.translate(x - 11.5, y - 12); cx.scale(.057, .057); cx.translate(-20, -29); cx.fillStyle = '#E8552D'; crumb.forEach((k) => cx.fill(k)); cx.globalAlpha = 1; cx.setTransform(dpr, 0, 0, dpr, 0, 0) }
-  const now = out > .45 ? 4 : at
+  const now = start > .5 ? (found > .5 ? 1 : 0) : back > .45 ? 6 : at + 2
   if (now !== seen) { seen = now; legs.forEach((l, i) => l.classList.toggle('on', i === now)) }
 }
 fetch('/landing/map.json').then((r) => r.json()).then((m) => {

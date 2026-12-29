@@ -488,6 +488,17 @@ Status: owner decision: "the font needs to be uniform throughout the app so use 
 - The `system` token is gone and Familjen Grotesk is no longer loaded. Its package stays installed until the owner is settled on this; the website is unchanged.
 - **You:** followers and following sit under your name; made, done, neighborhoods and crumbs are icons like Home's tiles, each opening its tab. They replace the inline counts and the separate strip of numbers.
 
+## 2026-12-28 — The landing page gets its own look (landing v2)
+
+Status: owner request after research on why it still looked generic. Changes the look, order and copy of the entry below; the version before it is git tag `landing-v1` (commit c90bc08).
+
+- **Signature:** the logo's three crumbs. They hold the photos in the hero, on the sideways post and in the last section, number the stops on the map and mark the current step.
+- **Headline font:** Bagel Fat One (OFL, cut down to Latin), on the website only. The app and all other text stay in Inter.
+- **People:** the owner chose stock photos for now. Three are from Burst (free for commercial use) and one from StockSnap (CC0). The footer says they aren't Breadcrumb users. Never caption them as customers or put them at a real place; replace them with real photos when there are some.
+- **Shorter:** about 15 screens instead of 22 on a laptop. All four scroll animations stay on larger screens. On phones the sideways post is stacked, because NN/g's testing found scroll takeovers and sideways scrolling worse there.
+- **Order:** How it works now comes straight after the hero and starts on the Home screen.
+- **Copy:** more like a person talking ("Steal their Saturday", "Fair questions"). Claims about the app are unchanged.
+
 ## 2026-12-28 — The landing page shows the real app
 
 Status: owner request: "update the landing page with actual visuals of the app … this shouldnt be a walking first app. i dont want specific names". Supersedes 2026-12-23 "The landing page is the owner's breadcrumb-site.html, used as it is".

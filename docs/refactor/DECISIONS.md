@@ -493,7 +493,7 @@ Status: owner decision: "the font needs to be uniform throughout the app so use 
 Status: owner request after research on why it still looked generic. Changes the look, order and copy of the entry below; the version before it is git tag `landing-v1` (commit c90bc08).
 
 - **Signature:** the logo's three crumbs. They hold the photos in the hero, on the sideways post and in the last section, number the stops on the map and mark the current step.
-- **Font:** Inter throughout, as in the app. Bagel Fat One was tried for headlines and dropped (owner, same day: "i really dislike this font").
+- **Font:** headlines in Nunito ExtraBold (OFL, cut down to Latin), on the website only; the app and all other text stay in Inter. The owner picked it from 34 options after dropping Bagel Fat One ("i really dislike this font").
 - **People:** the owner chose stock photos for now. Three are from Burst (free for commercial use) and one from StockSnap (CC0). The footer says they aren't Breadcrumb users. Never caption them as customers or put them at a real place; replace them with real photos when there are some.
 - **Shorter:** about 15 screens instead of 22 on a laptop. All four scroll animations stay on larger screens. On phones the sideways post is stacked, because NN/g's testing found scroll takeovers and sideways scrolling worse there.
 - **Order:** How it works now comes straight after the hero and starts on the Home screen.

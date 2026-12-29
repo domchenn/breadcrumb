@@ -1,15 +1,16 @@
 /**
  * You (prototype You board), on white. A bar with Share and Settings (your name fades in
  * there once you scroll past it); your photo, name, @username and bio (or "Add a bio");
- * followers · following · trails made (the lists open from the counts); Edit profile and
+ * followers · following · made (the lists open from the counts); Edit profile and
  * Share profile; Close Friends with their faces ("Only you can see this list"); trails
- * done · neighborhoods · crumbs. Then sticky Crumbs · Trails · Badges tabs with a sliding
- * underline; swipe sideways between them. Signed out, it offers Log in. Not shown: the
+ * done · neighborhoods · crumbs. Then sticky Crumbs · Itineraries · Badges tabs with a sliding
+ * underline; swipe sideways between them (/me?tab=itineraries opens that one, from Make
+ * and Rate). Itineraries has your drafts, what you made and what you did. Signed out, it offers Log in. Not shown: the
  * board's home neighborhood (not stored), stops visited, and per-trail saves / "did this".
  */
-import { useCallback, useRef, useState, type ComponentRef } from 'react'
-import { Animated as RNAnimated, Image, Pressable, RefreshControl, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native'
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
+import { Animated as RNAnimated, Pressable, RefreshControl, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ChevronRight, Lock, Settings, Share as ShareIcon } from 'lucide-react-native'
 import type { FinishedTrail, FollowCounts, ProfileTrail, PublicProfile, TrailCreator } from '@breadcrumb/contracts'
@@ -18,16 +19,14 @@ import { HeaderSwap } from '@/components/HeaderSwap'
 import { PressableScale } from '@/components/PressableScale'
 import { Avatar } from '@/components/PersonRow'
 import { StateView } from '@/components/StateView'
-import { TrailThumb } from '@/components/TrailThumb'
 import { Badges } from '@/features/badges/Badges'
 import { computeBadges } from '@/features/badges/computeBadges'
-import { useCardPhotos } from '@/features/explore/FeedCard'
 import { Crumbs, useMyPhotos } from '@/features/you/Crumbs'
+import { YourItineraries } from '@/features/you/YourItineraries'
 import { api } from '@/lib/api'
 import { config } from '@/lib/config'
 import { tapLight } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
-import { categoryLabel } from '@/lib/trailFormat'
 import { colors, fonts, text } from '@/theme/tokens'
 
 type Data = {
@@ -36,9 +35,11 @@ type Data = {
   made: ProfileTrail[]
   finished: FinishedTrail[]
   closeFriends: TrailCreator[]
+  /** Ones you finished, with the day and your answer. */
+  done: ProfileTrail[]
 }
 
-const TABS = ['Crumbs', 'Trails', 'Badges'] as const
+const TABS = ['Crumbs', 'Itineraries', 'Badges'] as const
 const UNDERLINE = 44
 /** Scrolled this far, the name has gone under the bar, so the bar shows it. */
 const NAME_GONE = 110
@@ -52,7 +53,7 @@ export default function YouScreen() {
       <StateView
         kind="message"
         title="Your Breadcrumb"
-        body="Log in to see your crumbs, trails, friends and badges."
+        body="Log in to see your crumbs, itineraries, friends and badges."
         action={{ label: 'Log in', onPress: () => router.push('/sign-in') }}
       />
     )
@@ -79,7 +80,7 @@ function YouView({ userId }: { userId: string }) {
     if (!api) return
     const client = api
     try {
-      const [profile, follows, made, finished, closeFriends] = await Promise.all([
+      const [profile, follows, made, finished, closeFriends, done] = await Promise.all([
         client.getProfile(userId),
         client.getFollowCounts(userId),
         client.getMadeTrails(userId),
@@ -89,8 +90,9 @@ function YouView({ userId }: { userId: string }) {
         Promise.all([client.getFriends(), client.getCloseFriendIds()])
           .then(([friends, ids]) => friends.filter((f) => ids.includes(f.id)))
           .catch(() => [] as TrailCreator[]),
+        client.getMyTrails('completed').catch(() => [] as ProfileTrail[]),
       ])
-      setData({ profile, follows, made, finished, closeFriends })
+      setData({ profile, follows, made, finished, closeFriends, done })
     } catch {
       // keep what's shown
     }
@@ -120,6 +122,18 @@ function YouView({ userId }: { userId: string }) {
     setPage(next)
   }
 
+  // Make and Rate open this tab to show what was just made or done.
+  const { tab } = useLocalSearchParams<{ tab?: string }>()
+  useEffect(() => {
+    if (tab !== 'itineraries') return
+    const frame = requestAnimationFrame(() => {
+      pager.current?.scrollTo({ x: width, animated: false })
+      setPage(1)
+      router.setParams({ tab: undefined })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [tab, width, router])
+
   const underlineX = pagerX.interpolate({
     inputRange: [0, 2 * width],
     outputRange: [width / 6 - UNDERLINE / 2, (5 * width) / 6 - UNDERLINE / 2],
@@ -129,11 +143,7 @@ function YouView({ userId }: { userId: string }) {
   const pages = [
     photos === null ? <StateView key="c" kind="loading" /> : <Crumbs key="c" photos={photos} />,
     <View key="t" style={styles.trails}>
-      {published.length === 0 && data ? (
-        <Empty title="No itineraries yet" body="Itineraries you publish show here. Drafts stay in Saved, under Made." />
-      ) : (
-        published.map((t) => <PublishedRow key={t.id} trail={t} onPress={() => router.push(`/trail/${t.id}`)} />)
-      )}
+      {data ? <YourItineraries made={data.made} done={data.done} /> : null}
     </View>,
     <View key="b" style={styles.badges}>
       {data && photos ? <Badges finished={data.finished} photos={photos} published={published.length} /> : null}
@@ -206,7 +216,7 @@ function YouView({ userId }: { userId: string }) {
           <View style={styles.counts}>
             <Count value={data?.follows.followers} label="followers" onPress={() => router.push(`/person/${userId}/followers`)} />
             <Count value={data?.follows.following} label="following" onPress={() => router.push(`/person/${userId}/following`)} />
-            <Count value={data ? published.length : undefined} label={published.length === 1 ? 'trail made' : 'trails made'} onPress={() => goTo(1)} />
+            <Count value={data ? published.length : undefined} label="made" onPress={() => goTo(1)} />
           </View>
           <View style={styles.buttons}>
             <PressableScale accessibilityRole="button" onPress={() => router.push('/onboarding')} style={styles.button}>
@@ -238,7 +248,7 @@ function YouView({ userId }: { userId: string }) {
           </Pressable>
 
           <View style={styles.stats}>
-            <Stat value={badges?.finished} label={badges?.finished === 1 ? 'trail done' : 'trails done'} />
+            <Stat value={badges?.finished} label="done" />
             <Stat value={badges?.neighborhoods.length} label="neighborhoods" line />
             <Stat value={photos?.length} label={photos?.length === 1 ? 'crumb' : 'crumbs'} line />
           </View>
@@ -305,33 +315,6 @@ function Stat({ value, label, line = false }: { value: number | undefined; label
   )
 }
 
-function Empty({ title, body }: { title: string; body: string }) {
-  return (
-    <View style={styles.empty}>
-      <AppText style={styles.emptyTitle}>{title}</AppText>
-      <AppText style={styles.emptyBody}>{body}</AppText>
-    </View>
-  )
-}
-
-function PublishedRow({ trail, onPress }: { trail: ProfileTrail; onPress: () => void }) {
-  const photo = useCardPhotos(trail.id)?.[0]?.url
-  const sub = [trail.neighborhood, categoryLabel(trail.category, trail.customCategory)].filter(Boolean).join(' · ')
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={trail.title} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      {photo ? (
-        <Image source={{ uri: photo }} accessibilityIgnoresInvertColors style={styles.rowPhoto} />
-      ) : (
-        <TrailThumb id={trail.id} category={trail.category} size={64} corner={12} />
-      )}
-      <View style={styles.rowBody}>
-        <AppText style={styles.rowTitle}>{trail.title}</AppText>
-        {sub ? <AppText style={styles.rowSub}>{sub}</AppText> : null}
-      </View>
-    </Pressable>
-  )
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   bar: { backgroundColor: colors.white, zIndex: 2, borderBottomWidth: 1, borderBottomColor: 'transparent' },
@@ -375,14 +358,6 @@ const styles = StyleSheet.create({
   underline: { position: 'absolute', left: 0, bottom: -1, width: UNDERLINE, height: 3, borderRadius: 3, backgroundColor: colors.ink },
   pagerContent: { alignItems: 'flex-start' },
   page: { paddingBottom: 140 },
-  trails: { paddingHorizontal: 16, paddingTop: 4 },
+  trails: { paddingHorizontal: 20, paddingTop: 4 },
   badges: { paddingHorizontal: 16, paddingTop: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.line },
-  rowPhoto: { width: 64, height: 64, borderRadius: 12, backgroundColor: colors.sand },
-  rowBody: { flex: 1, minWidth: 0, gap: 4 },
-  rowTitle: { fontFamily: fonts.bold, fontSize: text.md, letterSpacing: -0.2, color: colors.ink },
-  rowSub: { fontFamily: fonts.regular, fontSize: text.sm, color: colors.ink2 },
-  empty: { paddingVertical: 60, paddingHorizontal: 20, alignItems: 'center', gap: 8 },
-  emptyTitle: { fontFamily: fonts.bold, fontSize: text.lg, color: colors.ink, textAlign: 'center' },
-  emptyBody: { fontFamily: fonts.regular, fontSize: 14, color: colors.ink2, textAlign: 'center', lineHeight: 21, maxWidth: 260 },
 })

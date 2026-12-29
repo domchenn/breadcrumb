@@ -2,7 +2,7 @@
  * Rate a finished trail (App board "Rate"): "How was Maya's Saturday?", then one answer,
  * "I'd do it again", "Good" or "Not for me" (owner decision 2026-12-24, replacing four
  * 1–5 scores), an optional note, and "Add to my profile". After saving, the board's
- * confirmation with the answer's crumbs, "See it in Saved" and "Back to Home". An earlier
+ * confirmation with the answer's crumbs, "See it on your profile" and "Back to Home". An earlier
  * rating pre-fills it and can be deleted. Opened by /trail/:id/rate.
  */
 import { useEffect, useState } from 'react'
@@ -100,12 +100,12 @@ export function RateTrail({ trail, onCancel }: { trail: TrailDetail; onCancel: (
         <View style={styles.doneBody}>
           <CrumbMark size={120} filled={verdictOf(verdict).crumbs} />
           <AppText style={styles.doneTitle} accessibilityRole="header">
-            It’s in Saved, under Done.
+            It’s on your profile, under Done.
           </AppText>
           {creator ? <AppText style={styles.doneText}>{creator} can see what you thought.</AppText> : null}
         </View>
-        <Pressable accessibilityRole="button" style={styles.primary} onPress={() => router.navigate('/saved')}>
-          <AppText style={styles.primaryText}>See it in Saved</AppText>
+        <Pressable accessibilityRole="button" style={styles.primary} onPress={() => router.navigate('/me?tab=itineraries')}>
+          <AppText style={styles.primaryText}>See it on your profile</AppText>
         </Pressable>
         <Pressable accessibilityRole="button" style={styles.secondary} onPress={() => router.navigate('/')}>
           <AppText style={styles.secondaryText}>Back to Home</AppText>

@@ -177,8 +177,8 @@ export class ProfilesService {
       .select(
         `status, updated_at,
          sidequest:sidequests(id, title, category, custom_category, neighborhood, estimated_cost,
-           estimated_duration_minutes, sidequest_stops(place_name, stop_order),
-           creator:profiles!sidequests_creator_id_fkey(username))`,
+           estimated_duration_minutes, is_curated, sidequest_stops(place_name, stop_order, latitude, longitude),
+           creator:profiles!sidequests_creator_id_fkey(id, username, display_name, avatar_url))`,
       )
       .eq('user_id', user.id)
       .in('status', ['in_progress', 'signed_up', 'saved'])
@@ -195,8 +195,9 @@ export class ProfilesService {
             neighborhood: string | null
             estimated_cost: Numeric
             estimated_duration_minutes: number | null
-            sidequest_stops: { place_name: string; stop_order: number }[]
-            creator: { username: string | null } | null
+            is_curated: boolean
+            sidequest_stops: { place_name: string; stop_order: number; latitude: number | null; longitude: number | null }[]
+            creator: { id: string; username: string | null; display_name: string | null; avatar_url: string | null } | null
           } | null
         }[]
       >()
@@ -224,6 +225,8 @@ export class ProfilesService {
         firstStopName: stops[0]?.place_name ?? null,
         lastStopName: stops.length > 1 ? stops[stops.length - 1].place_name : null,
         rating: ratings.get(trail.id) ?? { average: null, count: 0, verdictCount: 0, wouldAgain: 0 },
+        places: stops.map((s) => ({ name: s.place_name, latitude: s.latitude, longitude: s.longitude })),
+        isCurated: trail.is_curated,
         creator: trail.creator,
         status: row.status === 'in_progress' ? 'in_progress' : 'saved',
         updatedAt: row.updated_at,

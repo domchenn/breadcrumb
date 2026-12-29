@@ -4,24 +4,26 @@
  * picker as Make). Tapping a place opens PlaceSheet. Used by the Saved screen.
  */
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { Bookmark, Search } from 'lucide-react-native'
 import type { SavedPlace, SavePlaceBody } from '@breadcrumb/contracts'
 import { AppText } from '@/components/AppText'
-import { Button } from '@/components/Button'
+import { StateView } from '@/components/StateView'
 import { kindLabel } from '@/features/make/placeKinds'
 import { PlacePicker } from '@/features/make/PlacePicker'
-import { colors, display, system } from '@/theme/tokens'
+import { colors, system } from '@/theme/tokens'
 import { PlaceSheet } from './PlaceSheet'
+import { savedStyles } from './savedStyles'
 import type { useSavedPlaces } from './useSavedPlaces'
 
 /** "Café · Back Bay", or the street when neither is known. */
-export const placeLine = (p: SavedPlace) =>
+const placeLine = (p: SavedPlace) =>
   [kindLabel(p.kind), p.neighborhood].filter(Boolean).join(' · ') || (p.address?.split(',')[0] ?? '') || (p.latitude === null ? 'Added by you' : '')
 
 export function PlacesTab({ saved }: { saved: ReturnType<typeof useSavedPlaces> }) {
   const [picking, setPicking] = useState(false)
   const [open, setOpen] = useState<SavedPlace | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
   const { places, failed } = saved
 
   const add = (place: SavePlaceBody) => {
@@ -32,29 +34,38 @@ export function PlacesTab({ saved }: { saved: ReturnType<typeof useSavedPlaces> 
 
   if (failed) {
     return (
-      <View style={styles.message}>
-        <AppText style={styles.messageTitle}>Couldn’t load your places</AppText>
-        <AppText style={styles.messageBody}>Check your connection and try again.</AppText>
-        <Button label="Try again" variant="secondary" onPress={() => void saved.reload()} />
-      </View>
+      <StateView kind="message" title="Couldn’t load your places" body="Check your connection and try again." action={{ label: 'Try again', onPress: () => void saved.reload() }} />
     )
   }
-  if (!places) return <ActivityIndicator color={colors.crumbStrong} style={styles.message} />
+  if (!places) return <StateView kind="loading" />
 
   return (
-    <View>
-      <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+    <ScrollView
+      contentContainerStyle={savedStyles.list}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={async () => {
+            setRefreshing(true)
+            await saved.reload()
+            setRefreshing(false)
+          }}
+          tintColor={colors.muted}
+        />
+      }
+    >
+      <Pressable accessibilityRole="button" onPress={() => setPicking(true)} style={({ pressed }) => [styles.add, pressed && savedStyles.pressed]}>
         <Search size={18} strokeWidth={2} color={colors.ink2} />
         <AppText style={styles.addText}>Add a place</AppText>
       </Pressable>
 
       {places.length === 0 ? (
-        <View style={styles.message}>
-          <AppText style={styles.messageTitle}>No places saved yet</AppText>
-          <AppText style={styles.messageBody}>Tap the bookmark next to any stop on an itinerary, or add a place you’ve been meaning to try.</AppText>
+        <View style={savedStyles.empty}>
+          <AppText style={savedStyles.emptyTitle}>No places saved yet</AppText>
+          <AppText style={savedStyles.emptyBody}>Tap the bookmark next to any stop on an itinerary, or add a place you’ve been meaning to try.</AppText>
         </View>
       ) : (
-        places.map((place) => <PlaceSavedRow key={place.id} place={place} onPress={() => setOpen(place)} onRemove={() => void saved.toggle(bodyOf(place))} />)
+        places.map((place) => <PlaceRow key={place.id} place={place} onPress={() => setOpen(place)} onRemove={() => void saved.toggle(bodyOf(place))} />)
       )}
 
       <PlacePicker
@@ -72,29 +83,28 @@ export function PlacesTab({ saved }: { saved: ReturnType<typeof useSavedPlaces> 
         }}
         onClose={() => setOpen(null)}
       />
-    </View>
+    </ScrollView>
   )
 }
 
 /** The parts of a saved place that identify it to toggle(). */
-export const bodyOf = (p: SavedPlace): SavePlaceBody => ({ name: p.name, latitude: p.latitude, longitude: p.longitude })
+const bodyOf = (p: SavedPlace): SavePlaceBody => ({ name: p.name, latitude: p.latitude, longitude: p.longitude })
 
-/** One saved place. Also shown in Saved's search results. */
-export function PlaceSavedRow({ place, onPress, onRemove }: { place: SavedPlace; onPress: () => void; onRemove: () => void }) {
+/** One saved place. */
+function PlaceRow({ place, onPress, onRemove }: { place: SavedPlace; onPress: () => void; onRemove: () => void }) {
   const line = placeLine(place)
   return (
-    <View style={styles.row}>
-      <Pressable accessibilityRole="button" accessibilityLabel={[place.name, line].filter(Boolean).join('. ')} onPress={onPress} style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}>
-        <AppText style={styles.name} numberOfLines={1}>
-          {place.name}
-        </AppText>
-        {line ? (
-          <AppText style={styles.line} numberOfLines={1}>
-            {line}
-          </AppText>
-        ) : null}
+    <View style={savedStyles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[place.name, line].filter(Boolean).join('. ')}
+        onPress={onPress}
+        style={({ pressed }) => [savedStyles.body, pressed && savedStyles.pressed]}
+      >
+        <AppText style={savedStyles.name}>{place.name}</AppText>
+        {line ? <AppText style={savedStyles.line}>{line}</AppText> : null}
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${place.name} from saved`} hitSlop={4} onPress={onRemove} style={styles.bookmark}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${place.name} from saved`} hitSlop={6} onPress={onRemove} style={savedStyles.bookmark}>
         <Bookmark size={21} strokeWidth={2} color={colors.ink} fill={colors.ink} />
       </Pressable>
     </View>
@@ -102,15 +112,6 @@ export function PlaceSavedRow({ place, onPress, onRemove }: { place: SavedPlace;
 }
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.6 },
-  add: { marginTop: 16, marginBottom: 6, height: 48, borderRadius: 24, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
+  add: { marginHorizontal: 20, marginTop: 16, marginBottom: 6, height: 48, borderRadius: 24, backgroundColor: colors.sand, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
   addText: { ...system.regular, fontSize: 17, color: colors.ink2 },
-  row: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.lineStrong },
-  rowMain: { flex: 1, minWidth: 0, paddingVertical: 14, gap: 2 },
-  name: { fontFamily: display.semibold, fontSize: 20, lineHeight: 25, letterSpacing: display.tracking(20), color: colors.ink },
-  line: { ...system.regular, fontSize: 15, lineHeight: 20, color: colors.muted },
-  bookmark: { width: 40, height: 44, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
-  message: { paddingVertical: 48, paddingHorizontal: 20, alignItems: 'center', gap: 8 },
-  messageTitle: { fontFamily: display.semibold, fontSize: 20, lineHeight: 25, letterSpacing: display.tracking(20), color: colors.ink, textAlign: 'center' },
-  messageBody: { ...system.regular, fontSize: 15, lineHeight: 21, color: colors.ink2, textAlign: 'center', maxWidth: 290 },
 })

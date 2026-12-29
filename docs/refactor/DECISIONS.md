@@ -467,7 +467,10 @@ Status: owner decision: "maybe it can look more like this with a map somewhere t
 
 Status: owner request: "update the saved section with saved itineraries, and individual places as well as tabs."
 
-- **Tabs:** Itineraries · Places · Done · Made. The owner named the first two; Done and Made stay because nothing else in the app lists them. Counts are dropped so four labels fit. The page is titled Saved, like its tab, and uses the App boards' type.
+- **Follows the canvas board "Saved"** (owner, same day: "more uniform with the rest of the app"): the title, Itineraries · Places tabs, and itineraries written like Home's days, "Jules went to Rowes Wharf, the Harborwalk, then the ICA", with the day you saved it. Stops that are in your Places are orange.
+- **Done and Made moved to You**, in its Itineraries tab (was Trails): Drafts, Made, Done. The board leaves them out and nothing else listed drafts or what you did. Make and Rate now say "See it on your profile" and open that tab.
+- **Gone from Saved:** search, the Continue section (one you've started is in the list, marked Started, without a bookmark because unsaving would end it), thumbnails, ratings and titles.
+- **API:** GET /v1/me/saved-trails also sends every stop, the creator's id, name and photo, and whether it's the team's own (additive). With an older API the stops between the first and last are counted, not named.
 - **Saving a place:** the bookmark beside a stop's name on an itinerary, or Add a place in the Places tab (Apple's search, or your own place without a pin). The itinerary's own Save is unchanged.
 - **A saved place** opens to a map, its address, Apple Maps / Google Maps, and real itineraries that go there.
 - **Make** suggests your saved places first when nothing is added yet, then those within a mile and a half of your last stop, as "You saved this".

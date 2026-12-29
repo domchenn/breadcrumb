@@ -1,7 +1,7 @@
 /**
  * Make a trail's last step (prototype Make board, step 3): an orange check that pops in,
  * "Your itinerary is live" (or shared, saved as a draft, updated), the name and summary, then
- * "See it in Saved" and Done. Covers the whole screen. Used by src/app/make.tsx.
+ * "See it on your profile" and Done. Covers the whole screen. Used by src/app/make.tsx.
  */
 import { StyleSheet, View } from 'react-native'
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
@@ -37,7 +37,7 @@ export function MadeScreen({ made, name, summary, onMyTrails, onDone }: { made: 
       </AppText>
       <View style={styles.actions}>
         <PressableScale accessibilityRole="button" onPress={onMyTrails} style={styles.primary}>
-          <AppText style={styles.primaryText}>See it in Saved</AppText>
+          <AppText style={styles.primaryText}>See it on your profile</AppText>
         </PressableScale>
         <PressableScale accessibilityRole="button" onPress={onDone} style={styles.secondary}>
           <AppText style={styles.secondaryText}>Done</AppText>

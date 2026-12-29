@@ -1,7 +1,7 @@
 /**
  * One saved place: where it is on a map, its address, itineraries that go there (real
  * ones, from the feed, matched by lib/samePlace), Apple Maps / Google Maps, and Remove.
- * Opened from Saved's Places tab and its search.
+ * Opened from Saved's Places tab.
  */
 import { useEffect, useState } from 'react'
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'

@@ -176,7 +176,12 @@ describe('private progress', () => {
       stopCount: 2,
       firstStopName: 'First',
       lastStopName: 'Last',
-      creator: { username: username('creator') },
+      places: [
+        { name: 'First', latitude: null, longitude: null },
+        { name: 'Last', latitude: null, longitude: null },
+      ],
+      isCurated: false,
+      creator: { id: id.creator, username: username('creator') },
       estimatedCost: 9.5,
     })
   })

@@ -495,7 +495,9 @@ Status: owner request after research on why it still looked generic. Changes the
 - **Signature:** the logo's three crumbs. They hold the photos in the hero, on the sideways post and in the last section, number the stops on the map and mark the current step.
 - **Font:** headlines in Nunito ExtraBold (OFL, cut down to Latin), on the website only; the app and all other text stay in Inter. The owner picked it from 34 options after dropping Bagel Fat One ("i really dislike this font").
 - **People:** the owner chose stock photos for now. Three are from Burst (free for commercial use) and one from StockSnap (CC0). The footer says they aren't Breadcrumb users. Never caption them as customers or put them at a real place; replace them with real photos when there are some.
-- **Shorter:** about 15 screens instead of 22 on a laptop. All four scroll animations stay on larger screens. On phones the sideways post is stacked, because NN/g's testing found scroll takeovers and sideways scrolling worse there.
+- **Photo carousel** (owner, same day): eight real Boston places between the map and the search. It is an ordinary sideways scroller (trackpad, touch, keyboard, arrows, mouse drag) and never takes over the page scroll. Photos are from Wikimedia Commons, credited in the footer; who went there is sample content, like the rest of the page.
+- **Section headings** are Nunito Black (owner: "should be bolder"); the hero headline stays ExtraBold.
+- **Shorter:** about 16 screens instead of 22 on a laptop. All four scroll animations stay on larger screens. On phones the sideways post is stacked, because NN/g's testing found scroll takeovers and sideways scrolling worse there.
 - **Order:** How it works now comes straight after the hero and starts on the Home screen.
 - **Copy:** more like a person talking ("Steal their Saturday", "Fair questions"). Claims about the app are unchanged.
 

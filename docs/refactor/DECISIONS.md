@@ -487,3 +487,15 @@ Status: owner decision: "the font needs to be uniform throughout the app so use 
 - **Everything the app draws is Inter**, as the style guide says. Headings are Inter bold, slightly tightened and about 8% smaller than before because Inter runs wider; `display` in theme/tokens.ts is the one place to change them. The wordmark and the welcome keep extrabold. Text Apple draws, such as map labels and system alerts, keeps Apple's font.
 - The `system` token is gone and Familjen Grotesk is no longer loaded. Its package stays installed until the owner is settled on this; the website is unchanged.
 - **You:** followers and following sit under your name; made, done, neighborhoods and crumbs are icons like Home's tiles, each opening its tab. They replace the inline counts and the separate strip of numbers.
+
+## 2026-12-28 — The landing page shows the real app
+
+Status: owner request: "update the landing page with actual visuals of the app … this shouldnt be a walking first app. i dont want specific names". Supersedes 2026-12-23 "The landing page is the owner's breadcrumb-site.html, used as it is".
+
+- **What:** apps/web/public/landing.html is rewritten (v16). Still one static page at `/landing.html`, same redirect from `/`, same `window.BREADCRUMB_APP_STORE_URL` setting. Its images and fonts are now files in apps/web/public/landing/ instead of being embedded.
+- **Headline:** "Go where your friends went.", with the word after "your" rotating (roommate, sister, best friend, coworkers, cousin, neighbor). With reduced motion it stays "friends", which is also what screen readers get.
+- **Real screens:** every phone is a screenshot of the iOS app with sample itineraries from made-up accounts named by relationship ("Your roommate"), not by name. Retake a screenshot when its screen changes.
+- **Any way of getting around:** the walk-on-a-map section is replaced by "However you get there" (bike, T, ferry, drive).
+- **Removed because the app can't do them:** describing a plan, building a day around a place, and a list that reorders posts.
+- **Look:** Inter, as in the app, and a fully rounded floating nav.
+- **Photos:** Wikimedia Commons, credited with their licences in the footer. Food photos weren't taken at the places shown, and the footer says so.

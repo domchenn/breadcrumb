@@ -480,10 +480,20 @@ Status: owner request: "update the saved section with saved itineraries, and ind
 - **Data:** new table `saved_places` (additive), private to its owner by RLS, removed with the account. It copies the place's details because stops are replaced whenever their itinerary is saved. It never stores where you are. The same name at the same spot can't be saved twice.
 - **Not included:** named lists ("Date ideas", "Boston list"), and Home or Search highlighting itineraries that include a place you saved.
 
+## 2026-12-28 — You: Photos, Made, Done and Badges
+
+Status: owner request: the icon row takes too much space, crumbs should be photos, and made and done should be apart. The owner agreed to four tabs.
+
+- **Tabs:** Photos · Made · Done · Badges, with how many there are beside the first three. They replace the icon tiles below and the shared Itineraries tab.
+- **Drafts** stay at the top of Made and aren't in its number. **Neighborhoods** moved to the top of Badges, with their names.
+- **Share** is only the Share profile button; the bar keeps Settings.
+- **Words:** your photos are "photos", not "crumbs", and badges say "itinerary". The three-crumb "would do it again" answer keeps its crumbs.
+- **Later:** Made and Done rows still show generated titles, because the API sends no stops for them.
+
 ## 2026-12-28 — One typeface: Inter
 
 Status: owner decision: "the font needs to be uniform throughout the app so use this font" (a screenshot of Inter on You). Supersedes the type in 2026-12-23 (Familjen Grotesk headlines over the system font).
 
 - **Everything the app draws is Inter**, as the style guide says. Headings are Inter bold, slightly tightened and about 8% smaller than before because Inter runs wider; `display` in theme/tokens.ts is the one place to change them. The wordmark and the welcome keep extrabold. Text Apple draws, such as map labels and system alerts, keeps Apple's font.
 - The `system` token is gone and Familjen Grotesk is no longer loaded. Its package stays installed until the owner is settled on this; the website is unchanged.
-- **You:** followers and following sit under your name; made, done, neighborhoods and crumbs are icons like Home's tiles, each opening its tab. They replace the inline counts and the separate strip of numbers.
+- **You:** followers and following sit under your name; made, done, neighborhoods and crumbs are icons like Home's tiles, each opening its tab. They replace the inline counts and the separate strip of numbers. (The icons were replaced the same day by numbers in the tabs, above.)

@@ -509,7 +509,7 @@ function TrailMaker({ initial, editing }: { initial: TrailDraft; editing: Editin
           summary={summary}
           onMyTrails={() => {
             router.back()
-            router.navigate('/me?tab=itineraries')
+            router.navigate('/me?tab=made')
           }}
           onDone={() => router.back()}
         />

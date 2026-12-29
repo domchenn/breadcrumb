@@ -104,7 +104,7 @@ export function RateTrail({ trail, onCancel }: { trail: TrailDetail; onCancel: (
           </AppText>
           {creator ? <AppText style={styles.doneText}>{creator} can see what you thought.</AppText> : null}
         </View>
-        <Pressable accessibilityRole="button" style={styles.primary} onPress={() => router.navigate('/me?tab=itineraries')}>
+        <Pressable accessibilityRole="button" style={styles.primary} onPress={() => router.navigate('/me?tab=done')}>
           <AppText style={styles.primaryText}>See it on your profile</AppText>
         </Pressable>
         <Pressable accessibilityRole="button" style={styles.secondary} onPress={() => router.navigate('/')}>
